@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import OnboardingPageContent from '../components/onboarding/OnboardingPageContent';
+import { createServerAuth } from '../lib/auth/simple-multi-user';
+
+const serverAuth = createServerAuth(Astro.cookies);
+const user = await serverAuth.getUser();
+if (!user) return Astro.redirect('/login');
+
+const preferences = await serverAuth.getUserPreferences(user.id);
+const prefs = (preferences ?? {}) as Record<string, unknown>;
+
+const onboardingCompletedAt = typeof prefs.onboarding_completed_at === 'string' ? prefs.onboarding_completed_at : null;
+// Done once: after that, this page is Today.
+if (onboardingCompletedAt) return Astro.redirect('/today');
+
+const rawTheme = prefs.theme as string | undefined;
+const theme = rawTheme === 'lamp'
+  ? 'lamp' as const
+  : 'daylight' as const;
+const density = prefs.density === 'roomy' ? 'roomy' as const : 'standard' as const;
+const motion = prefs.motion !== 'off';
+---
+
+<Layout title="traverse: getting started">
+  <OnboardingPageContent client:load theme={theme} density={density} motion={motion} />
+</Layout>

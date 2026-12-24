@@ -1,0 +1,46 @@
+---
+// Feedback from anyone, signed in or not.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import FeedbackForm from '../components/site/FeedbackForm';
+import { createServerClient } from '../lib/supabase/server';
+import { sourceUrl } from '../lib/site';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+---
+
+<Layout
+  title="traverse: send feedback"
+  description="Tell the person who makes traverse what broke, what helped, or what would make your day easier. No account needed."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/about">about</a>
+          <a href="/share">share</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">feedback</div>
+        <h1 class="tv-display tv-landing__title">Tell us <em>what you’d change.</em></h1>
+        <p class="tv-prose">
+          What broke, what helped, what would make your day easier. A sentence is plenty. It goes straight to
+          the one person who makes traverse.
+        </p>
+      </section>
+
+      <FeedbackForm client:load />
+
+      <p class="tv-ui-s" style="margin: 0">
+        Prefer it public? <a class="tv-inline-link" href={`${sourceUrl()}/issues`} target="_blank" rel="noopener noreferrer">Open an issue on GitHub</a>.
+      </p>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

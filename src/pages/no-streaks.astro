@@ -1,0 +1,85 @@
+---
+// Why traverse doesn't count, score or reward. Plain language, no invented
+// statistics: the ideas are well known and linked to the reasoning page.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+---
+
+<Layout
+  title="Why traverse has no streaks: ADHD, depression and the all-or-nothing trap"
+  description="Streaks, points and badges keep some people going and quietly punish others. Why an app for executive dysfunction leaves them out, and what it does instead."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/compare">compared</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <article class="tv-article">
+        <div class="tv-label">why no streaks</div>
+        <h1 class="tv-display tv-landing__title">A streak is a promise <em>you have to keep on your worst day.</em></h1>
+
+        <p class="tv-prose">
+          Streaks are everywhere because they work, for a while, for some people. Each day added makes the next
+          one feel more worth protecting. But the same pull runs the other way. Break it once and the number
+          resets to zero, and with it, for a lot of people, the reason to start again.
+        </p>
+
+        <h2 class="tv-display tv-article__h">The all-or-nothing trap</h2>
+        <p class="tv-prose">
+          Psychologists have a name for the slide after one slip: the abstinence violation effect, sometimes
+          called the what-the-hell effect. One missed day becomes proof you’ve “failed”, so why bother today.
+          People with ADHD, depression or burnout already know this feeling well. A counter that resets to zero
+          hands it to them in a number.
+        </p>
+
+        <h2 class="tv-display tv-article__h">Your days aren’t the same size</h2>
+        <p class="tv-prose">
+          Executive function changes with sleep, stress, hormones, illness and the week you’re having. A streak
+          treats a day you could barely get out of bed the same as a good one: done or not done. An app for
+          people whose capacity moves around should move with it.
+        </p>
+
+        <h2 class="tv-display tv-article__h">Points ask you to come back for the points</h2>
+        <p class="tv-prose">
+          Badges, levels, pets and reminders to return are built to keep you opening the app. That’s fine for a
+          game. For a tool that’s meant to help you get dressed and out the door, the app being opened isn’t the
+          goal. You being where you meant to be is.
+        </p>
+
+        <h2 class="tv-display tv-article__h">What traverse does instead</h2>
+        <ul class="tv-prose tv-article__list">
+          <li><strong>Only today.</strong> It shows the next step and the one time that matters. Yesterday isn’t on the screen.</li>
+          <li><strong>Smaller versions, not failure.</strong> Short on time, it offers the small version of a step (a quick wash, not a shower) and asks what you’d rather drop.</li>
+          <li><strong>Nothing counted.</strong> No streaks, scores, history charts or analytics. Skip a week and nothing is lost.</li>
+          <li><strong>Never late, missed or should.</strong> After a suggested bedtime it says what’s still possible, not what you didn’t do.</li>
+        </ul>
+
+        <p class="tv-prose">
+          If you do want to track habits, that’s fine.
+          <a class="tv-inline-link" href="https://loophabits.org" target="_blank" rel="noopener noreferrer">Loop Habit Tracker</a>
+          is free, open source and uses a score that bends rather than breaking. More on the ideas behind
+          traverse is in <a class="tv-inline-link" href="/clinical">the reasoning</a>, and how it sits next to
+          other apps is in <a class="tv-inline-link" href="/compare">the comparison</a>.
+        </p>
+      </article>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Try traverse'}</span><span class="tv-btn__hint">free · nothing to keep up</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

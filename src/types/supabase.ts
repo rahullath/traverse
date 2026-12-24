@@ -1,0 +1,2994 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.1";
+  };
+  public: {
+    Tables: {
+      achievements: {
+        Row: {
+          category: string;
+          color: string | null;
+          created_at: string | null;
+          criteria: NonNullable<Json>;
+          description: string;
+          icon: string | null;
+          id: string;
+          is_active: boolean | null;
+          name: string;
+          rarity: string | null;
+          reward_tokens: number | null;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          color?: string | null;
+          created_at?: string | null;
+          criteria: NonNullable<Json>;
+          description: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          name: string;
+          rarity?: string | null;
+          reward_tokens?: number | null;
+          type: string;
+        };
+        Update: {
+          category?: string;
+          color?: string | null;
+          created_at?: string | null;
+          criteria?: NonNullable<Json>;
+          description?: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          name?: string;
+          rarity?: string | null;
+          reward_tokens?: number | null;
+          type?: string;
+        };
+        Relationships: [];
+      };
+      ai_usage_tracking: {
+        Row: {
+          created_at: string | null;
+          error_message: string | null;
+          execution_time_ms: number | null;
+          feature_type: string;
+          id: string;
+          success: boolean | null;
+          tokens_consumed: number;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          error_message?: string | null;
+          execution_time_ms?: number | null;
+          feature_type: string;
+          id?: string;
+          success?: boolean | null;
+          tokens_consumed: number;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          error_message?: string | null;
+          execution_time_ms?: number | null;
+          feature_type?: string;
+          id?: string;
+          success?: boolean | null;
+          tokens_consumed?: number;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      bank_accounts: {
+        Row: {
+          account_name: string;
+          account_number_masked: string | null;
+          account_type: string | null;
+          bank_format: string | null;
+          bank_name: string | null;
+          created_at: string | null;
+          currency: string | null;
+          id: string;
+          is_active: boolean | null;
+          last_sync_at: string | null;
+          sort_code: string | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_name: string;
+          account_number_masked?: string | null;
+          account_type?: string | null;
+          bank_format?: string | null;
+          bank_name?: string | null;
+          created_at?: string | null;
+          currency?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          last_sync_at?: string | null;
+          sort_code?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          account_name?: string;
+          account_number_masked?: string | null;
+          account_type?: string | null;
+          bank_format?: string | null;
+          bank_name?: string | null;
+          created_at?: string | null;
+          currency?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          last_sync_at?: string | null;
+          sort_code?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bank_accounts_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      bank_transaction_insights: {
+        Row: {
+          created_at: string | null;
+          id: string;
+          insights: Json | null;
+          transaction_data: NonNullable<Json>;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          id?: string;
+          insights?: Json | null;
+          transaction_data: NonNullable<Json>;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          id?: string;
+          insights?: Json | null;
+          transaction_data?: NonNullable<Json>;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      budgets: {
+        Row: {
+          alert_thresholds: number[] | null;
+          amount: number;
+          category_id: string | null;
+          created_at: string | null;
+          currency: string;
+          end_date: string;
+          id: string;
+          is_active: boolean | null;
+          is_exceeded: boolean | null;
+          last_alert_sent: string | null;
+          name: string;
+          percentage_used: number | null;
+          period_type: string | null;
+          remaining_amount: number | null;
+          spent_amount: number | null;
+          start_date: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_thresholds?: number[] | null;
+          amount: number;
+          category_id?: string | null;
+          created_at?: string | null;
+          currency: string;
+          end_date: string;
+          id?: string;
+          is_active?: boolean | null;
+          is_exceeded?: boolean | null;
+          last_alert_sent?: string | null;
+          name: string;
+          percentage_used?: number | null;
+          period_type?: string | null;
+          remaining_amount?: number | null;
+          spent_amount?: number | null;
+          start_date: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          alert_thresholds?: number[] | null;
+          amount?: number;
+          category_id?: string | null;
+          created_at?: string | null;
+          currency?: string;
+          end_date?: string;
+          id?: string;
+          is_active?: boolean | null;
+          is_exceeded?: boolean | null;
+          last_alert_sent?: string | null;
+          name?: string;
+          percentage_used?: number | null;
+          period_type?: string | null;
+          remaining_amount?: number | null;
+          spent_amount?: number | null;
+          start_date?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "budgets_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      calendar_events: {
+        Row: {
+          created_at: string | null;
+          description: string | null;
+          end_time: string;
+          event_type: Database["public"]["Enums"]["event_type"];
+          external_id: string | null;
+          flexibility: Database["public"]["Enums"]["flexibility_type"];
+          id: string;
+          importance: Database["public"]["Enums"]["importance_level"];
+          location: string | null;
+          source_id: string | null;
+          start_time: string;
+          title: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          description?: string | null;
+          end_time: string;
+          event_type?: Database["public"]["Enums"]["event_type"];
+          external_id?: string | null;
+          flexibility?: Database["public"]["Enums"]["flexibility_type"];
+          id?: string;
+          importance?: Database["public"]["Enums"]["importance_level"];
+          location?: string | null;
+          source_id?: string | null;
+          start_time: string;
+          title: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          description?: string | null;
+          end_time?: string;
+          event_type?: Database["public"]["Enums"]["event_type"];
+          external_id?: string | null;
+          flexibility?: Database["public"]["Enums"]["flexibility_type"];
+          id?: string;
+          importance?: Database["public"]["Enums"]["importance_level"];
+          location?: string | null;
+          source_id?: string | null;
+          start_time?: string;
+          title?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "calendar_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      calendar_sources: {
+        Row: {
+          color: string | null;
+          created_at: string | null;
+          credentials: Json | null;
+          id: string;
+          is_active: boolean | null;
+          last_sync: string | null;
+          name: string;
+          priority: number | null;
+          sync_frequency: number | null;
+          type: Database["public"]["Enums"]["calendar_source_type"];
+          url: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string | null;
+          credentials?: Json | null;
+          id?: string;
+          is_active?: boolean | null;
+          last_sync?: string | null;
+          name: string;
+          priority?: number | null;
+          sync_frequency?: number | null;
+          type: Database["public"]["Enums"]["calendar_source_type"];
+          url?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string | null;
+          credentials?: Json | null;
+          id?: string;
+          is_active?: boolean | null;
+          last_sync?: string | null;
+          name?: string;
+          priority?: number | null;
+          sync_frequency?: number | null;
+          type?: Database["public"]["Enums"]["calendar_source_type"];
+          url?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      cross_module_correlations: {
+        Row: {
+          confidence: number;
+          correlation_score: number;
+          id: string;
+          insight: string | null;
+          last_calculated: string | null;
+          module1: string;
+          module1_metric: string;
+          module2: string;
+          module2_metric: string;
+          sample_size: number;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          confidence: number;
+          correlation_score: number;
+          id?: string;
+          insight?: string | null;
+          last_calculated?: string | null;
+          module1: string;
+          module1_metric: string;
+          module2: string;
+          module2_metric: string;
+          sample_size: number;
+          user_id?: string | null;
+        };
+        Update: {
+          confidence?: number;
+          correlation_score?: number;
+          id?: string;
+          insight?: string | null;
+          last_calculated?: string | null;
+          module1?: string;
+          module1_metric?: string;
+          module2?: string;
+          module2_metric?: string;
+          sample_size?: number;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      currencies: {
+        Row: {
+          code: string;
+          created_at: string | null;
+          decimal_places: number | null;
+          is_active: boolean | null;
+          name: string;
+          symbol: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string | null;
+          decimal_places?: number | null;
+          is_active?: boolean | null;
+          name: string;
+          symbol: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string | null;
+          decimal_places?: number | null;
+          is_active?: boolean | null;
+          name?: string;
+          symbol?: string;
+        };
+        Relationships: [];
+      };
+      daily_plans: {
+        Row: {
+          created_at: string | null;
+          energy_state: string;
+          generated_after_now: boolean | null;
+          generated_at: string | null;
+          id: string;
+          plan_date: string;
+          plan_start: string;
+          sleep_time: string;
+          status: string;
+          updated_at: string | null;
+          user_id: string;
+          wake_time: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          energy_state: string;
+          generated_after_now?: boolean | null;
+          generated_at?: string | null;
+          id?: string;
+          plan_date: string;
+          plan_start?: string;
+          sleep_time: string;
+          status?: string;
+          updated_at?: string | null;
+          user_id: string;
+          wake_time: string;
+        };
+        Update: {
+          created_at?: string | null;
+          energy_state?: string;
+          generated_after_now?: boolean | null;
+          generated_at?: string | null;
+          id?: string;
+          plan_date?: string;
+          plan_start?: string;
+          sleep_time?: string;
+          status?: string;
+          updated_at?: string | null;
+          user_id?: string;
+          wake_time?: string;
+        };
+        Relationships: [];
+      };
+      energy_patterns: {
+        Row: {
+          average_energy: number | null;
+          confidence: number | null;
+          day_of_week: number | null;
+          id: string;
+          last_updated: string | null;
+          sample_size: number | null;
+          time_of_day: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          average_energy?: number | null;
+          confidence?: number | null;
+          day_of_week?: number | null;
+          id?: string;
+          last_updated?: string | null;
+          sample_size?: number | null;
+          time_of_day: string;
+          user_id?: string | null;
+        };
+        Update: {
+          average_energy?: number | null;
+          confidence?: number | null;
+          day_of_week?: number | null;
+          id?: string;
+          last_updated?: string | null;
+          sample_size?: number | null;
+          time_of_day?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      exchange_rates: {
+        Row: {
+          created_at: string | null;
+          date: string;
+          from_currency: string | null;
+          id: string;
+          rate: number;
+          source: string | null;
+          to_currency: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          date: string;
+          from_currency?: string | null;
+          id?: string;
+          rate: number;
+          source?: string | null;
+          to_currency?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          date?: string;
+          from_currency?: string | null;
+          id?: string;
+          rate?: number;
+          source?: string | null;
+          to_currency?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exchange_rates_from_currency_fkey";
+            columns: ["from_currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "exchange_rates_to_currency_fkey";
+            columns: ["to_currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      exit_times: {
+        Row: {
+          commitment_id: string;
+          created_at: string | null;
+          exit_time: string;
+          id: string;
+          plan_id: string;
+          preparation_time: number;
+          time_block_id: string;
+          travel_duration: number;
+          travel_method: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          commitment_id: string;
+          created_at?: string | null;
+          exit_time: string;
+          id?: string;
+          plan_id: string;
+          preparation_time: number;
+          time_block_id: string;
+          travel_duration: number;
+          travel_method: string;
+        };
+        Update: {
+          commitment_id?: string;
+          created_at?: string | null;
+          exit_time?: string;
+          id?: string;
+          plan_id?: string;
+          preparation_time?: number;
+          time_block_id?: string;
+          travel_duration?: number;
+          travel_method?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exit_times_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "daily_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exit_times_time_block_id_fkey";
+            columns: ["time_block_id"];
+            isOneToOne: false;
+            referencedRelation: "time_blocks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expense_categories: {
+        Row: {
+          color: string | null;
+          country_code: string | null;
+          created_at: string | null;
+          icon: string | null;
+          id: string;
+          is_active: boolean | null;
+          is_system: boolean | null;
+          name: string;
+          parent_id: string | null;
+          updated_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          country_code?: string | null;
+          created_at?: string | null;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          is_system?: boolean | null;
+          name: string;
+          parent_id?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          color?: string | null;
+          country_code?: string | null;
+          created_at?: string | null;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          is_system?: boolean | null;
+          name?: string;
+          parent_id?: string | null;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_categories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          account_id: string | null;
+          amount: number;
+          amount_primary_currency: number | null;
+          amount_secondary_currency: number | null;
+          auto_categorized: boolean | null;
+          average_for_category: number | null;
+          category_id: string | null;
+          confidence_score: number | null;
+          created_at: string | null;
+          currency: string;
+          description: string;
+          estimated_nutrition_value: number | null;
+          exchange_rate_used: number | null;
+          id: string;
+          import_batch_id: string | null;
+          import_source: string | null;
+          is_above_average: boolean | null;
+          linked_nutrition_log_id: string | null;
+          location_data: Json | null;
+          merchant_name: string | null;
+          notes: string | null;
+          original_description: string | null;
+          original_file_name: string | null;
+          price_difference_percentage: number | null;
+          receipt_url: string | null;
+          subcategory: string | null;
+          tags: string[] | null;
+          transaction_date: string;
+          transaction_type: string | null;
+          uk_merchant_postcode: string | null;
+          uk_price_comparison: Json | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string | null;
+          amount: number;
+          amount_primary_currency?: number | null;
+          amount_secondary_currency?: number | null;
+          auto_categorized?: boolean | null;
+          average_for_category?: number | null;
+          category_id?: string | null;
+          confidence_score?: number | null;
+          created_at?: string | null;
+          currency: string;
+          description: string;
+          estimated_nutrition_value?: number | null;
+          exchange_rate_used?: number | null;
+          id?: string;
+          import_batch_id?: string | null;
+          import_source?: string | null;
+          is_above_average?: boolean | null;
+          linked_nutrition_log_id?: string | null;
+          location_data?: Json | null;
+          merchant_name?: string | null;
+          notes?: string | null;
+          original_description?: string | null;
+          original_file_name?: string | null;
+          price_difference_percentage?: number | null;
+          receipt_url?: string | null;
+          subcategory?: string | null;
+          tags?: string[] | null;
+          transaction_date: string;
+          transaction_type?: string | null;
+          uk_merchant_postcode?: string | null;
+          uk_price_comparison?: Json | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          account_id?: string | null;
+          amount?: number;
+          amount_primary_currency?: number | null;
+          amount_secondary_currency?: number | null;
+          auto_categorized?: boolean | null;
+          average_for_category?: number | null;
+          category_id?: string | null;
+          confidence_score?: number | null;
+          created_at?: string | null;
+          currency?: string;
+          description?: string;
+          estimated_nutrition_value?: number | null;
+          exchange_rate_used?: number | null;
+          id?: string;
+          import_batch_id?: string | null;
+          import_source?: string | null;
+          is_above_average?: boolean | null;
+          linked_nutrition_log_id?: string | null;
+          location_data?: Json | null;
+          merchant_name?: string | null;
+          notes?: string | null;
+          original_description?: string | null;
+          original_file_name?: string | null;
+          price_difference_percentage?: number | null;
+          receipt_url?: string | null;
+          subcategory?: string | null;
+          tags?: string[] | null;
+          transaction_date?: string;
+          transaction_type?: string | null;
+          uk_merchant_postcode?: string | null;
+          uk_price_comparison?: Json | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "bank_accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      fitness_metrics: {
+        Row: {
+          created_at: string | null;
+          id: string;
+          metric_type: string;
+          recorded_at: string | null;
+          unit: string | null;
+          user_id: string | null;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          id?: string;
+          metric_type: string;
+          recorded_at?: string | null;
+          unit?: string | null;
+          user_id?: string | null;
+          value: number;
+        };
+        Update: {
+          created_at?: string | null;
+          id?: string;
+          metric_type?: string;
+          recorded_at?: string | null;
+          unit?: string | null;
+          user_id?: string | null;
+          value?: number;
+        };
+        Relationships: [];
+      };
+      food_logs: {
+        Row: {
+          created_at: string | null;
+          food_id: string | null;
+          id: string;
+          logged_at: string | null;
+          meal_type: string;
+          notes: string | null;
+          quantity_grams: number;
+          recipe_id: string | null;
+          recipe_portion: number | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          food_id?: string | null;
+          id?: string;
+          logged_at?: string | null;
+          meal_type: string;
+          notes?: string | null;
+          quantity_grams: number;
+          recipe_id?: string | null;
+          recipe_portion?: number | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          food_id?: string | null;
+          id?: string;
+          logged_at?: string | null;
+          meal_type?: string;
+          notes?: string | null;
+          quantity_grams?: number;
+          recipe_id?: string | null;
+          recipe_portion?: number | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_logs_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "foods";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "food_logs_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      foods: {
+        Row: {
+          barcode: string | null;
+          brand: string | null;
+          calcium: number | null;
+          calories: number;
+          carbs: number | null;
+          category: string;
+          common_portions: Json | null;
+          created_at: string | null;
+          cuisine_type: string | null;
+          fat: number | null;
+          fiber: number | null;
+          id: string;
+          iron: number | null;
+          is_brand_specific: boolean | null;
+          is_verified: boolean | null;
+          name: string;
+          protein: number | null;
+          sodium: number | null;
+          subcategory: string | null;
+          sugar: number | null;
+          updated_at: string | null;
+          vitamin_c: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          barcode?: string | null;
+          brand?: string | null;
+          calcium?: number | null;
+          calories: number;
+          carbs?: number | null;
+          category: string;
+          common_portions?: Json | null;
+          created_at?: string | null;
+          cuisine_type?: string | null;
+          fat?: number | null;
+          fiber?: number | null;
+          id?: string;
+          iron?: number | null;
+          is_brand_specific?: boolean | null;
+          is_verified?: boolean | null;
+          name: string;
+          protein?: number | null;
+          sodium?: number | null;
+          subcategory?: string | null;
+          sugar?: number | null;
+          updated_at?: string | null;
+          vitamin_c?: number | null;
+        };
+        Update: {
+          barcode?: string | null;
+          brand?: string | null;
+          calcium?: number | null;
+          calories?: number;
+          carbs?: number | null;
+          category?: string;
+          common_portions?: Json | null;
+          created_at?: string | null;
+          cuisine_type?: string | null;
+          fat?: number | null;
+          fiber?: number | null;
+          id?: string;
+          iron?: number | null;
+          is_brand_specific?: boolean | null;
+          is_verified?: boolean | null;
+          name?: string;
+          protein?: number | null;
+          sodium?: number | null;
+          subcategory?: string | null;
+          sugar?: number | null;
+          updated_at?: string | null;
+          vitamin_c?: number | null;
+        };
+        Relationships: [];
+      };
+      github_profiles: {
+        Row: {
+          access_token: string | null;
+          created_at: string | null;
+          github_username: string | null;
+          id: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_token?: string | null;
+          created_at?: string | null;
+          github_username?: string | null;
+          id?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          access_token?: string | null;
+          created_at?: string | null;
+          github_username?: string | null;
+          id?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      goals: {
+        Row: {
+          category: Database["public"]["Enums"]["goal_category"];
+          completed_at: string | null;
+          created_at: string | null;
+          created_from: string | null;
+          description: string | null;
+          id: string;
+          measurable_outcomes: string[] | null;
+          status: Database["public"]["Enums"]["goal_status"];
+          success_metrics: Json | null;
+          target_date: string | null;
+          timeframe: string | null;
+          title: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: Database["public"]["Enums"]["goal_category"];
+          completed_at?: string | null;
+          created_at?: string | null;
+          created_from?: string | null;
+          description?: string | null;
+          id?: string;
+          measurable_outcomes?: string[] | null;
+          status?: Database["public"]["Enums"]["goal_status"];
+          success_metrics?: Json | null;
+          target_date?: string | null;
+          timeframe?: string | null;
+          title: string;
+          user_id?: string | null;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["goal_category"];
+          completed_at?: string | null;
+          created_at?: string | null;
+          created_from?: string | null;
+          description?: string | null;
+          id?: string;
+          measurable_outcomes?: string[] | null;
+          status?: Database["public"]["Enums"]["goal_status"];
+          success_metrics?: Json | null;
+          target_date?: string | null;
+          timeframe?: string | null;
+          title?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      life_optimization_scores: {
+        Row: {
+          content_score: number;
+          created_at: string | null;
+          habits_score: number;
+          health_score: number;
+          id: string;
+          metadata: Json | null;
+          overall_score: number;
+          productivity_score: number;
+          score_date: string;
+          tasks_score: number;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_score?: number;
+          created_at?: string | null;
+          habits_score?: number;
+          health_score?: number;
+          id?: string;
+          metadata?: Json | null;
+          overall_score?: number;
+          productivity_score?: number;
+          score_date?: string;
+          tasks_score?: number;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          content_score?: number;
+          created_at?: string | null;
+          habits_score?: number;
+          health_score?: number;
+          id?: string;
+          metadata?: Json | null;
+          overall_score?: number;
+          productivity_score?: number;
+          score_date?: string;
+          tasks_score?: number;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      life_optimizations: {
+        Row: {
+          confidence: number | null;
+          created_at: string | null;
+          description: string | null;
+          expected_benefit: string | null;
+          id: string;
+          impact_area: string[] | null;
+          implementation_difficulty: string | null;
+          is_implemented: boolean | null;
+          optimization_type: string;
+          title: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          confidence?: number | null;
+          created_at?: string | null;
+          description?: string | null;
+          expected_benefit?: string | null;
+          id?: string;
+          impact_area?: string[] | null;
+          implementation_difficulty?: string | null;
+          is_implemented?: boolean | null;
+          optimization_type: string;
+          title: string;
+          user_id?: string | null;
+        };
+        Update: {
+          confidence?: number | null;
+          created_at?: string | null;
+          description?: string | null;
+          expected_benefit?: string | null;
+          id?: string;
+          impact_area?: string[] | null;
+          implementation_difficulty?: string | null;
+          is_implemented?: boolean | null;
+          optimization_type?: string;
+          title?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      location_travel_profiles: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          departure_slots: NonNullable<Json>;
+          id: string;
+          label: string;
+          normalized_label: string;
+          strict_by_default: boolean;
+          travel_minutes: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          departure_slots?: NonNullable<Json>;
+          id?: string;
+          label: string;
+          normalized_label: string;
+          strict_by_default?: boolean;
+          travel_minutes: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          departure_slots?: NonNullable<Json>;
+          id?: string;
+          label?: string;
+          normalized_label?: string;
+          strict_by_default?: boolean;
+          travel_minutes?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      manual_anchors: {
+        Row: {
+          anchor_date: string;
+          anchor_type: string;
+          created_at: string;
+          end_time: string;
+          id: string;
+          location: string | null;
+          location_label: string | null;
+          max_late_minutes: number;
+          must_attend: boolean;
+          notes: string | null;
+          start_time: string;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anchor_date: string;
+          anchor_type?: string;
+          created_at?: string;
+          end_time: string;
+          id?: string;
+          location?: string | null;
+          location_label?: string | null;
+          max_late_minutes?: number;
+          must_attend?: boolean;
+          notes?: string | null;
+          start_time: string;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          anchor_date?: string;
+          anchor_type?: string;
+          created_at?: string;
+          end_time?: string;
+          id?: string;
+          location?: string | null;
+          location_label?: string | null;
+          max_late_minutes?: number;
+          must_attend?: boolean;
+          notes?: string | null;
+          start_time?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      merchant_intelligence: {
+        Row: {
+          average_amount: number | null;
+          category_confidence: number | null;
+          chain_name: string | null;
+          common_locations: Json | null;
+          created_at: string | null;
+          description_keywords: string[] | null;
+          id: string;
+          is_uk_specific: boolean | null;
+          last_seen: string | null;
+          merchant_name_cleaned: string;
+          merchant_type: string | null;
+          name_patterns: string[] | null;
+          predicted_category_id: string | null;
+          transaction_count: number | null;
+          updated_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          average_amount?: number | null;
+          category_confidence?: number | null;
+          chain_name?: string | null;
+          common_locations?: Json | null;
+          created_at?: string | null;
+          description_keywords?: string[] | null;
+          id?: string;
+          is_uk_specific?: boolean | null;
+          last_seen?: string | null;
+          merchant_name_cleaned: string;
+          merchant_type?: string | null;
+          name_patterns?: string[] | null;
+          predicted_category_id?: string | null;
+          transaction_count?: number | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          average_amount?: number | null;
+          category_confidence?: number | null;
+          chain_name?: string | null;
+          common_locations?: Json | null;
+          created_at?: string | null;
+          description_keywords?: string[] | null;
+          id?: string;
+          is_uk_specific?: boolean | null;
+          last_seen?: string | null;
+          merchant_name_cleaned?: string;
+          merchant_type?: string | null;
+          name_patterns?: string[] | null;
+          predicted_category_id?: string | null;
+          transaction_count?: number | null;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "merchant_intelligence_predicted_category_id_fkey";
+            columns: ["predicted_category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      milestones: {
+        Row: {
+          achieved_at: string | null;
+          completion_criteria: string | null;
+          created_at: string | null;
+          description: string | null;
+          goal_id: string | null;
+          id: string;
+          is_achieved: boolean | null;
+          target_date: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          achieved_at?: string | null;
+          completion_criteria?: string | null;
+          created_at?: string | null;
+          description?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          is_achieved?: boolean | null;
+          target_date?: string | null;
+          title: string;
+        };
+        Update: {
+          achieved_at?: string | null;
+          completion_criteria?: string | null;
+          created_at?: string | null;
+          description?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          is_achieved?: boolean | null;
+          target_date?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "milestones_goal_id_fkey";
+            columns: ["goal_id"];
+            isOneToOne: false;
+            referencedRelation: "goals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      mirror_telemetry_events: {
+        Row: {
+          created_at: string;
+          event_data: NonNullable<Json>;
+          event_type: string;
+          id: string;
+          timestamp: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_data: NonNullable<Json>;
+          event_type: string;
+          id?: string;
+          timestamp?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event_data?: NonNullable<Json>;
+          event_type?: string;
+          id?: string;
+          timestamp?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mirror_telemetry_events_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      nutrition_goals: {
+        Row: {
+          activity_level: string | null;
+          age: number | null;
+          created_at: string | null;
+          daily_calories: number;
+          daily_carbs: number;
+          daily_fat: number;
+          daily_fiber: number | null;
+          daily_protein: number;
+          gender: string | null;
+          goal_type: string | null;
+          height_cm: number | null;
+          id: string;
+          is_active: boolean | null;
+          updated_at: string | null;
+          user_id: string | null;
+          weight_kg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_level?: string | null;
+          age?: number | null;
+          created_at?: string | null;
+          daily_calories: number;
+          daily_carbs: number;
+          daily_fat: number;
+          daily_fiber?: number | null;
+          daily_protein: number;
+          gender?: string | null;
+          goal_type?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          is_active?: boolean | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weight_kg?: number | null;
+        };
+        Update: {
+          activity_level?: string | null;
+          age?: number | null;
+          created_at?: string | null;
+          daily_calories?: number;
+          daily_carbs?: number;
+          daily_fat?: number;
+          daily_fiber?: number | null;
+          daily_protein?: number;
+          gender?: string | null;
+          goal_type?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          is_active?: boolean | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weight_kg?: number | null;
+        };
+        Relationships: [];
+      };
+      onboarding_presets: {
+        Row: {
+          answers: NonNullable<Json>;
+          completed_at: string;
+          created_at: string;
+          derived_defaults: NonNullable<Json>;
+          id: string;
+          phase: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers?: NonNullable<Json>;
+          completed_at?: string;
+          created_at?: string;
+          derived_defaults?: NonNullable<Json>;
+          id?: string;
+          phase: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          answers?: NonNullable<Json>;
+          completed_at?: string;
+          created_at?: string;
+          derived_defaults?: NonNullable<Json>;
+          id?: string;
+          phase?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      outlook_profiles: {
+        Row: {
+          access_token: string | null;
+          created_at: string | null;
+          id: string;
+          outlook_email: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_token?: string | null;
+          created_at?: string | null;
+          id?: string;
+          outlook_email?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          access_token?: string | null;
+          created_at?: string | null;
+          id?: string;
+          outlook_email?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          avatar_url: string | null;
+          created_at: string | null;
+          email: string | null;
+          full_name: string | null;
+          id: string;
+          preferred_theme: string | null;
+          simulated_wallet_address: string | null;
+          updated_at: string | null;
+          wallet_created_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_url?: string | null;
+          created_at?: string | null;
+          email?: string | null;
+          full_name?: string | null;
+          id: string;
+          preferred_theme?: string | null;
+          simulated_wallet_address?: string | null;
+          updated_at?: string | null;
+          wallet_created_at?: string | null;
+        };
+        Update: {
+          avatar_url?: string | null;
+          created_at?: string | null;
+          email?: string | null;
+          full_name?: string | null;
+          id?: string;
+          preferred_theme?: string | null;
+          simulated_wallet_address?: string | null;
+          updated_at?: string | null;
+          wallet_created_at?: string | null;
+        };
+        Relationships: [];
+      };
+      progress_summaries: {
+        Row: {
+          created_at: string | null;
+          data: NonNullable<Json>;
+          id: string;
+          is_public: boolean | null;
+          period_end: string;
+          period_start: string;
+          share_token: string | null;
+          summary_type: string;
+          title: string;
+          user_id: string | null;
+          visual_data: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          data: NonNullable<Json>;
+          id?: string;
+          is_public?: boolean | null;
+          period_end: string;
+          period_start: string;
+          share_token?: string | null;
+          summary_type: string;
+          title: string;
+          user_id?: string | null;
+          visual_data?: Json | null;
+        };
+        Update: {
+          created_at?: string | null;
+          data?: NonNullable<Json>;
+          id?: string;
+          is_public?: boolean | null;
+          period_end?: string;
+          period_start?: string;
+          share_token?: string | null;
+          summary_type?: string;
+          title?: string;
+          user_id?: string | null;
+          visual_data?: Json | null;
+        };
+        Relationships: [];
+      };
+      recipe_ingredients: {
+        Row: {
+          created_at: string | null;
+          food_id: string | null;
+          id: string;
+          notes: string | null;
+          quantity: number;
+          recipe_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          food_id?: string | null;
+          id?: string;
+          notes?: string | null;
+          quantity: number;
+          recipe_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          food_id?: string | null;
+          id?: string;
+          notes?: string | null;
+          quantity?: number;
+          recipe_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "foods";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          cook_time_minutes: number | null;
+          created_at: string | null;
+          cuisine_type: string | null;
+          description: string | null;
+          difficulty_level: string | null;
+          id: string;
+          is_public: boolean | null;
+          meal_type: string | null;
+          name: string;
+          prep_time_minutes: number | null;
+          servings: number | null;
+          tags: string[] | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_time_minutes?: number | null;
+          created_at?: string | null;
+          cuisine_type?: string | null;
+          description?: string | null;
+          difficulty_level?: string | null;
+          id?: string;
+          is_public?: boolean | null;
+          meal_type?: string | null;
+          name: string;
+          prep_time_minutes?: number | null;
+          servings?: number | null;
+          tags?: string[] | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          cook_time_minutes?: number | null;
+          created_at?: string | null;
+          cuisine_type?: string | null;
+          description?: string | null;
+          difficulty_level?: string | null;
+          id?: string;
+          is_public?: boolean | null;
+          meal_type?: string | null;
+          name?: string;
+          prep_time_minutes?: number | null;
+          servings?: number | null;
+          tags?: string[] | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      spending_patterns: {
+        Row: {
+          analysis_end_date: string | null;
+          analysis_start_date: string | null;
+          category_id: string | null;
+          confidence_score: number | null;
+          created_at: string | null;
+          id: string;
+          insights: string[] | null;
+          pattern_data: NonNullable<Json>;
+          pattern_type: string;
+          recommendations: string[] | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          analysis_end_date?: string | null;
+          analysis_start_date?: string | null;
+          category_id?: string | null;
+          confidence_score?: number | null;
+          created_at?: string | null;
+          id?: string;
+          insights?: string[] | null;
+          pattern_data: NonNullable<Json>;
+          pattern_type: string;
+          recommendations?: string[] | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          analysis_end_date?: string | null;
+          analysis_start_date?: string | null;
+          category_id?: string | null;
+          confidence_score?: number | null;
+          created_at?: string | null;
+          id?: string;
+          insights?: string[] | null;
+          pattern_data?: NonNullable<Json>;
+          pattern_type?: string;
+          recommendations?: string[] | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "spending_patterns_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tasks: {
+        Row: {
+          actual_duration: number | null;
+          category: string;
+          completed_at: string | null;
+          complexity: Database["public"]["Enums"]["task_complexity"];
+          created_at: string | null;
+          created_from: string | null;
+          deadline: string | null;
+          description: string | null;
+          energy_required: Database["public"]["Enums"]["energy_level"];
+          estimated_duration: number | null;
+          id: string;
+          parent_task_id: string | null;
+          position: number | null;
+          priority: Database["public"]["Enums"]["task_priority"];
+          status: Database["public"]["Enums"]["task_status"];
+          title: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actual_duration?: number | null;
+          category: string;
+          completed_at?: string | null;
+          complexity?: Database["public"]["Enums"]["task_complexity"];
+          created_at?: string | null;
+          created_from?: string | null;
+          deadline?: string | null;
+          description?: string | null;
+          energy_required?: Database["public"]["Enums"]["energy_level"];
+          estimated_duration?: number | null;
+          id?: string;
+          parent_task_id?: string | null;
+          position?: number | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          title: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          actual_duration?: number | null;
+          category?: string;
+          completed_at?: string | null;
+          complexity?: Database["public"]["Enums"]["task_complexity"];
+          created_at?: string | null;
+          created_from?: string | null;
+          deadline?: string | null;
+          description?: string | null;
+          energy_required?: Database["public"]["Enums"]["energy_level"];
+          estimated_duration?: number | null;
+          id?: string;
+          parent_task_id?: string | null;
+          position?: number | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          title?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tasks_parent_task_id_fkey";
+            columns: ["parent_task_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      time_blocks: {
+        Row: {
+          activity_id: string | null;
+          activity_name: string;
+          activity_type: string;
+          created_at: string | null;
+          end_time: string;
+          id: string;
+          is_fixed: boolean | null;
+          metadata: Json | null;
+          plan_id: string;
+          sequence_order: number;
+          skip_reason: string | null;
+          start_time: string;
+          status: string;
+          updated_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id?: string | null;
+          activity_name: string;
+          activity_type: string;
+          created_at?: string | null;
+          end_time: string;
+          id?: string;
+          is_fixed?: boolean | null;
+          metadata?: Json | null;
+          plan_id: string;
+          sequence_order: number;
+          skip_reason?: string | null;
+          start_time: string;
+          status?: string;
+          updated_at?: string | null;
+        };
+        Update: {
+          activity_id?: string | null;
+          activity_name?: string;
+          activity_type?: string;
+          created_at?: string | null;
+          end_time?: string;
+          id?: string;
+          is_fixed?: boolean | null;
+          metadata?: Json | null;
+          plan_id?: string;
+          sequence_order?: number;
+          skip_reason?: string | null;
+          start_time?: string;
+          status?: string;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "time_blocks_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "daily_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      time_sessions: {
+        Row: {
+          actual_duration: number | null;
+          completion_status: Database["public"]["Enums"]["session_status"];
+          created_at: string | null;
+          difficulty_rating: number | null;
+          distractions: string[] | null;
+          end_time: string | null;
+          energy_level: number | null;
+          estimated_duration: number | null;
+          id: string;
+          notes: string | null;
+          productivity_rating: number | null;
+          start_time: string;
+          task_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actual_duration?: number | null;
+          completion_status?: Database["public"]["Enums"]["session_status"];
+          created_at?: string | null;
+          difficulty_rating?: number | null;
+          distractions?: string[] | null;
+          end_time?: string | null;
+          energy_level?: number | null;
+          estimated_duration?: number | null;
+          id?: string;
+          notes?: string | null;
+          productivity_rating?: number | null;
+          start_time: string;
+          task_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          actual_duration?: number | null;
+          completion_status?: Database["public"]["Enums"]["session_status"];
+          created_at?: string | null;
+          difficulty_rating?: number | null;
+          distractions?: string[] | null;
+          end_time?: string | null;
+          energy_level?: number | null;
+          estimated_duration?: number | null;
+          id?: string;
+          notes?: string | null;
+          productivity_rating?: number | null;
+          start_time?: string;
+          task_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "time_sessions_task_id_fkey";
+            columns: ["task_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      uk_student_academic_events: {
+        Row: {
+          building: string | null;
+          created_at: string | null;
+          end_time: string | null;
+          id: string;
+          importance: number | null;
+          location: string | null;
+          notes: string | null;
+          preparation_time: number | null;
+          start_time: string;
+          title: string;
+          travel_time: number | null;
+          type: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          building?: string | null;
+          created_at?: string | null;
+          end_time?: string | null;
+          id?: string;
+          importance?: number | null;
+          location?: string | null;
+          notes?: string | null;
+          preparation_time?: number | null;
+          start_time: string;
+          title: string;
+          travel_time?: number | null;
+          type: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          building?: string | null;
+          created_at?: string | null;
+          end_time?: string | null;
+          id?: string;
+          importance?: number | null;
+          location?: string | null;
+          notes?: string | null;
+          preparation_time?: number | null;
+          start_time?: string;
+          title?: string;
+          travel_time?: number | null;
+          type?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      uk_student_budgets: {
+        Row: {
+          alert_threshold: number | null;
+          category: string;
+          created_at: string | null;
+          current_monthly_spent: number | null;
+          current_weekly_spent: number | null;
+          id: string;
+          is_active: boolean | null;
+          month_start_date: string;
+          monthly_limit: number | null;
+          updated_at: string | null;
+          user_id: string | null;
+          week_start_date: string;
+          weekly_limit: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_threshold?: number | null;
+          category: string;
+          created_at?: string | null;
+          current_monthly_spent?: number | null;
+          current_weekly_spent?: number | null;
+          id?: string;
+          is_active?: boolean | null;
+          month_start_date: string;
+          monthly_limit?: number | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          week_start_date: string;
+          weekly_limit?: number | null;
+        };
+        Update: {
+          alert_threshold?: number | null;
+          category?: string;
+          created_at?: string | null;
+          current_monthly_spent?: number | null;
+          current_weekly_spent?: number | null;
+          id?: string;
+          is_active?: boolean | null;
+          month_start_date?: string;
+          monthly_limit?: number | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          week_start_date?: string;
+          weekly_limit?: number | null;
+        };
+        Relationships: [];
+      };
+      uk_student_expenses: {
+        Row: {
+          amount: number;
+          category: string;
+          created_at: string | null;
+          currency: string | null;
+          description: string | null;
+          id: string;
+          location: string | null;
+          payment_method: string | null;
+          receipt_data: Json | null;
+          store: string | null;
+          transaction_date: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          category?: string;
+          created_at?: string | null;
+          currency?: string | null;
+          description?: string | null;
+          id?: string;
+          location?: string | null;
+          payment_method?: string | null;
+          receipt_data?: Json | null;
+          store?: string | null;
+          transaction_date: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          category?: string;
+          created_at?: string | null;
+          currency?: string | null;
+          description?: string | null;
+          id?: string;
+          location?: string | null;
+          payment_method?: string | null;
+          receipt_data?: Json | null;
+          store?: string | null;
+          transaction_date?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      uk_student_inventory: {
+        Row: {
+          category: string;
+          cost: number | null;
+          created_at: string | null;
+          expiry_date: string | null;
+          id: string;
+          item_name: string;
+          location: string;
+          purchase_date: string | null;
+          quantity: number;
+          store: string | null;
+          unit: string;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string;
+          cost?: number | null;
+          created_at?: string | null;
+          expiry_date?: string | null;
+          id?: string;
+          item_name: string;
+          location?: string;
+          purchase_date?: string | null;
+          quantity: number;
+          store?: string | null;
+          unit: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          category?: string;
+          cost?: number | null;
+          created_at?: string | null;
+          expiry_date?: string | null;
+          id?: string;
+          item_name?: string;
+          location?: string;
+          purchase_date?: string | null;
+          quantity?: number;
+          store?: string | null;
+          unit?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      uk_student_locations: {
+        Row: {
+          address: string | null;
+          coordinates: unknown;
+          created_at: string | null;
+          id: string;
+          is_active: boolean | null;
+          name: string;
+          notes: string | null;
+          opening_hours: Json | null;
+          price_level: string | null;
+          type: string;
+          updated_at: string | null;
+          user_rating: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          coordinates?: unknown;
+          created_at?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          name: string;
+          notes?: string | null;
+          opening_hours?: Json | null;
+          price_level?: string | null;
+          type: string;
+          updated_at?: string | null;
+          user_rating?: number | null;
+        };
+        Update: {
+          address?: string | null;
+          coordinates?: unknown;
+          created_at?: string | null;
+          id?: string;
+          is_active?: boolean | null;
+          name?: string;
+          notes?: string | null;
+          opening_hours?: Json | null;
+          price_level?: string | null;
+          type?: string;
+          updated_at?: string | null;
+          user_rating?: number | null;
+        };
+        Relationships: [];
+      };
+      uk_student_meal_plans: {
+        Row: {
+          created_at: string | null;
+          id: string;
+          meals: NonNullable<Json>;
+          nutrition_summary: Json | null;
+          shopping_list: NonNullable<Json>;
+          total_cost: number | null;
+          updated_at: string | null;
+          user_id: string | null;
+          week_start_date: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          id?: string;
+          meals?: NonNullable<Json>;
+          nutrition_summary?: Json | null;
+          shopping_list?: NonNullable<Json>;
+          total_cost?: number | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          week_start_date: string;
+        };
+        Update: {
+          created_at?: string | null;
+          id?: string;
+          meals?: NonNullable<Json>;
+          nutrition_summary?: Json | null;
+          shopping_list?: NonNullable<Json>;
+          total_cost?: number | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          week_start_date?: string;
+        };
+        Relationships: [];
+      };
+      uk_student_preferences: {
+        Row: {
+          budget_alert_enabled: boolean | null;
+          bulk_cooking_frequency: number | null;
+          cooking_time_limits: Json | null;
+          created_at: string | null;
+          dietary_restrictions: string[] | null;
+          home_location: string | null;
+          id: string;
+          laundry_reminder_enabled: boolean | null;
+          skincare_tracking_enabled: boolean | null;
+          transport_preference: string | null;
+          updated_at: string | null;
+          user_id: string | null;
+          weather_notifications: boolean | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          budget_alert_enabled?: boolean | null;
+          bulk_cooking_frequency?: number | null;
+          cooking_time_limits?: Json | null;
+          created_at?: string | null;
+          dietary_restrictions?: string[] | null;
+          home_location?: string | null;
+          id?: string;
+          laundry_reminder_enabled?: boolean | null;
+          skincare_tracking_enabled?: boolean | null;
+          transport_preference?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weather_notifications?: boolean | null;
+        };
+        Update: {
+          budget_alert_enabled?: boolean | null;
+          bulk_cooking_frequency?: number | null;
+          cooking_time_limits?: Json | null;
+          created_at?: string | null;
+          dietary_restrictions?: string[] | null;
+          home_location?: string | null;
+          id?: string;
+          laundry_reminder_enabled?: boolean | null;
+          skincare_tracking_enabled?: boolean | null;
+          transport_preference?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weather_notifications?: boolean | null;
+        };
+        Relationships: [];
+      };
+      uk_student_recipes: {
+        Row: {
+          bulk_cooking_multiplier: number | null;
+          cooking_time: number | null;
+          created_at: string | null;
+          created_by: string | null;
+          description: string | null;
+          difficulty: number | null;
+          id: string;
+          ingredients: NonNullable<Json>;
+          instructions: NonNullable<Json>;
+          is_public: boolean | null;
+          name: string;
+          nutrition: Json | null;
+          prep_time: number | null;
+          servings: number | null;
+          storage_info: Json | null;
+          tags: string[] | null;
+          updated_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          bulk_cooking_multiplier?: number | null;
+          cooking_time?: number | null;
+          created_at?: string | null;
+          created_by?: string | null;
+          description?: string | null;
+          difficulty?: number | null;
+          id?: string;
+          ingredients?: NonNullable<Json>;
+          instructions?: NonNullable<Json>;
+          is_public?: boolean | null;
+          name: string;
+          nutrition?: Json | null;
+          prep_time?: number | null;
+          servings?: number | null;
+          storage_info?: Json | null;
+          tags?: string[] | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          bulk_cooking_multiplier?: number | null;
+          cooking_time?: number | null;
+          created_at?: string | null;
+          created_by?: string | null;
+          description?: string | null;
+          difficulty?: number | null;
+          id?: string;
+          ingredients?: NonNullable<Json>;
+          instructions?: NonNullable<Json>;
+          is_public?: boolean | null;
+          name?: string;
+          nutrition?: Json | null;
+          prep_time?: number | null;
+          servings?: number | null;
+          storage_info?: Json | null;
+          tags?: string[] | null;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
+      uk_student_routine_completions: {
+        Row: {
+          completed_at: string;
+          created_at: string;
+          id: string;
+          notes: string | null;
+          routine_id: string;
+          steps_completed: string[];
+          total_duration: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          routine_id: string;
+          steps_completed?: string[];
+          total_duration?: number;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          routine_id?: string;
+          steps_completed?: string[];
+          total_duration?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "uk_student_routine_completions_routine_id_fkey";
+            columns: ["routine_id"];
+            isOneToOne: false;
+            referencedRelation: "uk_student_routines";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      uk_student_routine_misses: {
+        Row: {
+          created_at: string;
+          id: string;
+          reason: string | null;
+          recorded_at: string;
+          routine_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          reason?: string | null;
+          recorded_at?: string;
+          routine_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          reason?: string | null;
+          recorded_at?: string;
+          routine_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "uk_student_routine_misses_routine_id_fkey";
+            columns: ["routine_id"];
+            isOneToOne: false;
+            referencedRelation: "uk_student_routines";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      uk_student_routines: {
+        Row: {
+          completion_streak: number | null;
+          created_at: string | null;
+          estimated_duration: number | null;
+          frequency: string;
+          id: string;
+          is_active: boolean | null;
+          last_completed: string | null;
+          name: string;
+          routine_type: string;
+          steps: NonNullable<Json>;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          completion_streak?: number | null;
+          created_at?: string | null;
+          estimated_duration?: number | null;
+          frequency?: string;
+          id?: string;
+          is_active?: boolean | null;
+          last_completed?: string | null;
+          name: string;
+          routine_type: string;
+          steps?: NonNullable<Json>;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          completion_streak?: number | null;
+          created_at?: string | null;
+          estimated_duration?: number | null;
+          frequency?: string;
+          id?: string;
+          is_active?: boolean | null;
+          last_completed?: string | null;
+          name?: string;
+          routine_type?: string;
+          steps?: NonNullable<Json>;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      uk_student_substance_goals: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          substance_type: string;
+          target_reduction: number;
+          timeframe_days: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          substance_type: string;
+          target_reduction?: number;
+          timeframe_days?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          substance_type?: string;
+          target_reduction?: number;
+          timeframe_days?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      uk_student_substance_tracking: {
+        Row: {
+          count: number;
+          created_at: string;
+          id: string;
+          notes: string | null;
+          substance_type: string;
+          tracked_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          substance_type: string;
+          tracked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          count?: number;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          substance_type?: string;
+          tracked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      uk_student_travel_routes: {
+        Row: {
+          cost_pence: number | null;
+          created_at: string | null;
+          duration_minutes: number | null;
+          frequency_used: number | null;
+          from_location: string;
+          id: string;
+          last_used: string | null;
+          preferred_method: string;
+          to_location: string;
+          updated_at: string | null;
+          user_id: string | null;
+          weather_conditions: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost_pence?: number | null;
+          created_at?: string | null;
+          duration_minutes?: number | null;
+          frequency_used?: number | null;
+          from_location: string;
+          id?: string;
+          last_used?: string | null;
+          preferred_method: string;
+          to_location: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weather_conditions?: Json | null;
+        };
+        Update: {
+          cost_pence?: number | null;
+          created_at?: string | null;
+          duration_minutes?: number | null;
+          frequency_used?: number | null;
+          from_location?: string;
+          id?: string;
+          last_used?: string | null;
+          preferred_method?: string;
+          to_location?: string;
+          updated_at?: string | null;
+          user_id?: string | null;
+          weather_conditions?: Json | null;
+        };
+        Relationships: [];
+      };
+      user_achievements: {
+        Row: {
+          achievement_id: string | null;
+          celebrated_at: string | null;
+          earned_at: string | null;
+          id: string;
+          is_celebrated: boolean | null;
+          progress_data: Json | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          achievement_id?: string | null;
+          celebrated_at?: string | null;
+          earned_at?: string | null;
+          id?: string;
+          is_celebrated?: boolean | null;
+          progress_data?: Json | null;
+          user_id?: string | null;
+        };
+        Update: {
+          achievement_id?: string | null;
+          celebrated_at?: string | null;
+          earned_at?: string | null;
+          id?: string;
+          is_celebrated?: boolean | null;
+          progress_data?: Json | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey";
+            columns: ["achievement_id"];
+            isOneToOne: false;
+            referencedRelation: "achievements";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_expense_settings: {
+        Row: {
+          budget_alert_threshold: number | null;
+          budget_start_day: number | null;
+          country_code: string | null;
+          created_at: string | null;
+          enable_budget_alerts: boolean | null;
+          enable_price_alerts: boolean | null;
+          first_month_start_date: string | null;
+          id: string;
+          is_first_month_tracking: boolean | null;
+          is_uk_user: boolean | null;
+          monthly_budget: number | null;
+          price_alert_threshold: number | null;
+          primary_currency: string | null;
+          secondary_currency: string | null;
+          timezone: string | null;
+          uk_bank_name: string | null;
+          uk_postcode: string | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          budget_alert_threshold?: number | null;
+          budget_start_day?: number | null;
+          country_code?: string | null;
+          created_at?: string | null;
+          enable_budget_alerts?: boolean | null;
+          enable_price_alerts?: boolean | null;
+          first_month_start_date?: string | null;
+          id?: string;
+          is_first_month_tracking?: boolean | null;
+          is_uk_user?: boolean | null;
+          monthly_budget?: number | null;
+          price_alert_threshold?: number | null;
+          primary_currency?: string | null;
+          secondary_currency?: string | null;
+          timezone?: string | null;
+          uk_bank_name?: string | null;
+          uk_postcode?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          budget_alert_threshold?: number | null;
+          budget_start_day?: number | null;
+          country_code?: string | null;
+          created_at?: string | null;
+          enable_budget_alerts?: boolean | null;
+          enable_price_alerts?: boolean | null;
+          first_month_start_date?: string | null;
+          id?: string;
+          is_first_month_tracking?: boolean | null;
+          is_uk_user?: boolean | null;
+          monthly_budget?: number | null;
+          price_alert_threshold?: number | null;
+          primary_currency?: string | null;
+          secondary_currency?: string | null;
+          timezone?: string | null;
+          uk_bank_name?: string | null;
+          uk_postcode?: string | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_expense_settings_primary_currency_fkey";
+            columns: ["primary_currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "user_expense_settings_secondary_currency_fkey";
+            columns: ["secondary_currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      user_preferences: {
+        Row: {
+          created_at: string | null;
+          enable_usage_analytics: boolean | null;
+          id: string;
+          keystone_activity: string | null;
+          preferences: Json | null;
+          show_completion_controls: boolean | null;
+          show_recovery_blocks: boolean | null;
+          updated_at: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          enable_usage_analytics?: boolean | null;
+          id?: string;
+          keystone_activity?: string | null;
+          preferences?: Json | null;
+          show_completion_controls?: boolean | null;
+          show_recovery_blocks?: boolean | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          enable_usage_analytics?: boolean | null;
+          id?: string;
+          keystone_activity?: string | null;
+          preferences?: Json | null;
+          show_completion_controls?: boolean | null;
+          show_recovery_blocks?: boolean | null;
+          updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      waitlist: {
+        Row: {
+          activated: boolean;
+          activation_date: string | null;
+          created_at: string;
+          email: string;
+          id: string;
+          interest_area: string | null;
+          referrer: string | null;
+          signup_date: string;
+          updated_at: string;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activated?: boolean;
+          activation_date?: string | null;
+          created_at?: string;
+          email: string;
+          id?: string;
+          interest_area?: string | null;
+          referrer?: string | null;
+          signup_date?: string;
+          updated_at?: string;
+          user_agent?: string | null;
+        };
+        Update: {
+          activated?: boolean;
+          activation_date?: string | null;
+          created_at?: string;
+          email?: string;
+          id?: string;
+          interest_area?: string | null;
+          referrer?: string | null;
+          signup_date?: string;
+          updated_at?: string;
+          user_agent?: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      auto_categorize_expense: {
+        Args: {
+          amount_param: number;
+          description_param: string;
+          merchant_name_param: string;
+        };
+        Returns: {
+          category_id: string;
+          confidence: number;
+          merchant_type: string;
+        }[];
+      };
+      calculate_recipe_nutrition: {
+        Args: { recipe_id_param: string };
+        Returns: {
+          per_serving_calories: number;
+          per_serving_carbs: number;
+          per_serving_fat: number;
+          per_serving_fiber: number;
+          per_serving_protein: number;
+          total_calories: number;
+          total_carbs: number;
+          total_fat: number;
+          total_fiber: number;
+          total_protein: number;
+        }[];
+      };
+      calculate_spending_stats: {
+        Args: {
+          end_date_param?: string;
+          start_date_param?: string;
+          user_id_param: string;
+        };
+        Returns: {
+          category_breakdown: Json;
+          currency_breakdown: Json;
+          daily_average: number;
+          top_merchants: Json;
+          total_spent: number;
+        }[];
+      };
+      convert_currency: {
+        Args: {
+          amount_param: number;
+          date_param?: string;
+          from_currency_param: string;
+          to_currency_param: string;
+        };
+        Returns: number;
+      };
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      generate_simulated_wallet_address: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      get_daily_nutrition_summary: {
+        Args: { date_param?: string; user_id_param: string };
+        Returns: {
+          goal_progress: Json;
+          meal_breakdown: Json;
+          total_calories: number;
+          total_carbs: number;
+          total_fat: number;
+          total_fiber: number;
+          total_protein: number;
+        }[];
+      };
+      get_user_primary_currency: {
+        Args: { user_id_param: string };
+        Returns: string;
+      };
+      initialize_user_wallet_and_tokens: {
+        Args: { user_id: string };
+        Returns: undefined;
+      };
+    };
+    Enums: {
+      calendar_source_type: "google" | "ical" | "outlook" | "manual";
+      energy_level: "low" | "medium" | "high";
+      event_type:
+        | "class"
+        | "meeting"
+        | "personal"
+        | "workout"
+        | "task"
+        | "break"
+        | "meal";
+      flexibility_type: "fixed" | "moveable" | "flexible";
+      goal_category:
+        | "career"
+        | "health"
+        | "creative"
+        | "financial"
+        | "social"
+        | "personal";
+      goal_status: "active" | "completed" | "paused" | "cancelled";
+      importance_level: "low" | "medium" | "high" | "critical";
+      session_status: "active" | "completed" | "partial" | "abandoned";
+      task_complexity: "simple" | "moderate" | "complex";
+      task_priority: "low" | "medium" | "high" | "urgent";
+      task_status:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+        | "deferred";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      calendar_source_type: ["google", "ical", "outlook", "manual"],
+      energy_level: ["low", "medium", "high"],
+      event_type: [
+        "class",
+        "meeting",
+        "personal",
+        "workout",
+        "task",
+        "break",
+        "meal",
+      ],
+      flexibility_type: ["fixed", "moveable", "flexible"],
+      goal_category: [
+        "career",
+        "health",
+        "creative",
+        "financial",
+        "social",
+        "personal",
+      ],
+      goal_status: ["active", "completed", "paused", "cancelled"],
+      importance_level: ["low", "medium", "high", "critical"],
+      session_status: ["active", "completed", "partial", "abandoned"],
+      task_complexity: ["simple", "moderate", "complex"],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: [
+        "pending",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "deferred",
+      ],
+    },
+  },
+} as const;

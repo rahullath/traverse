@@ -1,0 +1,119 @@
+---
+// Landing. Static, paper-and-ink, same voice as the app. No waitlist:
+// traverse is free, so the door is just "start".
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { siteUrl, sourceUrl } from '../lib/site';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'traverse',
+  url: siteUrl('/', Astro.url),
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any (web)',
+  description: 'For days when starting, sequencing and switching are the hard part. One answer to what now, around what your day hangs on.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+  codeRepository: sourceUrl(),
+});
+---
+
+<Layout
+  title="traverse: what now?"
+  description="For days when starting, sequencing and switching are the hard part. traverse answers one question, what now, around the things your day hangs on. Free, no streaks, no tracking."
+>
+  <script type="application/ld+json" slot="head" set:html={ld} />
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/about">about</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <h1 class="tv-display tv-landing__title">Not productivity.<br /><em>Getting through the day.</em></h1>
+        <p class="tv-prose">
+          For anyone who finds <strong>starting, sequencing and switching</strong> the hard part: ADHD, autism,
+          depression, burnout, or plain overwhelm. traverse answers one question, as often as you need to ask it:
+          <strong>what now?</strong>
+        </p>
+        <p class="tv-ui-s tv-landing__examples">
+          A lecture at 10. A shift at 2. The GP at 4:15. A call at 7. You name what’s fixed; it works back from there.
+        </p>
+      </section>
+
+      <figure class="tv-card tv-landing__demo" aria-label="An example of what traverse shows">
+        <div class="tv-landing__demo-head">
+          <span class="tv-label">now · 08:40</span>
+          <span class="tv-label tv-landing__accent">leave by 09:35</span>
+        </div>
+        <ol class="tv-landing__steps">
+          <li><span class="tv-serif">Eat something</span><span class="tv-mono">10 min</span></li>
+          <li><span class="tv-serif">Shower</span><span class="tv-mono tv-landing__accent">keystone · 15 min</span></li>
+          <li><span class="tv-serif">Pack your bag</span><span class="tv-mono">5 min</span></li>
+        </ol>
+        <p class="tv-ui-s tv-landing__demo-note">
+          Lecture at 10:00, 25 minutes away. You’re 10 minutes short: a quick wash instead of a shower? <em>Your call.</em>
+        </p>
+      </figure>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">how it works</div>
+        <ol class="tv-landing__how">
+          <li>
+            <span class="tv-mark">01</span>
+            <div><strong class="tv-ui">Your anchors.</strong>
+              <p class="tv-ui-s">The class, shift, appointment or call the day hangs on. Typed in, or from your calendar.</p></div>
+          </li>
+          <li>
+            <span class="tv-mark">02</span>
+            <div><strong class="tv-ui">Your chain.</strong>
+              <p class="tv-ui-s">The few steps between bed and the door, in your order, each with a smaller version for bad days. Pick them from suggestions in about a minute.</p></div>
+          </li>
+          <li>
+            <span class="tv-mark">03</span>
+            <div><strong class="tv-ui">One answer at a time.</strong>
+              <p class="tv-ui-s">The next step and the one time that matters. Running late, it offers the small versions and asks what you’d rather drop. It never quietly cuts things for you.</p></div>
+          </li>
+          <li>
+            <span class="tv-mark">04</span>
+            <div><strong class="tv-ui">Free time stays free.</strong>
+              <p class="tv-ui-s">Nothing fixed? One idea at a time: eat, get outside, call a friend, or something from your own week. Or nothing at all.</p></div>
+          </li>
+          <li>
+            <span class="tv-mark">05</span>
+            <div><strong class="tv-ui">Evenings without guilt.</strong>
+              <p class="tv-ui-s">A bedtime from the sleep you need and when you have to be up. After it, only what’s still possible. Never “late”.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="tv-card tv-card--quote">
+        <div class="tv-label">what it won't do</div>
+        <p class="tv-prose" style="margin: 0">
+          No streaks, scores or habit tracking. No analytics, no AI coach, no nudges to come back.
+          The point is that you can stop using it when you don't need it any more.
+        </p>
+      </section>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">free · no trial · nothing locked</span>
+        </a>
+        <a class="tv-btn tv-btn--ghost" href="/clinical">
+          <span>Read the clinical reasoning</span><span class="tv-btn__hint">→</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

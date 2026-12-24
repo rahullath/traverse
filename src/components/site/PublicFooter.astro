@@ -1,0 +1,38 @@
+---
+// One footer for every public page, so none is an orphan and each links out
+// to the source and to help that isn't an app.
+import { sourceUrl, makerLinks } from '../../lib/site';
+import { regionByCode, ANYWHERE } from '../../lib/regions';
+const source = sourceUrl();
+const maker = makerLinks();
+// The host already knows the request's country (Vercel sets this header);
+// it is read for this page only, never stored.
+const region = regionByCode(Astro.request.headers.get('x-vercel-ip-country')) ?? ANYWHERE;
+const line = region.urgent[0];
+---
+
+<footer class="tv-public-foot">
+  <p class="tv-public-foot__badges" aria-label="what traverse is">
+    <span>free</span><span>no ads</span><span>no tracking</span><span>no streaks</span>
+    <a href={source} target="_blank" rel="noopener noreferrer">source on GitHub</a>
+  </p>
+  <nav class="tv-public-foot__links" aria-label="site">
+    <a href="/">home</a>
+    <a href="/about">about</a>
+    <a href="/clinical">the reasoning</a>
+    <a href="/compare">compared with other apps</a>
+    <a href="/no-streaks">why no streaks</a>
+    <a href="/support">support it</a>
+    <a href="/share">share it</a>
+    <a href="/feedback">send feedback</a>
+    <a href="/login">sign in</a>
+  </nav>
+  <p class="tv-public-foot__help">
+    Not an app problem? {region.info?.map(l => (<><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>, </>))}in a crisis <a href={line.href} {...(line.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{line.name}</a> ({line.action.toLowerCase()}). {region.emergency.text}
+  </p>
+  {maker.length > 0 && (
+    <p class="tv-public-foot__maker">
+      Made by one person: {maker.map((l, i) => (<>{i > 0 && ' · '}<a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a></>))}
+    </p>
+  )}
+</footer>

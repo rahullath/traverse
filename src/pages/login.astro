@@ -1,0 +1,16 @@
+---
+// src/pages/login.astro: sign in / sign up
+import Layout from '../layouts/Layout.astro';
+import { AuthScreen } from '../components/auth/AuthScreen.tsx';
+import { enabledProviders } from '../lib/auth/providers';
+import { createServerAuth } from '../lib/auth/simple-multi-user';
+// Already signed in: straight on, without rendering the form first.
+const user = await createServerAuth(Astro.cookies).getUser().catch(() => null);
+if (user) return Astro.redirect('/today');
+// Only providers switched on in Supabase get a button; otherwise email only.
+const providers = enabledProviders(import.meta.env.PUBLIC_OAUTH_PROVIDERS);
+---
+
+<Layout title="traverse: sign in">
+  <AuthScreen client:load redirectTo="/today" providers={providers} />
+</Layout>

@@ -1,0 +1,21 @@
+﻿{
+  "name": "traverse: what now?",
+  "short_name": "traverse",
+  "description": "For days when starting, sequencing and switching are the hard part. One answer to what now, around what your day hangs on. Free, no streaks, no tracking.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#efece6",
+  "theme_color": "#efece6",
+  "orientation": "portrait-primary",
+  "lang": "en-US",
+  "categories": ["productivity", "health", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/favicon-white.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

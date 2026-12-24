@@ -1,0 +1,21 @@
+name: Something's wrong
+description: traverse did something unexpected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: Which screen, and roughly what time of day
+      placeholder: Today, around 8pm
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: iPhone, Safari

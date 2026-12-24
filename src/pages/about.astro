@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { sourceUrl } from '../lib/site';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+---
+
+<Layout
+  title="traverse: about"
+  description="Why traverse exists: an executive-function prosthetic for getting through the day, not a productivity or habit tracker."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/">home</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">about</div>
+        <h1 class="tv-display tv-landing__title">A prosthetic, <em>not a coach.</em></h1>
+        <p class="tv-prose">
+          traverse exists for days when the hard part isn't knowing what to do. It's starting, keeping the order
+          in your head, and switching from one thing to the next. It holds that for you, around the few things
+          your day actually hangs on.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">who it's for</div>
+        <p class="tv-prose" style="margin: 0">
+          People who struggle to initiate, who freeze under ambiguity or at transitions: ADHD and autistic
+          traits, depression, burnout, chronic overwhelm. You don't need a diagnosis.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">principles</div>
+        <ol class="tv-landing__how">
+          <li><span class="tv-mark">01</span><div><strong class="tv-ui">Clarity over optimisation.</strong><p class="tv-ui-s">One answer to "what now?", not a schedule to live up to.</p></div></li>
+          <li><span class="tv-mark">02</span><div><strong class="tv-ui">You decide.</strong><p class="tv-ui-s">When time is short it asks what to drop. Your keystone is never cut for you.</p></div></li>
+          <li><span class="tv-mark">03</span><div><strong class="tv-ui">Free time is free.</strong><p class="tv-ui-s">No filler blocks, no "rest" slots. Empty time stays yours.</p></div></li>
+          <li><span class="tv-mark">04</span><div><strong class="tv-ui">Nothing extractive.</strong><p class="tv-ui-s">No streaks, scores, analytics or retention tricks. Your data is yours to export or delete.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="tv-card tv-card--quote">
+        <div class="tv-label">not a tracker</div>
+        <p class="tv-prose" style="margin: 0">
+          traverse doesn't track habits. If you want one, <a class="tv-inline-link" href="https://loophabits.org" target="_blank" rel="noopener noreferrer">Loop Habit Tracker</a>
+          is free, open source and keeps your data on your phone. We're not affiliated; we just like it.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">open</div>
+        <p class="tv-prose" style="margin: 0">
+          The code is public on <a class="tv-inline-link" href={sourceUrl()} target="_blank" rel="noopener noreferrer">GitHub</a>,
+          so anyone can check what it does with their data. How it compares with habit trackers and planners is
+          <a class="tv-inline-link" href="/compare">here</a>, and why it never counts streaks is <a class="tv-inline-link" href="/no-streaks">here</a>.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">funding</div>
+        <p class="tv-prose" style="margin: 0">
+          Free, with no trial and nothing locked. It's kept running by optional donations:
+          <a class="tv-inline-link" href="/support">where they go, and free ways to help</a>.
+        </p>
+      </section>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">→</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

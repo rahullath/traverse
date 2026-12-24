@@ -1,0 +1,19 @@
+name: An idea
+description: Something that would make a day easier.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        traverse deliberately has no streaks, scores, tracking or guilt language. See CONTRIBUTING.md for what it won't do.
+  - type: textarea
+    id: day
+    attributes:
+      label: The moment it would help
+      description: Describe the day or the moment, not the feature. "When I wake up late and..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you imagine

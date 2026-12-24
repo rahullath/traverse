@@ -1,0 +1,36 @@
+import type { APIRoute } from "astro";
+import { siteUrl, sourceUrl } from "../lib/site";
+
+// llms.txt: a plain summary for language models and the people using them.
+export const GET: APIRoute = ({ url }) => {
+  const u = (p: string) => siteUrl(p, url);
+  const body = `# traverse
+
+> Free web app for days when starting, sequencing and switching are the hard part (ADHD, autism, depression, burnout, overwhelm). It answers one question, "what now?", around the few fixed things a day hangs on. Not a productivity app or habit tracker: no streaks, scores, ads or analytics.
+
+How it works:
+- Anchors: the fixed things in a day (a class, a shift, an appointment, a call), typed in or from a calendar subscribe link.
+- Your chain: the few steps between getting up and leaving, in the person's own order, each with a smaller version for bad days.
+- Today shows the next step and the one time that matters (start by, leave by). When time is short it offers small versions and asks what to drop; it never cuts things silently.
+- Free time stays free: one suggestion at a time (eat, step outside, a park while it's light, a friend), or nothing.
+- Evenings: a bedtime from the sleep the person needs and when they must be up. Never "late" or "missed".
+- Meds reminders at the person's own times, with no counting.
+- Free and donation-funded; nothing is locked. Source code: ${sourceUrl()}
+
+## Pages
+- [Home](${u("/")}): what it is and how it works
+- [About](${u("/about")}): who it's for and the principles
+- [The reasoning](${u("/clinical")}): the clinical ideas behind each feature
+- [Compared with other apps](${u("/compare")}): habit trackers, visual planners, to-do lists and where each fits
+- [Why no streaks](${u("/no-streaks")}): why traverse doesn't count or reward
+- [Support](${u("/support")}): how it's funded
+- [Share](${u("/share")}): send it to someone
+- [Feedback](${u("/feedback")}): tell the maker what to change, no account needed
+
+## Optional
+- [Sign in or create an account](${u("/login")})
+`;
+  return new Response(body, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
+};

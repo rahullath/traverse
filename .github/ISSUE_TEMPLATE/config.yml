@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Send feedback without a GitHub account
+    url: https://dysfunction.vercel.app/feedback
+    about: Ideas, problems or kind words, straight to the maker.
+  - name: Report a security problem privately
+    url: https://github.com/rahullath/traverse/security/advisories/new
+    about: Please don't open a public issue for security problems.
+  - name: Need help right now?
+    url: https://findahelpline.com
+    about: traverse isn't a crisis service. Find a free, confidential helpline near you.

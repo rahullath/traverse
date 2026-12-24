@@ -1,0 +1,17 @@
+name: Help lines for a country
+description: Add or correct crisis and support lines. See docs/REGIONS.md.
+labels: [region]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Lines and the official page for each
+      description: Emergency number, free crisis lines (call or text), and where you checked them.
+    validations:
+      required: true

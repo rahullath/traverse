@@ -1,0 +1,118 @@
+---
+// traverse next to the kinds of app people try first. Fair to each: what it
+// does well, what it asks of you, and when it's the better choice.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+
+const rows = [
+  {
+    kind: 'Gamified habit apps',
+    eg: 'Habitica (habits as a role-playing game), Finch (a virtual pet you look after by doing goals), streak counters',
+    good: 'Fun at first, and some people really do stay motivated by points, levels or a pet.',
+    ask: 'Showing up every day. Miss a day and you lose health, a streak, or feel you let the pet down. On a bad week that turns into one more thing failed.',
+    better: 'If rewards and play genuinely keep you going, and a missed day rolls off you.',
+  },
+  {
+    kind: 'Visual day planners',
+    eg: 'Tiimo, Structured',
+    good: 'A clear timeline, timers and icons. Tiimo in particular is built with neurodivergent people in mind.',
+    ask: 'Planning the whole day up front, then living up to it. Most of the useful features need a subscription.',
+    better: 'If you like to see the whole day laid out, and planning it calms you rather than drains you.',
+  },
+  {
+    kind: 'To-do lists',
+    eg: 'Todoist, Microsoft To Do, Apple Reminders, Google Tasks',
+    good: 'Great at holding everything so you don’t have to remember it.',
+    ask: 'Choosing from the list. A long list is exactly where task initiation stalls.',
+    better: 'For capturing things. Use one alongside traverse: the list holds it, traverse helps you start.',
+  },
+  {
+    kind: 'Task breakdown tools',
+    eg: 'goblin.tools (Magic ToDo and friends)',
+    good: 'Splits a scary task into small steps in seconds. Free on the web.',
+    ask: 'Very little, which is the point. It doesn’t know your day or when you need to leave.',
+    better: 'When one task is the wall. Break it down there, then come back for the rest of the day.',
+  },
+  {
+    kind: 'Habit trackers without the game',
+    eg: 'Loop Habit Tracker (free, open source, Android)',
+    good: 'Honest charts, no ads, data stays on your phone. A habit score that bends instead of breaking.',
+    ask: 'Wanting to track. Some people find that helpful, some find it one more scoreboard.',
+    better: 'If you want to track habits. traverse deliberately doesn’t, so we point people there.',
+  },
+];
+---
+
+<Layout
+  title="traverse compared with habit trackers, planners and to-do apps"
+  description="An honest comparison: gamified habit apps (Habitica, Finch), visual planners (Tiimo, Structured), to-do lists and task breakdown tools, next to traverse. What each asks of you, and when each is the better choice."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/about">about</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">compared</div>
+        <h1 class="tv-display tv-landing__title">Most apps want you back. <em>This one wants you out the door.</em></h1>
+        <p class="tv-prose">
+          A lot of apps for ADHD and low days are built like games: streaks, points, pets, badges, a nudge to come
+          back. That works for some people. For many, it adds one more thing to keep up with, on exactly the days
+          they can’t. Here’s how traverse differs, and when something else is the better pick.
+        </p>
+      </section>
+
+      <section class="tv-card tv-card--quote">
+        <div class="tv-label">traverse, in one line</div>
+        <p class="tv-prose" style="margin: 0">
+          You name what’s fixed today. It tells you the next step and the one time that matters, offers smaller
+          versions when time is short, and leaves free time free. Nothing to keep up, nothing counted, free.
+        </p>
+      </section>
+
+      {rows.map((r) => (
+        <section class="tv-compare">
+          <h2 class="tv-display tv-compare__title">{r.kind}</h2>
+          <p class="tv-ui-s tv-compare__eg">e.g. {r.eg}</p>
+          <dl class="tv-compare__dl">
+            <dt>good at</dt><dd>{r.good}</dd>
+            <dt>asks of you</dt><dd>{r.ask}</dd>
+            <dt>pick it</dt><dd>{r.better}</dd>
+          </dl>
+        </section>
+      ))}
+
+      <section>
+        <h2 class="tv-display tv-compare__title">What traverse asks of you</h2>
+        <p class="tv-prose" style="margin: 0">
+          The few fixed things in your day, and about a minute to pick the steps you take before leaving. Then
+          nothing. Skip a week and it picks up where today is, with no streak lost and nothing to catch up on.
+          <a class="tv-inline-link" href="/no-streaks">Why we left streaks out</a>.
+        </p>
+      </section>
+
+      <p class="tv-ui-s" style="color: var(--ink-soft); margin: 0">
+        Descriptions of other apps are our own reading as of December 2026; features and prices change, so check
+        their sites. We’re not affiliated with any of them.
+      </p>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Try traverse'}</span><span class="tv-btn__hint">free · nothing locked</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

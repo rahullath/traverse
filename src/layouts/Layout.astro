@@ -1,0 +1,84 @@
+﻿---
+import { siteUrl, PUBLIC_PAGES } from '../lib/site';
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Executive-function support: what to do now, the steps toward what comes next, and free time left free.',
+  canonical = siteUrl(Astro.url.pathname, Astro.url),
+  ogImage = '/og.png',
+  // Only the public pages are worth a search result; the app's own pages
+  // (today, plan, settings...) are someone's day, not content.
+  noindex = !(PUBLIC_PAGES as readonly string[]).includes(Astro.url.pathname.replace(/\/+$/, '') || '/'),
+} = Astro.props;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : siteUrl(ogImage, Astro.url);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f8f5ef" />
+    <meta name="background-color" content="#f8f5ef" />
+
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <link rel="manifest" href="/manifest.json" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="traverse" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+    <link rel="apple-touch-icon" href="/icons/favicon-white.png" />
+
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:site_name" content="traverse" />
+    {ogImage === '/og.png' && <meta property="og:image:width" content="1200" />}
+    {ogImage === '/og.png' && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content="traverse: what now? One step at a time. Free, no streaks, no ads, no tracking." />
+    {canonical && <meta property="og:url" content={canonical} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <slot name="head" />
+
+  </head>
+  <body>
+    <slot />
+    <script is:inline src="/sw-register.js" defer></script>
+    <script>
+      import { pwaService } from '@/lib/pwa/service-worker';
+      pwaService.init();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>

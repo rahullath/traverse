@@ -1,0 +1,20 @@
+name: release
+
+# Keeps a release pull request open with the next version and changelog,
+# written from Conventional Commit messages. Merging it tags a release.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

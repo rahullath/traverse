@@ -1,0 +1,141 @@
+# AGENTS.md
+
+This file provides guidance to LLMs when working with code in this repository.
+
+## Project Overview
+
+traverse is an executive-function support app built for people who struggle with task initiation, sequencing, and transitions. It is not a productivity app — the goal is daily stability, not output-maxing. The core product centers on chain-first daily planning around real anchors and constraints.
+
+**Stack:** Astro (SSR, Vercel adapter) + React + TypeScript + Tailwind CSS, backed by Supabase (PostgreSQL + RLS). Deployed on Vercel.
+
+## Common Commands
+
+- `npm run dev` — Start Astro dev server (localhost:4321)
+- `npm run build` — Production build
+- `npm run format` — Prettier format all files
+- `npm run format:check` — Check formatting without writing
+- `npm test` — Run all tests (Vitest, single run)
+- `npm run test:watch` — Run tests in watch mode
+- `vitest --run path/to/file.test.ts` — Run a single test file
+- `npm run db:reset` — Reset local Supabase database
+- `npm run db:generate-types` — Regenerate `src/types/supabase.ts` from Supabase schema (update project ID first)
+
+## Architecture
+
+### Rendering Model
+
+Astro runs in full SSR mode (`output: 'server'`). Pages are `.astro` files that can embed React components with `client:load` or `client:idle` directives. API routes live under `src/pages/api/` as Astro API routes exporting `GET`/`POST`/etc.
+
+### Path Aliases
+
+Configured in `tsconfig.json` and `vitest.config.ts`:
+
+- `@/*` → `./src/*` (primary alias used throughout)
+- `components/*`, `lib/*`, `types/*` also map into `./src/`
+
+### Authentication — Two Patterns
+
+1. **Server-side (API routes and middleware):** `createServerAuth(cookies)` from `src/lib/auth/simple-multi-user.ts` returns a `ServerAuth` instance. Call `serverAuth.requireAuth()` to get the authenticated user or throw. Access `serverAuth.supabase` for a user-scoped Supabase client. This is the pattern used in all API routes.
+
+2. **Client-side (React components):** `AuthProvider` in `src/lib/auth/context.tsx` wraps the app. Use `useAuth()` to access user, session and auth actions.
+
+`user_id` is always derived from the server session, never trusted from client payload.
+
+### Middleware Flow (`src/middleware.ts`)
+
+Every request goes through middleware that:
+
+1. Classifies the route via `RouteClassifier` (static, public, protected)
+2. Skips auth for static assets and public routes
+3. For protected routes: checks Supabase auth → enforces onboarding completion → allows access (there is no billing gate)
+
+### Core Domain: Chain-Based Execution Engine
+
+This is the most complex subsystem. The mental model:
+
+**Anchors** → **Chains** → **Commitment Envelopes** → **Time Blocks**
+
+- **Anchors** (`src/lib/anchors/`): Fixed external commitments (class, appointment, etc.) extracted from calendar events or manually added. Classified by type: `class | seminar | workshop | appointment | other`.
+
+- **Chains** (`src/lib/chains/`): Execution chains generated backward from anchor start time. Each chain contains a **commitment envelope** with five steps: `prep → travel_there → anchor → travel_back → recovery`. The `ChainGenerator` orchestrates this, incorporating travel duration, chain templates per anchor type, the user's own chain, and energy level.
+
+- **Exit Gate** (`src/lib/chains/exit-gate.ts`): A boolean checklist (keys, phone, meds, bag, etc.) that must be satisfied before the user leaves for an anchor.
+
+- **Plan Builder** (`src/lib/daily-plan/plan-builder.ts`, pure parts in `plan-blocks.ts`): anchors + chains, nothing else. It does not fill the day with focus blocks, meals, buffers or rest — free time stays free and the now engine decides what to show. Don't add filler back.
+  - One day, in order: the user's chain runs **once**, before the first anchor (with a 45 min margin before leaving). Later anchors get only an exit gate before their trip, or a "Ready for X" step when there's no trip. Never repeat the personal chain per anchor.
+  - Travel starts at the real leave time (anchor − travel). Two anchors in the same place with a short gap: stay out (no trip home and back). No recovery blocks are stored.
+  - Anchors chosen in Plan are the day's anchors; calendar events only stand in for a day that was never planned.
+  - Each anchor row in Plan carries its type (guessed from the title) and how late is ok (guessed from the type: appointment 0, class 10, other 5 min; `defaultLateOk`). Both are pre-filled so adding an anchor stays one step; the user changes them only if the guess is wrong. Today's late advice reads them.
+
+- **Your chain** (`src/lib/chains/routine.ts`, `/api/chain-routine`, Plan → "your chain"): the user's own steps, tiers (keystone / needed / if time), order and "after" links, stored in `preferences.chain_routine`. Replaces template personal steps; runs Today directly on no-plan days. Each step may carry a purpose, a why and a small version. New users build it from hand-written starter cards (`src/lib/chains/starter.ts`, Plan → "Build my chain" / "Suggest a step"): pick what has to be true before leaving, then a keystone. When time is short, Today offers small versions (`withSmall`, device-only for the day) before skipping.
+
+### Daily Plan API
+
+`POST /api/daily-plan/generate` is the primary entry point. Requires `wakeTime`, `sleepTime`, `energyState`. If no calendar or manual anchors exist for the day, returns a `422` with `MANUAL_ANCHOR_REQUIRED`. Regeneration is idempotent — existing plans for the same user/day are replaced.
+
+### Now Engine (`src/lib/now/`)
+
+The core of Today. Today asks `/api/daily-plan/mirror?date=` with the user's local date (the server is UTC), shows tomorrow's plan in the evening, and "End the day" closes the day on the device. `whatNow()` is a pure function: clock + optional state tap + anchors + chain steps + weekly intentions → next steps, the one time that matters (start-by / leave-by), free time as free time, a shortfall the user decides on, whether the chain is done or it's before the wake time, and one suggestion at a time (an intention or a basic: eat, step outside, clear a desk or table; in real free time also a park while it's light, a film in the evening (not near bed), a friend; held back when stuck) as its first physical step. "Can't get going?" walks body-first steps (`UNSTICK_STEPS`) before that one thing. The chain belongs to waking up, not to the anchor: three hours after waking (or "I'm up") with nothing marked, Today asks whether getting ready is done (`askChain`: already done / some of it / just got up) instead of listing brush-teeth at 3pm, and Plan shows a late chain as one "once you're up" block (`CHAIN_FRESH_MINUTES`). In real free time with the chain out of the way, Today asks once how the room and the person feel (`askReset`, device-only); only "a bit of a mess" / "grimy" bring cleaning or washing suggestions. If it feels fine, it is fine. Basics the user did ("done" / "already did it") rest on the device: eating and stepping outside come back after 3 h (breakfast, lunch and dinner each get offered), one-off resets not again that day. In the evening Today shows "tonight" (`sleep.ts`): the wake target is the usual wake time (or the one set when tomorrow was planned), moved only when an anchor needs the user up earlier (`wakeTarget`); the sleep hours are the user's own (Settings → your rhythm, `src/lib/rhythm.ts`, `preferences.rhythm`, default 8, research floor 7). After the suggested time it says only what's still possible ("asleep in the next half hour still gives you 7 hours"). Never late, missed or should; nothing is recorded. When on time isn't possible, or an anchor has started with its leaving steps still open (overslept), the engine returns `late` and Today shows what leaving now looks like with advice by anchor kind (appointment: tell them; class: late still counts; call: join late), "I'm there" and "Not going today". Meds are not a chain step: each dose has the user's own time and words (Settings → meds, `src/lib/meds.ts`, `preferences.meds`). Today mentions a dose from 30 min before to 3 h after; "Taken" rests on the device for the day; evening doses still to come show on "tonight". No ramp, no counting. Today keeps the last copy of the day on the device (`traverse.mirror.<user>`, today's date only), opens on it at once and refreshes behind it; a failed refresh keeps what's on screen. Daylight comes from a rough location kept on the device (`daylight.ts`), never an API. Weather is opt-in (Settings → Weather, device-only, `weather.ts`): the browser asks Open-Meteo for the forecast at that rough place (~10 km), cached an hour; Today shows one line about rain, snow, ice, wind or heat around leave time, and wet weather soon drops the park and stepping-outside suggestions. traverse's server never sees the location. `inputFromTimeBlocks()` adapts persisted `time_blocks` (it collapses the plan builder's per-anchor duplicate prep chains into one activation chain). Read `docs/ARCHITECTURE_V3.md` before changing it; tests in `src/test/unit/now/` are real-day scenarios and define "correct".
+
+### First run
+
+Onboarding (`OnboardingPageContent`) is three swipeable slides, then three questions that each change something: usual wake time and sleep needed (saved as `preferences.rhythm`) and meds times (`preferences.meds`). Then Plan, where the chain builder opens on suggestions at the top for anyone without a chain. The guided tour (`components/tv/Tour.tsx`, `TOUR_STEPS`) starts on the first visit to Today and walks Today, Plan and Settings, lighting up real elements marked `data-tour-target` (a missing one gives a centred card; a folded one is opened). It explains anchors, the chain, the keystone and small versions, moves between pages (`?tour=N`), resumes from the device (`traverse.tour`), skips in one tap, and Settings can start it again. Plan also answers "What's an anchor?" and "What's a keystone?" inline. Don't add questions whose answers nothing reads.
+
+### No habits, no tracking
+
+traverse is not a productivity or habit tracker. Habits (UI, API, Loop import, the D-1 "daily context") were removed; `/habits*` redirects to `/settings`, which points people who want a tracker to Loop Habit Tracker. Don't add streaks, scores or tracking back.
+
+### Funding (no billing)
+
+traverse is donation-funded. There is no trial, subscription or paywall, and access is never gated on billing state. Funding surfaces: the public `/support` page (no sign-in needed; linked from the landing footer, About and Settings) and one line in Settings. Links come from `PUBLIC_DONATION_URL` (comma-separated https links, named by `src/lib/donate.ts`). Do not add billing gates or pressure-style nudges.
+
+### Site address
+
+Never hard-code a domain. Use `siteOrigin()` / `siteUrl()` from `src/lib/site.ts`; `PUBLIC_SITE_URL` pins it, otherwise the request origin is used. Sitemap, robots.txt and llms.txt are generated (`src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts`) from `PUBLIC_PAGES` in `src/lib/site.ts`; every other page gets `noindex`. Public pages (home, about, clinical, compare, no-streaks, support, share, feedback) share `components/site/PublicFooter.astro`, so a new public page goes in `PUBLIC_PAGES`, the route classifier's public list, the footer and llms.txt.
+
+### Feedback and sharing
+
+`/feedback` (public, no account) posts to `/api/feedback`, which validates with `src/lib/feedback.ts`, drops bot submissions (hidden field), rate-limits per IP, and inserts into `feedback`. That table is insert-only from the app (RLS: no select policy); read it in the Supabase dashboard. If `FEEDBACK_WEBHOOK_URL` (Discord or Slack) is set, each message is also posted there. `/share` offers the share sheet, copy, WhatsApp, text, email and a QR code for the plain home URL (no tracking parameters); the message is in `src/lib/share.ts`. Every page's link preview is `public/og.png` (1200×630).
+
+### Countries
+
+Help lines live in `src/lib/regions/`, one file per country (`Region`: emergency line, urgent help, optional therapy and info links, and `checked` sources). The device guesses the country from its time zone; Settings and "can't get going" let the user change it (`traverse.region`, device-only). Anywhere without a file gets Find A Helpline and "call your local emergency number", never a guessed number. The public footer reads the host's `x-vercel-ip-country` header for that page only. Adding a country: `docs/REGIONS.md`.
+
+### Abuse limits
+
+Every `/api/` route is rate limited per address in middleware (`src/lib/net/rate-limit.ts`; tighter for feedback, account, export, generate, calendar). robots.txt refuses AI training crawlers (`src/lib/crawlers.ts`) and keeps search engines; every response carries `tdm-reservation: 1` (and `public/.well-known/tdmrep.json`). Don't log personal data: no `console.log` of emails or ids.
+
+### Repository
+
+Code is AGPL-3.0 (`LICENSE`); the name and the site's writing are covered by `TRADEMARKS.md`. Commits use Conventional Commits (`feat:`, `fix:`...) because release-please writes `CHANGELOG.md` and releases from them. Never add co-author or tool trailers to commits or pull requests. CI (`.github/workflows/ci.yml`) runs tests and a build on every pull request.
+
+### Database
+
+- Supabase PostgreSQL with RLS enabled on all user-facing tables
+- Migrations in `supabase/migrations/` (sequential timestamp naming)
+- Generated types in `src/types/supabase.ts`
+- Key tables: `profiles`, `user_preferences`, `daily_plans`, `time_blocks`, `exit_times`, `manual_anchors`, `calendar_events`, `calendar_sources`, `waitlist`. Habit and token tables are dropped by `20261220000000_drop_habits_and_tokens.sql`.
+
+### Styling
+
+The app is styled by `src/styles/tokens.css` (paper-and-ink "tv" design system: `--paper`, `--ink`, `--ink-soft`, `--ink-mute`, `--accent`, `--rule`...; Lamp is `[data-theme="lamp"]`, chosen in Settings and stored as `"lamp"`). Use the `tv-*` classes and these variables. `<body>` is paper (lamp if chosen). The old dark Tailwind theme (`--background`, `--surface`...) is legacy; don't build on it, and nothing should default to dark.
+
+### Testing
+
+Vitest with jsdom environment. Setup file at `src/test/setup.ts`. Tests are organized as:
+
+- `src/test/unit/` — Unit tests
+- `src/test/integration/` — Integration tests
+- `src/test/e2e/` — End-to-end tests
+- `src/test/performance/` — Performance tests
+
+## Security Invariants
+
+- All protected API routes must call `serverAuth.requireAuth()` and derive `user_id` from the returned user object
+- All Supabase queries on user data must filter by `user_id`
+- RLS is enabled — but application-level scoping is still required as defense-in-depth
+- The onboarding gate in middleware must not be bypassed in new routes unless explicitly exempt
+
+## Current Focus
+
+Active targets: the now engine and the Today page built on it (see `docs/ARCHITECTURE_V3.md`), Plan (manual anchors, chain steps), calendar sync, and Account/Settings. Modules like finance, health, and content exist in the schema but are out of scope for current reliability work.

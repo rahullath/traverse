@@ -1,0 +1,91 @@
+---
+// Share traverse with a friend: the phone's own share sheet, copy, WhatsApp,
+// email, text, or a QR code to scan across the table. The link is the plain
+// home page: nothing appended, nothing tracked.
+import QRCode from 'qrcode';
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { createServerClient } from '../lib/supabase/server';
+import { siteUrl } from '../lib/site';
+import { SHARE_TITLE, shareText, shareLinks } from '../lib/share';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+const url = siteUrl('/', Astro.url);
+const links = shareLinks(url);
+const qr = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2a231c', light: '#00000000' } });
+---
+
+<Layout
+  title="Share traverse with someone who'd get it"
+  description="traverse is free for everyone. Send it to a friend: share sheet, link, WhatsApp, email or a QR code."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/about">about</a>
+          <a href="/feedback">feedback</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">share</div>
+        <h1 class="tv-display tv-landing__title">Know someone <em>who’d get it?</em></h1>
+        <p class="tv-prose">
+          It’s free for everyone, with nothing to sign up for to look. Sending it is the biggest help there is.
+        </p>
+      </section>
+
+      <figure class="tv-card tv-share__preview" aria-label="what they'll get">
+        <img src="/og.png" alt="" width="1200" height="630" loading="lazy" />
+        <figcaption>
+          <p class="tv-prose" style="margin: 0">{shareText()}</p>
+          <p class="tv-ui-s tv-share__url">{url}</p>
+        </figcaption>
+      </figure>
+
+      <div class="tv-actions" id="share-actions">
+        <button class="tv-btn tv-btn--primary" type="button" id="share-native" hidden
+          data-title={SHARE_TITLE} data-text={shareText()} data-url={url}>
+          <span>Share…</span><span class="tv-btn__hint">your phone’s share sheet</span>
+        </button>
+        <button class="tv-btn" type="button" id="share-copy" data-copy={`${shareText()} ${url}`}>
+          <span id="share-copy-label">Copy the message and link</span><span class="tv-btn__hint">⧉</span>
+        </button>
+        <a class="tv-btn" href={links.whatsapp} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><span class="tv-btn__hint">→</span></a>
+        <a class="tv-btn" href={links.sms}><span>Text message</span><span class="tv-btn__hint">→</span></a>
+        <a class="tv-btn" href={links.email}><span>Email</span><span class="tv-btn__hint">→</span></a>
+      </div>
+
+      <section class="tv-share__qr">
+        <div class="tv-share__qr-code" set:html={qr} aria-label={`QR code for ${url}`} role="img" />
+        <p class="tv-ui-s" style="margin: 0">Sitting together? They can point their camera at this.</p>
+      </section>
+
+      <PublicFooter />
+    </main>
+  </div>
+  <script>
+    const native = document.getElementById('share-native') as HTMLButtonElement | null;
+    if (native && typeof navigator.share === 'function') {
+      native.hidden = false;
+      native.addEventListener('click', () => {
+        const { title, text, url } = native.dataset;
+        navigator.share({ title, text, url }).catch(() => { /* closed: fine */ });
+      });
+    }
+    const copy = document.getElementById('share-copy') as HTMLButtonElement | null;
+    const label = document.getElementById('share-copy-label');
+    copy?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy || '');
+        if (label) label.textContent = 'Copied. Paste it anywhere.';
+      } catch {
+        if (label) label.textContent = 'Couldn’t copy here. Long-press the link above instead.';
+      }
+    });
+  </script>
+</Layout>

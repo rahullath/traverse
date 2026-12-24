@@ -1,0 +1,814 @@
+/* ============================================================
+   traverse — design tokens · paper-and-ink
+   Import AFTER messy-theme.css. Variable names don't conflict.
+   ============================================================ */
+
+/* Fonts are linked in Layout.astro <head>, not @imported: an @import waits for this file first. */
+
+:root {
+  /* — Daylight (calm light) — */
+  --paper:         oklch(0.975 0.008 80);
+  --paper-deep:    oklch(0.94 0.012 80);
+  --rule:          oklch(0.86 0.012 80);
+  --rule-strong:   oklch(0.74 0.012 80);
+  --ink:           oklch(0.22 0.018 70);
+  --ink-soft:      oklch(0.42 0.015 70);
+  --ink-mute:      oklch(0.53 0.012 70); /* 4.5:1 on paper (WCAG AA) */
+  --ink-trace:     oklch(0.80 0.010 70);
+  --accent:        oklch(0.42 0.085 245);
+  --accent-soft:   oklch(0.55 0.060 245);
+  --accent-trace:  oklch(0.94 0.020 245);
+  --warn:          oklch(0.50 0.090 50);
+}
+
+[data-theme="lamp"] {
+  /* — Lamp (low-stim dark) — warm charcoal, not OLED black — */
+  --paper:         oklch(0.175 0.010 80);
+  --paper-deep:    oklch(0.135 0.010 80);
+  --rule:          oklch(0.28 0.010 80);
+  --rule-strong:   oklch(0.40 0.010 80);
+  --ink:           oklch(0.92 0.008 80);
+  --ink-soft:      oklch(0.72 0.010 80);
+  --ink-mute:      oklch(0.64 0.010 80); /* 4.5:1 on lamp paper (WCAG AA) */
+  --ink-trace:     oklch(0.35 0.010 80);
+  --accent:        oklch(0.75 0.070 240);
+  --accent-soft:   oklch(0.62 0.060 240);
+  --accent-trace:  oklch(0.28 0.030 240);
+  --warn:          oklch(0.72 0.090 55);
+}
+
+/* Density scale */
+:root {
+  --density: 1;
+  --space-1: calc(4px  * var(--density));
+  --space-2: calc(8px  * var(--density));
+  --space-3: calc(12px * var(--density));
+  --space-4: calc(16px * var(--density));
+  --space-5: calc(24px * var(--density));
+  --space-6: calc(32px * var(--density));
+  --space-7: calc(48px * var(--density));
+  --space-8: calc(64px * var(--density));
+
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans:  'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* App root — applied by <Page> wrapper, not globally */
+.tv-app {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
+  /* 100vh, not 100%: html/body have no explicit height, so a percentage here
+     collapses to the content's own auto height on any page shorter than the
+     viewport, exposing the legacy dark body background underneath. */
+  min-height: 100vh;
+  width: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 240ms ease, color 240ms ease;
+}
+
+/* Page padding (after status bar) */
+.tv-page {
+  padding: 64px var(--space-5) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* — Typography — */
+.tv-serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; }
+.tv-mono  { font-family: var(--mono);  font-variant-numeric: tabular-nums; }
+
+.tv-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  font-weight: 400;
+}
+
+.tv-display {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.tv-display em { font-style: italic; color: var(--ink-soft); }
+
+.tv-prose {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.tv-prose strong { color: var(--ink); font-weight: 500; }
+
+.tv-ui   { font-family: var(--sans); font-size: 14px; color: var(--ink); }
+.tv-ui-s { font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); }
+
+/* — Rules — */
+.tv-rule        { height: 1px; background: var(--rule); border: 0; margin: 0; }
+.tv-rule-strong { background: var(--rule-strong); }
+
+/* — Margin marks — */
+.tv-marginrow {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.tv-mark          { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); text-align: right; padding-top: 2px; letter-spacing: 0.04em; }
+.tv-mark--now     { color: var(--accent); }
+.tv-mark--keystone{ color: var(--accent); }
+.tv-mark--past    { color: var(--ink-trace); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* — Time block (timeline row) — */
+.tv-block {
+  display: grid;
+  grid-template-columns: 56px 12px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  align-items: start;
+}
+.tv-block + .tv-block { border-top: 1px solid var(--rule); }
+
+.tv-block__time {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  padding-top: 2px;
+  letter-spacing: 0.01em;
+}
+.tv-block__gutter {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-mute);
+  text-align: center;
+  padding-top: 3px;
+  line-height: 1;
+}
+.tv-block__body  { display: flex; flex-direction: column; gap: 2px; }
+.tv-block__name  { font-family: var(--serif); font-size: 17px; font-weight: 400; color: var(--ink); line-height: 1.25; }
+.tv-block__meta  { font-family: var(--mono); font-size: 10.5px; color: var(--ink-mute); letter-spacing: 0.08em; text-transform: lowercase; }
+
+/* States */
+.tv-block--past .tv-block__time,
+.tv-block--past .tv-block__name { color: var(--ink-trace); }
+.tv-block--past .tv-block__name { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: var(--ink-trace); }
+.tv-block--past .tv-block__meta { color: var(--ink-trace); }
+
+/* "now" bleeds to page edges — only works inside .tv-page (padding: var(--space-5)) */
+.tv-block--now {
+  background: var(--accent-trace);
+  margin: 0 calc(var(--space-5) * -1);
+  padding-left: var(--space-5);
+  padding-right: var(--space-5);
+  border-top: 1px solid var(--accent) !important;
+  border-bottom: 1px solid var(--accent);
+}
+.tv-block--now + .tv-block         { border-top: 1px solid var(--accent) !important; }
+.tv-block--now .tv-block__time     { color: var(--accent); font-weight: 500; }
+.tv-block--now .tv-block__name     { color: var(--ink); font-weight: 500; }
+
+.tv-block--keystone .tv-block__name::before { content: "·"; color: var(--accent); margin-right: 0; }
+
+/* — Buttons — */
+.tv-btn {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
+  padding: 12px 16px;
+  cursor: default;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.tv-btn:hover   { border-color: var(--ink); }
+.tv-btn:active  { background: var(--paper-deep); }
+.tv-inline-btn  { width: auto; }
+
+.tv-btn__hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.tv-btn--primary             { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tv-btn--primary:hover       { background: var(--ink); }
+.tv-btn--primary .tv-btn__hint { color: var(--ink-trace); }
+
+.tv-btn--ghost               { border-color: transparent; padding-left: 0; padding-right: 0; }
+.tv-btn--ghost:hover         { border-color: transparent; color: var(--accent); }
+
+.tv-btn--quiet               { border-color: var(--rule); color: var(--ink-soft); }
+
+/* — Cards (used sparingly) — */
+.tv-card {
+  border: 1px solid var(--rule);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: transparent;
+}
+.tv-card--quote {
+  border-left: 2px solid var(--accent);
+  border-top: none; border-right: none; border-bottom: none;
+  padding-left: var(--space-4);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* — Action stack — */
+.tv-actions { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* — Footer nav — */
+.tv-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + 14px);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.tv-footer button, .tv-footer a { background: none; border: 0; font: inherit; color: inherit; padding: var(--space-2); letter-spacing: inherit; text-transform: inherit; cursor: default; text-decoration: none; }
+.tv-footer button[aria-current="true"], .tv-footer a[aria-current="true"] { color: var(--accent); }
+
+/* — Header — */
+.tv-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+.tv-head__date  { font-family: var(--mono); font-size: 11.5px; color: var(--ink-mute); letter-spacing: 0.10em; text-transform: uppercase; }
+.tv-head__clock { font-family: var(--mono); font-size: 11.5px; color: var(--ink-mute); letter-spacing: 0.04em; }
+
+/* — Runway readout — */
+.tv-runway {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.tv-runway__num {
+  font-family: var(--mono);
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.tv-runway__label {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* — Prompts — */
+.tv-prompt {
+  border-top: 1px solid var(--ink);
+  padding: var(--space-5) 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.tv-prompt__header { display: flex; justify-content: space-between; align-items: baseline; }
+.tv-prompt__title  { font-family: var(--serif); font-size: 22px; line-height: 1.2; color: var(--ink); letter-spacing: -0.01em; text-wrap: pretty; margin: 0; }
+.tv-prompt__caption{ font-family: var(--serif); font-size: 14px; font-style: italic; color: var(--ink-soft); margin: 0; }
+
+/* — Settings rows — */
+.tv-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tv-setting__label { display: flex; flex-direction: column; gap: 2px; }
+.tv-setting__name  { font-family: var(--sans); font-size: 14px; color: var(--ink); font-weight: 500; }
+.tv-setting__hint  { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-soft); }
+
+/* Segmented control */
+.tv-seg { display: inline-flex; border: 1px solid var(--rule-strong); }
+.tv-seg button {
+  background: none;
+  border: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 6px 10px;
+  cursor: default;
+  border-right: 1px solid var(--rule);
+}
+.tv-seg button:last-child          { border-right: 0; }
+.tv-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* — Clinical mapping list — */
+.tv-cl-row       { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
+.tv-cl-row__feat { font-family: var(--serif); font-size: 18px; color: var(--ink); }
+.tv-cl-row__lit  { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
+.tv-cl-row__cite { font-family: var(--mono); font-size: 10.5px; color: var(--ink-mute); letter-spacing: 0.04em; }
+
+/* — Onboarding pager dots — */
+.tv-pager-dots { display: flex; gap: 6px; justify-content: center; padding: var(--space-3) 0; }
+.tv-pager-dots span { width: 18px; height: 1px; background: var(--rule-strong); display: inline-block; }
+.tv-pager-dots span[aria-current="true"] { background: var(--ink); }
+/* Tappable dots: a 44px target around each line. */
+.tv-pager-dots--tap { gap: 0; }
+.tv-pager-dots--tap button { background: none; border: 0; padding: 20px 6px; cursor: pointer; }
+.tv-pager-dots--tap button span { width: 22px; height: 2px; background: var(--rule-strong); display: block; }
+.tv-pager-dots--tap button[aria-current="true"] span { background: var(--ink); }
+.tv-slide { min-height: 300px; display: flex; flex-direction: column; gap: var(--space-4); touch-action: pan-y; outline: none; }
+
+/* — Touch responsiveness — no tap delay, visible press on every control — */
+.tv-app button, .tv-app input, .tv-app summary, .tv-app a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tv-close:active:not(:disabled), .tv-seg button:active { opacity: 0.55; }
+.tv-seg button { transition: background 80ms ease, color 80ms ease; }
+
+/* — Close button — */
+.tv-close {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+  background: none;
+  border: 0;
+  cursor: default;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  padding: 0;
+}
+
+/* — Footnote — */
+.tv-foot-note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-mute);
+  text-align: center;
+  padding-top: var(--space-4);
+  text-wrap: pretty;
+  margin: 0;
+}
+
+/* — Page transitions — */
+.tv-fade { animation: tvFade 240ms ease both; }
+@keyframes tvFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: none; }
+}
+[data-motion="off"] .tv-fade,
+.tv-page[data-motion="off"] { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tv-fade { animation: none; } }
+
+/* ============================================================
+   Desktop platform shell (sidebar nav, wide canvas)
+   CSS-only breakpoint — no JS platform detection. Same markup,
+   same component tree; the media query below is the only branch.
+   ============================================================ */
+.tv-sidebar { display: none; }
+.tv-splitrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.tv-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+@media (min-width: 900px) {
+  .tv-app { display: flex; min-height: 100%; }
+  .tv-footer { display: none; }
+  .tv-sidebar {
+    display: flex;
+    width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--rule);
+    padding: var(--space-6) var(--space-4);
+    flex-direction: column;
+    gap: var(--space-6);
+    box-sizing: border-box;
+  }
+  .tv-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  .tv-page {
+    max-width: 760px;
+    width: 100%;
+    padding: var(--space-7) var(--space-6) var(--space-8);
+  }
+  .tv-page[data-wide="true"] {
+    max-width: 980px;
+  }
+  .tv-splitrow {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: var(--space-6) var(--space-7);
+    align-items: start;
+  }
+}
+.tv-sidebar__mark {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink);
+}
+.tv-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tv-sidebar button, .tv-sidebar a {
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  padding: 10px 12px;
+  cursor: default;
+  text-decoration: none;
+  display: block;
+}
+.tv-sidebar button[aria-current="true"], .tv-sidebar a[aria-current="true"] {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-trace);
+}
+
+/* ============================================================
+   Timing strip — Start by / Leave by / Anchor at
+   ============================================================ */
+.tv-timing {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.tv-timing__item { display: flex; flex-direction: column; gap: 2px; }
+.tv-timing__label {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: 0.10em; color: var(--ink-mute);
+}
+.tv-timing__val {
+  font-family: var(--mono); font-size: 20px; font-weight: 400;
+  color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+.tv-timing__item--leave .tv-timing__val { color: var(--accent); }
+.tv-timing__note {
+  font-family: var(--serif); font-style: italic; font-size: 12.5px; color: var(--ink-soft);
+}
+.tv-lateness {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+  color: var(--ink-soft); padding: 2px 0;
+}
+.tv-lateness--ontrack { color: var(--accent); }
+.tv-lateness--late { color: var(--warn); }
+
+/* ============================================================
+   Banners — offline / queued / install / error boundary
+   ============================================================ */
+.tv-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  border: 1px solid var(--rule-strong);
+  padding: 10px 14px;
+  font-family: var(--sans); font-size: 12.5px; color: var(--ink);
+}
+.tv-banner__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-mute); flex-shrink: 0; }
+.tv-banner--offline { border-color: var(--warn); }
+.tv-banner--offline .tv-banner__dot { background: var(--warn); }
+.tv-banner--queued .tv-banner__dot { background: var(--accent); animation: tvPulse 1.4s ease-in-out infinite; }
+.tv-banner--install { border-style: dashed; }
+@keyframes tvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.tv-banner__text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.tv-banner__title { font-weight: 500; }
+.tv-banner__sub { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 12px; }
+.tv-banner__action {
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--accent); background: none; border: 0; cursor: default; white-space: nowrap;
+}
+
+.tv-error {
+  border: 1px solid var(--warn);
+  padding: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.tv-error .tv-label { color: var(--warn); }
+
+/* ============================================================
+   Connect rows (calendar) / profile rows (travel)
+   ============================================================ */
+.tv-connect-row, .tv-profile-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) 0; border-bottom: 1px solid var(--rule);
+}
+.tv-connect-row__name { font-family: var(--sans); font-size: 14px; color: var(--ink); font-weight: 500; }
+.tv-connect-row__meta, .tv-profile-row__meta { font-family: var(--mono); font-size: 10.5px; color: var(--ink-mute); letter-spacing: 0.06em; }
+.tv-profile-row__label { font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.tv-pill-status {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 3px 8px; border: 1px solid var(--rule-strong); color: var(--ink-mute);
+}
+.tv-pill-status--on { color: var(--accent); border-color: var(--accent); }
+
+/* ============================================================
+   Auth — oauth rows, divider, form fields
+   ============================================================ */
+.tv-oauth__mark {
+  width: 20px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 15px; color: var(--ink-soft);
+}
+.tv-divider {
+  display: flex; align-items: center; gap: var(--space-3);
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: 0.10em; color: var(--ink-mute);
+}
+.tv-divider::before, .tv-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.tv-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.tv-field { display: flex; flex-direction: column; gap: 4px; }
+.tv-field__label {
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: 0.10em; color: var(--ink-mute);
+}
+.tv-field__input {
+  font-family: var(--sans); font-size: 15px; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule-strong);
+  padding: 8px 0; outline: none; width: 100%; box-sizing: border-box;
+}
+.tv-field__input:focus { border-bottom-color: var(--accent); }
+.tv-field__input::placeholder { color: var(--ink-trace); }
+.tv-field-error {
+  font-family: var(--sans); font-size: 13px; color: var(--warn);
+}
+.tv-btn:disabled { opacity: 0.55; }
+
+/* — Now view (Today, driven by the now engine) — */
+.tv-now { display: flex; flex-direction: column; gap: var(--space-3); }
+.tv-now .tv-display { margin: 0; }
+.tv-now-energy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.tv-now-steps { display: flex; flex-direction: column; margin-top: var(--space-2); border-top: 1px solid var(--ink); padding-top: var(--space-3); }
+.tv-now-steps .tv-block { grid-template-columns: 40px 4px 1fr auto; }
+.tv-now-rowactions { display: flex; gap: var(--space-3); padding-top: 4px; }
+.tv-now-later { display: flex; flex-direction: column; gap: 4px; padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.tv-inline-link {
+  background: none; border: 0; padding: 0; font: inherit; cursor: default;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+body .tv-app .tv-inline-link { color: var(--accent) !important; }
+.tv-now-pick > span:first-child { display: inline-flex; align-items: center; gap: var(--space-3); }
+.tv-now-pick__box {
+  width: 14px; height: 14px; border: 1px solid var(--rule-strong); display: inline-flex;
+  align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; line-height: 1;
+}
+.tv-now-pick--on { border-color: var(--ink); }
+.tv-now-pick--on .tv-now-pick__box { border-color: var(--ink); }
+body .tv-app .tv-now-pick--on { color: var(--ink) !important; }
+.tv-now-inline { display: flex; align-items: center; gap: var(--space-4); }
+.tv-now-offers { display: flex; flex-direction: column; gap: var(--space-2); }
+.tv-now-offer { flex-direction: column; align-items: flex-start; gap: 4px; }
+.tv-now-offer__title { font-family: var(--serif); font-size: 17px; font-weight: 400; }
+.tv-now-offer .tv-btn__hint { flex-shrink: 1; white-space: normal; }
+.tv-now-week { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.tv-now-week > summary { cursor: default; list-style: none; }
+.tv-now-week > summary::-webkit-details-marker { display: none; }
+.tv-now-week > summary::before { content: "+ "; }
+.tv-now-week[open] > summary::before { content: "– "; }
+.tv-now-form { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); }
+.tv-now-segrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tv-now-day { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+.tv-now-day > summary { cursor: default; list-style: none; }
+.tv-now-day > summary::-webkit-details-marker { display: none; }
+.tv-now-day > summary::before { content: "+ "; }
+.tv-now-day[open] > summary::before { content: "– "; }
+
+/* — Plan → your chain — */
+.tv-chain__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tv-chain__row { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-2); }
+.tv-chain__line { display: flex; align-items: center; gap: var(--space-2); }
+.tv-chain__line--meta { flex-wrap: wrap; justify-content: space-between; padding-left: 36px; }
+.tv-chain__move { display: flex; flex-direction: column; width: 36px; align-items: stretch; }
+.tv-chain__move button:disabled { opacity: 0.25; }
+.tv-chain__tap { min-width: 36px; min-height: 22px; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.tv-chain__line > .tv-chain__tap { min-height: 36px; font-size: 18px; }
+.tv-chain__link { min-height: 32px; padding: 0 4px; }
+.tv-chain__status { margin: 0; text-align: center; min-height: 1.4em; }
+.tv-chain__row--moved { animation: tvChainMoved 520ms ease-out; }
+@keyframes tvChainMoved { from { background: var(--paper-deep); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .tv-chain__row--moved { animation: none; } }
+.tv-chain__name { flex: 1; min-width: 0; font-family: var(--serif); font-size: 16px; }
+.tv-chain__min { width: 52px; text-align: right; font-family: var(--mono); font-size: 13px; }
+.tv-chain__link--on { color: var(--accent); }
+body .tv-app .tv-close.tv-chain__link--on { color: var(--accent) !important; }
+
+/* ============================================================
+   Hard override — belt-and-suspenders against the legacy
+   dark-theme !important bleed in forms-dark-theme-fix.css.
+   That file is scoped with @scope (body) to (.tv-app), which is
+   the real fix — these rules exist only in case @scope isn't
+   honored in some environment. They win on plain specificity
+   (body + .tv-app + tag beats the legacy file's bare-tag
+   selectors) so they don't depend on @scope support at all.
+   ============================================================ */
+body .tv-app button              { color: var(--ink) !important; }
+body .tv-app .tv-btn--primary,
+body .tv-app .tv-seg button[aria-pressed="true"] { color: var(--paper) !important; }
+body .tv-app .tv-btn--quiet      { color: var(--ink-soft) !important; }
+body .tv-app .tv-close           { color: var(--ink-mute) !important; }
+body .tv-app input,
+body .tv-app select,
+body .tv-app textarea {
+  color: var(--ink) !important;
+  background: transparent !important;
+  border-color: var(--rule-strong) !important;
+}
+body .tv-app label               { color: inherit !important; }
+body .tv-app [role="dialog"] {
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+}
+
+/* — Public pages (landing, about): one calm column, same paper and ink — */
+.tv-landing { max-width: 620px; margin: 0 auto; padding-top: var(--space-5); gap: var(--space-6, 40px); }
+.tv-landing a { color: inherit; text-decoration: none; }
+.tv-landing__nav { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.tv-landing__brand { color: var(--ink) !important; font-size: 12px; flex-shrink: 0; }
+.tv-landing__links { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 14px; row-gap: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
+.tv-landing__links a { color: var(--ink-soft); white-space: nowrap; }
+.tv-landing__links a:hover, .tv-landing .tv-btn--ghost:hover { color: var(--accent); }
+.tv-landing__hero { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-5); }
+.tv-landing__title { font-size: clamp(32px, 7vw, 46px); margin: 0; }
+.tv-landing__hero .tv-prose { margin: 0; font-size: 18px; }
+.tv-landing__accent { color: var(--accent) !important; }
+.tv-landing__demo { margin: 0; gap: var(--space-3); border-color: var(--rule-strong); }
+.tv-landing__demo-head { display: flex; justify-content: space-between; }
+.tv-landing__steps { list-style: none; margin: 0; padding: 0; }
+.tv-landing__steps li { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
+.tv-landing__steps li .tv-serif { font-size: 19px; color: var(--ink); }
+.tv-landing__steps li .tv-mono { font-size: 11px; color: var(--ink-mute); letter-spacing: 0.04em; }
+.tv-landing__steps li:first-child .tv-serif::before { content: "→ "; color: var(--accent); }
+.tv-landing__demo-note { margin: 0; }
+.tv-landing__examples { margin: 4px 0 0; color: var(--ink-soft); }
+.tv-landing__how { list-style: none; margin: 0; padding: 0; }
+.tv-landing__how li { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--rule); }
+.tv-landing__how p { margin: 4px 0 0; line-height: 1.5; }
+.tv-landing__how .tv-mark { text-align: left; }
+.tv-landing .tv-btn--primary { color: var(--paper) !important; }
+.tv-landing__foot a { text-decoration: underline; text-underline-offset: 2px; }
+@media (min-width: 900px) { .tv-landing { padding-top: var(--space-6, 40px); } }
+body .tv-app .tv-landing__links a { padding: 10px 0; min-width: 0; min-height: 0; display: inline-block; }
+
+/* — Plan: the day's anchors — */
+.tv-plan-anchors { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+.tv-plan-anchors li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: var(--space-3); padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.tv-plan-anchors__time { font-size: 12px; color: var(--accent); }
+.tv-plan-anchors__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tv-plan-anchors__meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tv-plan-anchors__title { font-size: 17px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.tv-plan-anchors .tv-close { min-width: 36px; min-height: 36px; font-size: 18px; }
+
+/* "If this is more than stuck": one quiet line until opened. */
+.tv-now-help { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.tv-now-help summary { list-style: none; color: var(--ink-mute); text-decoration: underline; text-underline-offset: 3px; }
+.tv-now-help summary::-webkit-details-marker { display: none; }
+.tv-now-help a.tv-btn { text-decoration: none; }
+
+/* — Plan → build your chain — */
+.tv-starter { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0; }
+.tv-starter__group { gap: var(--space-2); }
+.tv-starter__card { flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
+.tv-starter__card > span:first-child { width: 100%; }
+.tv-starter__name { flex: 1; font-family: var(--serif); font-size: 16px; }
+.tv-starter__why { font-size: 13px; line-height: 1.4; color: var(--ink-soft); padding-left: calc(14px + var(--space-3)); white-space: normal; }
+.tv-starter__small { padding-left: calc(14px + var(--space-3)); white-space: normal; }
+.tv-starter__intro { padding: var(--space-3) 0; }
+.tv-chain__why { margin: 0; padding-left: 36px; line-height: 1.4; }
+.tv-chain__line--small { padding-left: 36px; }
+.tv-chain__smallname { flex: 1; min-width: 0; font-size: 13px; }
+.tv-now-small { font-size: 13px; line-height: 1.4; margin-top: 2px; }
+
+/* — Today → space and body check — */
+.tv-now-reset { display: flex; flex-direction: column; gap: var(--space-2); }
+.tv-now-reset__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
+/* Tour: the page dims except for the thing being explained, with one card
+   placed away from it. At the top of <body>; the page can't be tapped while
+   it's open, only the card. */
+.tv-tour-layer { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.tv-tour-block { position: absolute; inset: 0; pointer-events: auto; }
+.tv-tour-scrim { position: absolute; inset: 0; background: rgba(20, 16, 12, 0.5); }
+.tv-tour-ring { position: fixed; border: 2px solid var(--accent); border-radius: 6px;
+  box-shadow: 0 0 0 200vmax rgba(20, 16, 12, 0.5); transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease; }
+.tv-tour { position: absolute; left: 16px; right: 16px; max-width: 460px; margin: 0 auto;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--rule-strong); padding: 18px 18px 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 8px; pointer-events: auto; z-index: 1; }
+.tv-tour-layer[data-place="bottom"] .tv-tour { bottom: calc(16px + env(safe-area-inset-bottom)); }
+.tv-tour-layer[data-place="top"] .tv-tour { top: calc(16px + env(safe-area-inset-top)); }
+.tv-tour-layer[data-place="middle"] .tv-tour { top: 50%; transform: translateY(-50%); }
+.tv-tour__title { font-family: var(--serif); font-size: 24px; line-height: 1.15; color: var(--ink); margin: 0; }
+.tv-tour__text { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+.tv-tour__actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.tv-tour__nav { display: flex; gap: 8px; align-items: center; }
+body .tv-tour__skip { background: none; border: 0; padding: 10px 0; min-width: 0; min-height: 44px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
+body .tv-tour__back { background: none; color: var(--ink); border: 1px solid var(--rule-strong); padding: 10px 16px; min-height: 44px; font-family: var(--sans); font-size: 15px; cursor: pointer; }
+body .tv-tour__next { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 10px 20px; min-height: 44px; font-family: var(--sans); font-size: 15px; cursor: pointer; }
+body .tv-tour__next:focus, body .tv-tour__back:focus, body .tv-tour__skip:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .tv-tour { left: auto; right: 32px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tv-tour-ring { transition: none; } }
+
+/* Inline explainers: a key word answers itself where it appears. */
+.tv-explain { margin: 4px 0 8px; }
+.tv-explain > summary { cursor: pointer; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; list-style: none; display: inline; }
+.tv-explain > summary::-webkit-details-marker { display: none; }
+.tv-explain > p { font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 6px 0 0; max-width: 56ch; }
+
+/* Public pages: one footer, links everywhere */
+.tv-public-foot { margin-top: var(--space-6, 40px); padding-top: var(--space-4, 20px); border-top: 1px solid var(--rule, rgba(0,0,0,.12)); display: flex; flex-direction: column; gap: 12px; font-family: var(--ui, inherit); font-size: 13px; color: var(--ink-soft); }
+.tv-public-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tv-public-foot__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.tv-public-foot__badges > * { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--rule, rgba(0,0,0,.18)); padding: 3px 7px; text-decoration: none !important; }
+.tv-public-foot__links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tv-public-foot__help, .tv-public-foot__maker { margin: 0; line-height: 1.5; }
+.tv-compare { border-top: 1px solid var(--rule, rgba(0,0,0,.12)); padding-top: var(--space-3, 14px); }
+.tv-compare__title { font-size: 21px; margin: 0 0 4px; }
+.tv-compare__eg { margin: 0 0 10px; color: var(--ink-soft); }
+.tv-compare__dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; margin: 0; }
+.tv-compare__dl dt { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding-top: 3px; }
+.tv-compare__dl dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.tv-article { display: flex; flex-direction: column; gap: var(--space-3, 14px); }
+.tv-article__h { font-size: 21px; margin: var(--space-3, 14px) 0 0; }
+.tv-article .tv-prose { margin: 0; }
+.tv-article__list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+body .tv-app .tv-public-foot__badges > * { min-height: 0; min-width: 0; }
+body .tv-app .tv-public-foot__links { gap: 0 16px; }
+body .tv-app .tv-public-foot__links a { min-width: 0; display: inline-flex; align-items: center; }
+/* mobile.css pads every link for tap size; links inside text stay inline. */
+body .tv-app .tv-prose a, body .tv-app .tv-ui-s a, body .tv-app .tv-inline-link,
+body .tv-app .tv-public-foot a, body .tv-app .tv-foot-note a { padding: 0; min-height: 0; min-width: 0; }
+body .tv-app .tv-public-foot__links a { padding: 10px 0; }
+body .tv-app .tv-public-foot__badges > a { padding: 3px 7px; }
+
+/* The old base styles painted <body> near-black. traverse is paper unless the
+   person chose Lamp, so the page behind the app, overscroll and anything
+   rendered outside .tv-app (the tour) match the theme they picked. */
+html body { background: var(--paper); color: var(--ink); }
+html body:has([data-theme="lamp"]) { background: oklch(0.175 0.010 80); color: oklch(0.92 0.008 80); }
+
+/* Chips: pick one of a few, e.g. what kind of feedback */
+.tv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body .tv-app .tv-chip { background: transparent; border: 1px solid var(--rule-strong); padding: 8px 12px; min-height: 40px; min-width: 0; font-family: var(--sans); font-size: 14px; cursor: pointer; }
+body .tv-app .tv-chip--on { background: var(--ink); border-color: var(--ink); color: var(--paper) !important; }
+.tv-feedback__text { resize: vertical; min-height: 120px; font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+.tv-share__preview { padding: 0; overflow: hidden; }
+.tv-share__preview img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--rule); }
+.tv-share__preview figcaption { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.tv-share__url { margin: 0; font-family: var(--mono); word-break: break-all; }
+.tv-share__qr { display: flex; align-items: center; gap: 16px; }
+.tv-share__qr-code { width: 132px; height: 132px; flex: 0 0 auto; border: 1px solid var(--rule); padding: 6px; background: #fff; }
+.tv-share__qr-code svg { width: 100%; height: 100%; display: block; }

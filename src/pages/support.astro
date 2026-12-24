@@ -1,0 +1,91 @@
+---
+// Support: how traverse is paid for, and ways to help that cost nothing.
+// Public, so a donation never needs an account. No pressure, no goals bar.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { createServerClient } from '../lib/supabase/server';
+import { giveLinks } from '../lib/donate';
+import { sourceUrl } from '../lib/site';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+const links = giveLinks(import.meta.env.PUBLIC_DONATION_URL);
+const source = sourceUrl();
+---
+
+<Layout
+  title="traverse: support"
+  description="traverse is free, with no trial, ads or paywall. It's kept going by optional donations. Here's where they go, and ways to help that cost nothing."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/about">about</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">support</div>
+        <h1 class="tv-display tv-landing__title">Free, <em>and staying that way.</em></h1>
+        <p class="tv-prose">
+          No trial, no ads, no paywall, and nothing gets locked if you never give a penny. Most people who need
+          something like this are the ones least able to pay for it. That's the point.
+        </p>
+      </section>
+
+      {links.length > 0 ? (
+        <section>
+          <div class="tv-label" style="margin-bottom: 8px">if you'd like to give</div>
+          <p class="tv-prose" style="margin: 0 0 12px">
+            If traverse has carried some of the load and you have spare, any amount helps. Once is plenty.
+          </p>
+          <div class="tv-actions">
+            {links.map((l, i) => (
+              <div>
+                <a class={`tv-btn ${i === 0 ? 'tv-btn--primary' : ''}`} href={l.url} target="_blank" rel="noopener noreferrer">
+                  <span>Give with {l.name}</span><span class="tv-btn__hint">→</span>
+                </a>
+                {l.note && <p class="tv-ui-s" style="margin: 6px 0 0; color: var(--ink-soft)">{l.note}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section>
+          <div class="tv-label" style="margin-bottom: 8px">giving</div>
+          <p class="tv-prose" style="margin: 0">Not taking donations yet. The free ways below help just as much.</p>
+        </section>
+      )}
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">where it goes</div>
+        <ol class="tv-landing__how">
+          <li><span class="tv-mark">01</span><div><strong class="tv-ui">Keeping it running.</strong><p class="tv-ui-s">Hosting, the database and a domain, as more people use it.</p></div></li>
+          <li><span class="tv-mark">02</span><div><strong class="tv-ui">Time to fix and improve it.</strong><p class="tv-ui-s">It's built by one person. Donations buy hours for bugs and the things people ask for.</p></div></li>
+          <li><span class="tv-mark">03</span><div><strong class="tv-ui">Never your data.</strong><p class="tv-ui-s">Nothing is sold, shared or used for ads, whether you give or not.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="tv-card tv-card--quote">
+        <div class="tv-label">free ways to help</div>
+        <p class="tv-prose" style="margin: 0">
+          Tell one person who'd get it. Say what didn't work, or what you wish it did, on
+          <a class="tv-inline-link" href={`${source}/issues`} target="_blank" rel="noopener noreferrer">GitHub</a>.
+          Or read and improve <a class="tv-inline-link" href={source} target="_blank" rel="noopener noreferrer">the code</a>.
+        </p>
+      </section>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--ghost" href={user ? '/today' : '/'}>
+          <span>{user ? 'Back to today' : 'Back home'}</span><span class="tv-btn__hint">→</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>
