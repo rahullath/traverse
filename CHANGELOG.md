@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/rahullath/traverse/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### New
+
+* say on the site that traverse is open source under the AGPL ([#9](https://github.com/rahullath/traverse/issues/9)) ([fc5ccb7](https://github.com/rahullath/traverse/commit/fc5ccb77b5bfa35f9ac4af7c81e977a941e2ff7e))
+
 ## 1.0.0
 
 The first public release.
