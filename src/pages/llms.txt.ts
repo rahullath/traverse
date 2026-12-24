@@ -15,7 +15,7 @@ How it works:
 - Free time stays free: one suggestion at a time (eat, step outside, a park while it's light, a friend), or nothing.
 - Evenings: a bedtime from the sleep the person needs and when they must be up. Never "late" or "missed".
 - Meds reminders at the person's own times, with no counting.
-- Free and donation-funded; nothing is locked. Source code: ${sourceUrl()}
+- Free, open source (GNU AGPL-3.0) and donation-funded; nothing is locked. Source code: ${sourceUrl()}
 
 ## Pages
 - [Home](${u("/")}): what it is and how it works

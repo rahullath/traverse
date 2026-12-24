@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { weatherOn, setWeatherOn } from '@/lib/now/weather';
 import { loadPlace, savePlace } from '@/lib/now/local-store';
 import { giveLinks } from '@/lib/donate';
+import { sourceUrl, licenceUrl } from '@/lib/site';
 import { Page, Setting, Seg, Card, Button, HelpCard, resetTour } from '@/components/tv';
 import { SLEEP_CHOICES, hoursBefore, type Rhythm } from '@/lib/rhythm';
 import { DOSE_PRESETS, MAX_DOSES, newDoseId, type Dose } from '@/lib/meds';
@@ -304,6 +305,10 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
             </>
           ) : null}{' '}
           <a href="/support" style={{ color: 'var(--accent)' }}>Where it goes, and free ways to help</a>.
+        </p>
+        <p className="tv-ui-s" style={{ margin: '8px 0 0' }}>
+          Open source under the <a href={licenceUrl()} target="_blank" rel="noopener noreferrer license" style={{ color: 'var(--accent)' }}>AGPL-3.0</a>.{' '}
+          <a href={sourceUrl()} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>The code is on GitHub</a>.
         </p>
       </Card>
 

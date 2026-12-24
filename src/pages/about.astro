@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
-import { sourceUrl } from '../lib/site';
+import { sourceUrl, licenceUrl, trademarksUrl, LICENCE_NAME } from '../lib/site';
 import { createServerClient } from '../lib/supabase/server';
 
 const supabase = createServerClient(Astro.cookies);
@@ -60,10 +60,19 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
       </section>
 
       <section>
-        <div class="tv-label" style="margin-bottom: 8px">open</div>
+        <div class="tv-label" style="margin-bottom: 8px">open source</div>
+        <p class="tv-prose" style="margin: 0 0 12px">
+          traverse is open source under the <a class="tv-inline-link" href={licenceUrl()} target="_blank" rel="noopener noreferrer license">GNU {LICENCE_NAME}</a>.
+          The code is on <a class="tv-inline-link" href={sourceUrl()} target="_blank" rel="noopener noreferrer">GitHub</a>, so anyone can
+          check what it does with their data, run their own copy, or help improve it.
+        </p>
+        <p class="tv-prose" style="margin: 0 0 12px">
+          The licence keeps it that way: anyone who runs a changed version for other people, as an app or a website,
+          has to share their changes under the same licence. Nobody can take it, close it and sell it back.
+          The name and the writing on this site aren't covered by the code licence; <a class="tv-inline-link" href={trademarksUrl()} target="_blank" rel="noopener noreferrer">here's what that means</a>.
+        </p>
         <p class="tv-prose" style="margin: 0">
-          The code is public on <a class="tv-inline-link" href={sourceUrl()} target="_blank" rel="noopener noreferrer">GitHub</a>,
-          so anyone can check what it does with their data. How it compares with habit trackers and planners is
+          How it compares with habit trackers and planners is
           <a class="tv-inline-link" href="/compare">here</a>, and why it never counts streaks is <a class="tv-inline-link" href="/no-streaks">here</a>.
         </p>
       </section>

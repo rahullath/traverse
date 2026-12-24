@@ -19,12 +19,13 @@ const ld = JSON.stringify({
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
   codeRepository: sourceUrl(),
+  license: 'https://www.gnu.org/licenses/agpl-3.0.html',
 });
 ---
 
 <Layout
   title="traverse: what now?"
-  description="For days when starting, sequencing and switching are the hard part. traverse answers one question, what now, around the things your day hangs on. Free, no streaks, no tracking."
+  description="For days when starting, sequencing and switching are the hard part. traverse answers one question, what now, around the things your day hangs on. Free and open source, no streaks, no tracking."
 >
   <script type="application/ld+json" slot="head" set:html={ld} />
   <div class="tv-app" data-theme="daylight">
@@ -106,7 +107,7 @@ const ld = JSON.stringify({
 
       <div class="tv-actions">
         <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
-          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">free · no trial · nothing locked</span>
+          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">free · open source · nothing locked</span>
         </a>
         <a class="tv-btn tv-btn--ghost" href="/clinical">
           <span>Read the clinical reasoning</span><span class="tv-btn__hint">→</span>
