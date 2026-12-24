@@ -1,19 +1,46 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "last-release-sha": "d229989585b51b698bbf497b1bab9e7ebe0efeac",
   "packages": {
     ".": {
       "release-type": "node",
       "package-name": "traverse",
+      "include-component-in-tag": false,
       "changelog-path": "CHANGELOG.md",
       "include-v-in-tag": true,
       "changelog-sections": [
-        { "type": "feat", "section": "New" },
-        { "type": "fix", "section": "Fixed" },
-        { "type": "perf", "section": "Faster" },
-        { "type": "docs", "section": "Docs", "hidden": true },
-        { "type": "chore", "section": "Housekeeping", "hidden": true },
-        { "type": "refactor", "section": "Housekeeping", "hidden": true },
-        { "type": "test", "section": "Housekeeping", "hidden": true }
+        {
+          "type": "feat",
+          "section": "New"
+        },
+        {
+          "type": "fix",
+          "section": "Fixed"
+        },
+        {
+          "type": "perf",
+          "section": "Faster"
+        },
+        {
+          "type": "docs",
+          "section": "Docs",
+          "hidden": true
+        },
+        {
+          "type": "chore",
+          "section": "Housekeeping",
+          "hidden": true
+        },
+        {
+          "type": "refactor",
+          "section": "Housekeeping",
+          "hidden": true
+        },
+        {
+          "type": "test",
+          "section": "Housekeeping",
+          "hidden": true
+        }
       ]
     }
   }
