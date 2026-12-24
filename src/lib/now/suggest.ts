@@ -25,7 +25,14 @@ interface Context {
   reset?: ResetAnswer;
   /** Basics done today, and when. */
   basicsDone?: Record<string, Date>;
+  /** Off days lean towards getting out; rest days offer only the basics. */
+  dayKind?: 'work' | 'off' | 'rest';
 }
+
+/** What a rest day still offers: food, air, something restful, a wash if asked. */
+const REST_DAY = new Set(['basic:eat', 'basic:outside', 'basic:film', 'basic:shower', 'basic:face']);
+/** What an off day nudges up: reasons to go out, and people. */
+const OFF_DAY_BOOST: Record<string, number> = { 'basic:park': 0.8, 'basic:outside': 0.5, 'basic:friend': 0.5 };
 
 /** Minutes before a done basic is offered again. Absent: not again today. */
 const COMES_BACK_AFTER: Record<string, number> = {
@@ -224,8 +231,19 @@ export function suggest(intentions: Intention[], ctx: Context): Suggestion[] {
   // What the user said about their space and body comes first: it's what
   // they told us matters right now.
   const said = !!(ctx.reset?.space === 'messy' || ctx.reset?.body === 'grimy');
-  const intents = fromIntentions(intentions, ctx).map(s => (said ? { ...s, score: Math.min(s.score, 3.4) } : s));
-  return [...intents, ...basics(ctx).filter(b => !recentlyDone(b.id, ctx))]
+  const rest = ctx.dayKind === 'rest';
+  const off = ctx.dayKind === 'off';
+  const intents = rest
+    ? []
+    : fromIntentions(intentions, ctx).map(s => {
+        const capped = said ? { ...s, score: Math.min(s.score, 3.4) } : s;
+        return off && intentions.find(i => `intention:${i.id}` === s.id)?.where === 'out' ? { ...capped, score: capped.score + 0.5 } : capped;
+      });
+  const base = basics(ctx)
+    .filter(b => !recentlyDone(b.id, ctx))
+    .filter(b => !rest || REST_DAY.has(b.id))
+    .map(b => (off && OFF_DAY_BOOST[b.id] ? { ...b, score: b.score + OFF_DAY_BOOST[b.id] } : b));
+  return [...intents, ...base]
     .filter(s => s.minutes <= ctx.room)
     .sort((a, b) => b.score - a.score || a.minutes - b.minutes)
     .slice(0, MAX_SUGGESTIONS)

@@ -266,6 +266,7 @@ export function whatNow(input: NowInput): NowResult {
           timeOfDay: timeOfDay(now),
           reset: input.reset,
           basicsDone: input.basicsDone,
+          dayKind: input.dayKind,
         });
   const day = { chainDone, beforeWake, askChain };
 
@@ -314,8 +315,9 @@ export function whatNow(input: NowInput): NowResult {
       slackMinutes: slack,
       shortfall,
       // Even with everything but the keystone gone, it won't be on time.
-      late: shortfall && !shortfall.fixableAtAll ? lateView(now, target, steps) : null,
-      offers: pickOffers(intentions, room, now, state),
+      // A soft anchor (something to get out for) is never "late".
+      late: shortfall && !shortfall.fixableAtAll && !target.soft ? lateView(now, target, steps) : null,
+      offers: input.dayKind === 'rest' ? [] : pickOffers(intentions, room, now, state),
       roomMinutes: Math.max(0, room),
       ...day,
       askReset: canAskReset(room) && shortfallFree(now, prep, av.latestLeave),
@@ -339,7 +341,7 @@ export function whatNow(input: NowInput): NowResult {
     slackMinutes: null,
     shortfall: null,
     late: null,
-    offers: pickOffers(intentions, room, now, state),
+    offers: input.dayKind === 'rest' ? [] : pickOffers(intentions, room, now, state),
     roomMinutes: Math.max(0, room),
     ...day,
     askReset: canAskReset(room),

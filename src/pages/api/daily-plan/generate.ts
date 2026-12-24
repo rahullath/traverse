@@ -205,6 +205,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         max_late_minutes: maxLateMinutes,
         location_travel_minutes: locationTravelMinutes,
         departure_slots: departureSlots,
+        usual_anchor_id:
+          typeof manualAnchor.usual_anchor_id === "string" &&
+          /^[0-9a-f-]{36}$/i.test(manualAnchor.usual_anchor_id)
+            ? manualAnchor.usual_anchor_id
+            : null,
       };
     };
 
@@ -219,6 +224,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       .slice(0, MAX_ANCHORS_PER_DAY)
       .map(parseManualAnchor)
       .filter((a): a is NonNullable<ReturnType<typeof parseManualAnchor>> => a !== null);
+
+    // A link to the usual week is kept only for the user's own usual anchors.
+    const usualIds = [...new Set(parsedManualAnchors.map((a) => a.usual_anchor_id).filter(Boolean))] as string[];
+    if (usualIds.length) {
+      const { data: ownUsual } = await (supabase as any)
+        .from("usual_anchors")
+        .select("id")
+        .eq("user_id", user.id)
+        .in("id", usualIds);
+      const own = new Set((ownUsual ?? []).map((r: { id: string }) => r.id));
+      for (const a of parsedManualAnchors) if (a.usual_anchor_id && !own.has(a.usual_anchor_id)) a.usual_anchor_id = null;
+    }
 
     // Replace existing plan for the same user/day (idempotent regenerate behavior).
     const existingPlan = await getDailyPlanByDateWithBlocks(
@@ -268,6 +285,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         const {
           departure_slots: _ds,
           location_travel_minutes: _ltm,
+          usual_anchor_id: usualAnchorId,
           ...manualAnchorCoreFields
         } = parsedManualAnchor;
 
@@ -275,6 +293,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
           user_id: user.id,
           anchor_date: anchorDate,
           ...manualAnchorCoreFields,
+          ...(usualAnchorId ? { usual_anchor_id: usualAnchorId } : {}),
         } as any;
 
         let { error: manualAnchorError } = await supabase

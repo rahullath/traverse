@@ -83,6 +83,8 @@ export interface TimeBlockMetadata {
   anchor_end?: string;
   anchor_location?: string;
   anchor_type?: string;
+  /** Something to get out of the house for: no "late" advice. */
+  anchor_soft?: boolean;
   max_late_minutes?: number;
 
   // Location state tracking
