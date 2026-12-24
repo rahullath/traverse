@@ -24,6 +24,15 @@ export function sourceUrl(): string {
   return ((import.meta.env.PUBLIC_SOURCE_URL as string | undefined)?.trim() || "https://github.com/rahullath/traverse").replace(/\/+$/, "");
 }
 
+/** The licence and trademark policy, in the source repository. */
+export const LICENCE_NAME = "AGPL-3.0";
+export function licenceUrl(): string {
+  return `${sourceUrl()}/blob/main/LICENSE`;
+}
+export function trademarksUrl(): string {
+  return `${sourceUrl()}/blob/main/TRADEMARKS.md`;
+}
+
 /** The maker's own links, from env, for About and the footer. Unset ones are left out. */
 export function makerLinks(): { name: string; url: string }[] {
   const env = import.meta.env as Record<string, string | undefined>;

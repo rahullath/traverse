@@ -774,7 +774,7 @@ body .tv-tour__next:focus, body .tv-tour__back:focus, body .tv-tour__skip:focus 
 .tv-public-foot__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .tv-public-foot__badges > * { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--rule, rgba(0,0,0,.18)); padding: 3px 7px; text-decoration: none !important; }
 .tv-public-foot__links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.tv-public-foot__help, .tv-public-foot__maker { margin: 0; line-height: 1.5; }
+.tv-public-foot__help, .tv-public-foot__maker, .tv-public-foot__licence { margin: 0; line-height: 1.5; }
 .tv-compare { border-top: 1px solid var(--rule, rgba(0,0,0,.12)); padding-top: var(--space-3, 14px); }
 .tv-compare__title { font-size: 21px; margin: 0 0 4px; }
 .tv-compare__eg { margin: 0 0 10px; color: var(--ink-soft); }
