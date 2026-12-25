@@ -33,6 +33,13 @@ export function trademarksUrl(): string {
   return `${sourceUrl()}/blob/main/TRADEMARKS.md`;
 }
 
+/** The studio traverse is made under. PUBLIC_STUDIO_URL moves it; the name stays. */
+export function studio(): { name: string; url: string } {
+  const env = import.meta.env as Record<string, string | undefined>;
+  const url = env.PUBLIC_STUDIO_URL?.trim();
+  return { name: "Weltschmerz", url: url && /^https:\/\//.test(url) ? url : "https://weltschmerz-site.vercel.app/" };
+}
+
 /** The maker's own links, from env, for About and the footer. Unset ones are left out. */
 export function makerLinks(): { name: string; url: string }[] {
   const env = import.meta.env as Record<string, string | undefined>;

@@ -1,10 +1,11 @@
 ---
 // One footer for every public page, so none is an orphan and each links out
 // to the source and to help that isn't an app.
-import { sourceUrl, makerLinks, licenceUrl, trademarksUrl, LICENCE_NAME } from '../../lib/site';
+import { sourceUrl, makerLinks, studio, licenceUrl, trademarksUrl, LICENCE_NAME } from '../../lib/site';
 import { regionByCode, ANYWHERE } from '../../lib/regions';
 const source = sourceUrl();
 const maker = makerLinks();
+const made = studio();
 // The host already knows the request's country (Vercel sets this header);
 // it is read for this page only, never stored.
 const region = regionByCode(Astro.request.headers.get('x-vercel-ip-country')) ?? ANYWHERE;
@@ -37,9 +38,7 @@ const line = region.urgent[0];
   <p class="tv-public-foot__help">
     Not an app problem? {region.info?.length ? <>{region.info.map(l => (<><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>, </>))}in a crisis</> : 'In a crisis'} <a href={line.href} {...(line.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{line.name}</a> ({line.action.toLowerCase()}). {region.emergency.text}
   </p>
-  {maker.length > 0 && (
-    <p class="tv-public-foot__maker">
-      Made by one person: {maker.map((l, i) => (<>{i > 0 && ' · '}<a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a></>))}
-    </p>
-  )}
+  <p class="tv-public-foot__maker">
+    Made by <a href={made.url} target="_blank" rel="noopener noreferrer">{made.name}</a>, one person.{maker.map((l) => (<>{' · '}<a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a></>))}
+  </p>
 </footer>
