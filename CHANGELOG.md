@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/rahullath/traverse/compare/v1.2.0...v1.3.0) (2026-12-25)
+
+
+### New
+
+* a chain in the order a morning goes, and a quieter chain editor ([#17](https://github.com/rahullath/traverse/issues/17)) ([a1d4490](https://github.com/rahullath/traverse/commit/a1d4490b67389f67176bcee10adc23966c0d970f))
+
+
+### Fixed
+
+* repeat tick in the add card, tour card placement, tidier kinds of day ([#15](https://github.com/rahullath/traverse/issues/15)) ([5dd58b3](https://github.com/rahullath/traverse/commit/5dd58b3c710c0d77cd1fe87c9705a491cdf3cb0c))
+
 ## [1.2.0](https://github.com/rahullath/traverse/compare/v1.1.0...v1.2.0) (2026-12-25)
 
 
