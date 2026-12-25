@@ -729,6 +729,13 @@ body .tv-app .tv-landing__links a { padding: 10px 0; min-width: 0; min-height: 0
 .tv-chain__why { margin: 0; padding-left: 36px; line-height: 1.4; }
 .tv-chain__line--small { padding-left: 36px; }
 .tv-chain__smallname { flex: 1; min-width: 0; font-size: 13px; }
+.tv-chain__row { gap: 6px; }
+.tv-chain__meta { white-space: nowrap; color: var(--ink-mute); }
+.tv-chain__change { margin-left: 4px; }
+.tv-chain__why--flush { padding-left: 0; }
+.tv-chain__row--open { gap: var(--space-2); padding: var(--space-3) var(--space-3); margin: 4px calc(-1 * var(--space-3)); background: var(--paper-2, rgba(0,0,0,0.025)); border-bottom: 0; }
+.tv-chain__tools { flex-wrap: wrap; gap: 4px 8px; }
+.tv-chain__spacer { flex: 1; }
 .tv-now-small { font-size: 13px; line-height: 1.4; margin-top: 2px; }
 
 /* — Today → space and body check — */

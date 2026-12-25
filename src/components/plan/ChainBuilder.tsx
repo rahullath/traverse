@@ -22,7 +22,14 @@ import {
 
 const PURPOSE_OPTIONS = PURPOSES.map(p => ({ value: p, label: PURPOSE_INFO[p].label.toLowerCase() }));
 
-function CardButton({ card, on, onToggle }: { card: StarterCard; on: boolean; onToggle: () => void }) {
+function CardButton({ card, on, onToggle, coveredBy }: { card: StarterCard; on: boolean; onToggle: () => void; coveredBy?: string }) {
+  if (coveredBy) {
+    return (
+      <p className="tv-ui-s tv-starter__covered">
+        {card.name}: part of the {coveredBy.toLowerCase()}, so it’s left out. It’s the small version on short days.
+      </p>
+    );
+  }
   return (
     <button
       type="button"
@@ -115,7 +122,8 @@ export function ChainBuilder({
   const [keystone, setKeystone] = useState<string | null>(null);
 
   const cards = useMemo(() => (mode === 'add' ? cardsNotIn(existing) : cardsNotIn([])), [mode, existing]);
-  const count = picked.length + custom.length;
+  // A covered card (face wash with a shower) doesn't count.
+  const count = buildChain(picked).length + custom.length;
   const chain = useMemo(() => buildChain(picked, custom, keystone), [picked, custom, keystone]);
   const total = routineMinutes(chain);
 
@@ -219,7 +227,10 @@ export function ChainBuilder({
         return (
           <div key={p} className="tv-actions tv-starter__group">
             <div className="tv-label">{PURPOSE_INFO[p].label.toLowerCase()} · {PURPOSE_INFO[p].why.toLowerCase()}</div>
-            {group.map(c => <CardButton key={c.id} card={c} on={picked.includes(c.id)} onToggle={() => toggle(c.id)} />)}
+            {group.map(c => {
+              const cover = c.coveredBy && picked.includes(c.coveredBy) ? cards.find(x => x.id === c.coveredBy)?.name : undefined;
+              return <CardButton key={c.id} card={c} on={picked.includes(c.id)} coveredBy={cover} onToggle={() => toggle(c.id)} />;
+            })}
           </div>
         );
       })}

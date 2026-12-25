@@ -11,12 +11,23 @@ describe('starter cards', () => {
     }
   });
 
-  it('builds body → clean → dressed → carry, with "dressed" pulled right after the shower and linked', () => {
-    const chain = buildChain(['bag', 'teeth', 'dressed', 'shower', 'water'], [], 'shower');
-    expect(chain.map(s => s.id)).toEqual(['water', 'shower', 'dressed', 'teeth', 'bag']);
-    expect(chain.find(s => s.id === 'dressed')!.linked).toBe(true);
+  it('builds in the order a morning goes, teeth before getting dressed, bag last', () => {
+    const chain = buildChain(['bag', 'eat', 'teeth', 'hair', 'dressed', 'shower', 'water'], [], 'shower');
+    expect(chain.map(s => s.id)).toEqual(['water', 'shower', 'teeth', 'dressed', 'hair', 'eat', 'bag']);
+    // Linked where one belongs straight after the other.
+    expect(chain.filter(s => s.linked).map(s => s.id)).toEqual(['dressed', 'hair']);
     expect(chain.filter(s => s.tier === 'keystone').map(s => s.id)).toEqual(['shower']);
     expect(chain.find(s => s.id === 'shower')!.small).toBe('Wash face and pits');
+  });
+
+  it('a face wash picked with a shower is left out: it is the shower’s small version', () => {
+    expect(buildChain(['shower', 'face', 'teeth']).map(s => s.id)).toEqual(['shower', 'teeth']);
+    expect(buildChain(['face', 'teeth']).map(s => s.id)).toEqual(['face', 'teeth']);
+  });
+
+  it('your own step goes with its purpose: a clean step before getting dressed', () => {
+    const chain = buildChain(['water', 'dressed', 'bag'], [{ name: 'Skincare', purpose: 'clean', minutes: 5 }]);
+    expect(chain.map(s => s.name)).toEqual(['Drink a glass of water', 'Skincare', 'Get dressed', 'Pack your bag']);
   });
 
   it('a step you write yourself gets its purpose’s reason and keeps its small version', () => {

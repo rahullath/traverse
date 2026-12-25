@@ -33,14 +33,19 @@ export interface StarterCard {
   minutes: number;
   tier: Exclude<RoutineTier, "keystone">;
   small?: { name: string; minutes: number };
-  /** Card id this naturally comes after, when both are picked. */
-  after?: string;
+  /** Where it sits in an ordinary morning (lower is earlier). */
+  order: number;
+  /** Linked (↳) when it lands straight after one of these. */
+  after?: string[];
+  /** Left out when this card is picked too: the other one already covers it. */
+  coveredBy?: string;
 }
 
 export const STARTER_CARDS: StarterCard[] = [
   // body
   {
     id: "water",
+    order: 10,
     name: "Drink a glass of water",
     purpose: "body",
     why: "You wake up dry. Ten seconds, and it's a win before anything else.",
@@ -49,6 +54,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "meds",
+    order: 15,
     name: "Take morning meds",
     purpose: "body",
     why: "Only if you take a dose in the morning. Other times go in Settings, and Today mentions them then.",
@@ -57,6 +63,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "eat",
+    order: 60,
     name: "Eat something",
     purpose: "body",
     why: "Running on empty makes every step after this one harder.",
@@ -66,6 +73,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "outside",
+    order: 75,
     name: "Step outside for a minute",
     purpose: "body",
     why: "Morning light helps set your body clock and lifts your mood a little.",
@@ -75,6 +83,7 @@ export const STARTER_CARDS: StarterCard[] = [
   // clean
   {
     id: "shower",
+    order: 30,
     name: "Shower",
     purpose: "clean",
     why: "Wakes you up properly. On a bad day, the small version does most of the job.",
@@ -84,14 +93,17 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "face",
+    order: 32,
     name: "Wash face",
     purpose: "clean",
     why: "Cold water on your face is the fastest way to feel awake.",
+    coveredBy: "shower",
     minutes: 3,
     tier: "essential",
   },
   {
     id: "teeth",
+    order: 40,
     name: "Brush teeth",
     purpose: "clean",
     why: "Two minutes, and you feel less grim around people.",
@@ -100,6 +112,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "bed",
+    order: 20,
     name: "Make the bed",
     purpose: "clean",
     why: "One finished thing early. Also makes it harder to get back in.",
@@ -110,27 +123,30 @@ export const STARTER_CARDS: StarterCard[] = [
   // dressed
   {
     id: "dressed",
+    order: 50,
     name: "Get dressed",
     purpose: "dressed",
     why: "Clothes tell your brain the day has started. Pyjamas say otherwise.",
     minutes: 10,
     tier: "essential",
     small: { name: "Yesterday's clothes, if they're fine", minutes: 3 },
-    after: "shower",
+    after: ["shower", "face", "teeth"],
   },
   {
     id: "hair",
+    order: 55,
     name: "Hair and face, how you like it",
     purpose: "dressed",
     why: "Looking how you want to look makes walking in easier.",
     minutes: 10,
     tier: "optional",
     small: { name: "Quick brush", minutes: 2 },
-    after: "dressed",
+    after: ["dressed"],
   },
   // carry
   {
     id: "bag",
+    order: 90,
     name: "Pack your bag",
     purpose: "carry",
     why: "Done now, it's not a hunt at the door.",
@@ -140,6 +156,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "lunch",
+    order: 70,
     name: "Make something to take",
     purpose: "carry",
     why: "Future you, at 1pm, will be glad.",
@@ -150,6 +167,7 @@ export const STARTER_CARDS: StarterCard[] = [
   // head
   {
     id: "today",
+    order: 80,
     name: "Look at today's plan",
     purpose: "head",
     why: "Knowing what's coming takes the dread out of it. One look, not a deep dive.",
@@ -158,6 +176,7 @@ export const STARTER_CARDS: StarterCard[] = [
   },
   {
     id: "messages",
+    order: 85,
     name: "One pass of messages",
     purpose: "head",
     why: "Once, so it doesn't nag all morning. Then close it.",
@@ -201,10 +220,14 @@ export function stepFromCard(card: StarterCard, tier: RoutineTier = card.tier): 
   };
 }
 
+/** Where a step you wrote yourself goes: after the cards for the same purpose. */
+const PURPOSE_ORDER: Record<Purpose, number> = { body: 16, clean: 45, dressed: 58, carry: 91, head: 86 };
+
 /**
- * Build a first chain from what was picked: grouped body → clean → dressed →
- * carry → head, a card that naturally follows another placed right after it
- * and linked, and at most one keystone.
+ * Build a first chain from what was picked, in the order an ordinary morning
+ * goes: water, wash, teeth, dressed, eat, bag by the door. A card another one
+ * covers (a face wash when there's a shower) is left out. A step that lands
+ * straight after one it belongs with is linked. At most one keystone.
  */
 export function buildChain(
   cardIds: string[],
@@ -212,43 +235,41 @@ export function buildChain(
   keystone?: string | null,
 ): RoutineStep[] {
   const picked = new Set(cardIds);
-  const cards = STARTER_CARDS.filter((c) => picked.has(c.id));
+  const cards = STARTER_CARDS.filter((c) => picked.has(c.id) && !(c.coveredBy && picked.has(c.coveredBy)));
 
-  const steps: (RoutineStep & { _after?: string })[] = [];
+  const placed: { step: RoutineStep; order: number; after?: string[] }[] = [];
   const used = new Set<string>();
-  for (const purpose of PURPOSES) {
-    for (const c of cards.filter((c) => c.purpose === purpose)) {
-      steps.push({ ...stepFromCard(c), _after: c.after && picked.has(c.after) ? c.after : undefined });
-      used.add(c.id);
-    }
-    for (const p of custom.filter((p) => p.purpose === purpose && p.name.trim())) {
+  for (const c of cards) {
+    placed.push({ step: stepFromCard(c), order: c.order, after: c.after });
+    used.add(c.id);
+  }
+  custom
+    .filter((p) => p.name.trim())
+    .forEach((p, i) => {
       let id = slug(p.name);
       let n = 2;
       while (used.has(id)) id = `${slug(p.name)}-${n++}`;
       used.add(id);
-      steps.push({
-        id,
-        name: p.name.trim(),
-        minutes: p.minutes,
-        tier: "essential",
-        purpose: p.purpose,
-        why: PURPOSE_INFO[p.purpose].why,
-        ...(p.small && p.small.name.trim() && p.small.minutes < p.minutes
-          ? { small: p.small.name.trim(), smallMinutes: p.small.minutes }
-          : {}),
+      placed.push({
+        order: PURPOSE_ORDER[p.purpose] + i / 100,
+        step: {
+          id,
+          name: p.name.trim(),
+          minutes: p.minutes,
+          tier: "essential",
+          purpose: p.purpose,
+          why: PURPOSE_INFO[p.purpose].why,
+          ...(p.small && p.small.name.trim() && p.small.minutes < p.minutes
+            ? { small: p.small.name.trim(), smallMinutes: p.small.minutes }
+            : {}),
+        },
       });
-    }
-  }
+    });
 
-  // Pull each follower to just after the step it follows, and link it.
-  for (const follower of steps.filter((s) => s._after)) {
-    const from = steps.indexOf(follower);
-    steps.splice(from, 1);
-    const to = steps.findIndex((s) => s.id === follower._after);
-    steps.splice(to + 1, 0, { ...follower, linked: true });
-  }
-
-  const out = steps.map(({ _after, ...s }) => s);
+  placed.sort((a, b) => a.order - b.order);
+  const out = placed.map(({ step, after }, i) =>
+    i > 0 && after?.includes(placed[i - 1].step.id) ? { ...step, linked: true } : step,
+  );
   const k = keystone ? out.find((s) => s.id === keystone) : undefined;
   if (k) k.tier = "keystone";
   return out;
