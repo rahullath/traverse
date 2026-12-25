@@ -86,6 +86,7 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
   const [resetEmail, setResetEmail] = useState("");
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [confirmSent, setConfirmSent] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -106,26 +107,36 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
     setStatus("idle");
     setLocalError(null);
     setReset(false);
+    setConfirmSent(false);
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
     setLocalError(null);
-    const account =
-      mode === "signup"
-        ? await signUpWithEmail(email, password, name.trim() || undefined)
-        : await signInWithEmail(email, password);
+    if (mode === "signup") {
+      const made = await signUpWithEmail(email, password, name.trim() || undefined);
+      if (made === "confirm") {
+        // Account made; it opens once the email link is tapped.
+        setStatus("idle");
+        setModeState("signin");
+        setConfirmSent(true);
+        return;
+      }
+      if ("error" in made) {
+        setStatus("idle");
+        setLocalError(made.error || "Could not create that account. Try again.");
+        return;
+      }
+      setStatus("success");
+      return;
+    }
+    const account = await signInWithEmail(email, password);
     if (account) {
       setStatus("success");
     } else {
       setStatus("idle");
-      setLocalError(
-        error ||
-          (mode === "signup"
-            ? "Could not create that account. Try again."
-            : "Wrong email or password. Try again."),
-      );
+      setLocalError(error || "Wrong email or password. Try again.");
     }
   };
 
@@ -322,6 +333,11 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
                 </button>
               )}
 
+              {confirmSent && (
+                <p className="tv-ui-s" role="status">
+                  Your account is made. Tap the link we just emailed you, then sign in here. Not there? Check spam.
+                </p>
+              )}
               {status === "idle" && localError && <div className="tv-field-error">{localError}</div>}
 
               <button className="tv-btn tv-btn--primary" type="submit" disabled={status === "loading"}>
