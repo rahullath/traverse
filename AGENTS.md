@@ -6,6 +6,8 @@ This file provides guidance to LLMs when working with code in this repository.
 
 traverse is an executive-function support app built for people who struggle with task initiation, sequencing, and transitions. It is not a productivity app — the goal is daily stability, not output-maxing. The core product centers on chain-first daily planning around real anchors and constraints.
 
+**Calm over complete.** On a good day the user shouldn't need the app at all. Features can be many, but each one stays quiet until it helps: no new questions, cards or lines by default, controls folded away, sensible guesses pre-filled. Never plan more of someone's day than they asked for, and never turn traverse into an optimisation app (no scores, targets, efficiency or "make the most of your time").
+
 **Stack:** Astro (SSR, Vercel adapter) + React + TypeScript + Tailwind CSS, backed by Supabase (PostgreSQL + RLS). Deployed on Vercel.
 
 ## Common Commands
