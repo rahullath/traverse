@@ -88,6 +88,7 @@ export function inputFromTimeBlocks(
       travelMinutes: Math.max(0, travel),
       maxLateMinutes: Math.max(0, maxLate),
       ...(isKind(b.metadata?.anchor_type) ? { kind: b.metadata!.anchor_type as AnchorKind } : {}),
+      ...(b.metadata?.anchor_soft === true ? { soft: true } : {}),
     });
   }
   const anchorIds = new Set(anchors.map(a => a.id));

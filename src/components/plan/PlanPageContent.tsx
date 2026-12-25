@@ -10,6 +10,11 @@ import { deriveBlockState, blockEnv, isKeystoneBlock } from '@/lib/daily-plan/bl
 import type { DailyPlan, EnergyState, TimeBlock } from '@/types/daily-plan';
 import { MARGIN_BY_ENERGY } from '@/lib/chains/margin';
 import { CHAIN_FRESH_MINUTES } from '@/lib/now';
+import {
+  anchorsForDay, cancelledOn, weekdayOf, localHHMM, repeatLabel, WEEKDAY_NAMES,
+  type UsualAnchor, type DayChange, type DayKind,
+} from '@/lib/anchors/usual-week';
+import { UsualWeekPanel } from './UsualWeekPanel';
 
 type Anchorless = 'choice' | 'suggest' | 'refuse';
 
@@ -109,24 +114,105 @@ interface PlannedAnchor extends AnchorChoice {
   /** Minutes late that's still fine. Guessed from the type until the user picks. */
   lateOk: number;
   lateSet?: boolean;
+  /** Something to get out of the house for: no "late" advice. */
+  soft?: boolean;
+  /** From the usual week. */
+  usualId?: string;
+  /** Changed here (time, length, kind, lateness, travel). */
+  edited?: boolean;
+  /** For a usual anchor that was changed: this day only, or from now on. */
+  scope?: 'today' | 'every';
+  /** A new anchor the user wants every week on this weekday. */
+  repeat?: boolean;
 }
 
 const lateLabel = (m: number) => (m === 0 ? 'be on time' : `${m} min late is ok`);
+/** The lateness choice that means "soft": no rush at all. */
+const SOFT = -1;
+
+function travelFromUsual(u: { location_label: string | null; travel_minutes: number }): TravelChoice {
+  return u.location_label
+    ? { label: u.location_label, totalMinutes: u.travel_minutes, maxLateMinutes: 0, departureSlots: [], sameLocation: false }
+    : { label: 'No travel', totalMinutes: 0, maxLateMinutes: 0, departureSlots: [], sameLocation: true };
+}
+
+const minutesOf = (a: AnchorChoice) => Math.max(5, Math.round((+new Date(a.endISO) - +new Date(a.startISO)) / 60000));
 
 /**
  * Type and lateness, pre-filled, on the anchor's own row. Nothing to do
  * unless the guess is wrong.
  */
-function AnchorDetails({ a, onType, onLate }: { a: PlannedAnchor; onType: (t: AnchorType) => void; onLate: (m: number) => void }) {
+function AnchorDetails({ a, onType, onLate, onTime, onLength }: {
+  a: PlannedAnchor;
+  onType: (t: AnchorType) => void;
+  onLate: (m: number) => void;
+  onTime: (hhmm: string) => void;
+  onLength: (minutes: number) => void;
+}) {
   const small: React.CSSProperties = { ...fieldStyle, padding: '2px 4px', fontSize: 12, color: 'var(--ink-soft, var(--ink))' };
+  const length = minutesOf(a);
+  const lengths = DURATIONS.includes(length) ? DURATIONS : [...DURATIONS, length].sort((x, y) => x - y);
   return (
     <span className="tv-plan-anchors__meta">
+      <input type="time" aria-label={`${a.title}: time`} value={localHHMM(new Date(a.startISO))} onChange={e => e.target.value && onTime(e.target.value)} style={small} />
+      <select aria-label={`${a.title}: how long`} value={length} onChange={e => onLength(Number(e.target.value))} style={small}>
+        {lengths.map(d => <option key={d} value={d}>{durationLabel(d)}</option>)}
+      </select>
       <select aria-label={`${a.title}: what kind`} value={a.type} onChange={e => onType(e.target.value as AnchorType)} style={small}>
         {ANCHOR_TYPES.map(t => <option key={t.value} value={t.value}>{t.value === 'appointment' ? 'appointment' : t.label.toLowerCase()}</option>)}
       </select>
-      <select aria-label={`${a.title}: how late is ok`} value={a.lateOk} onChange={e => onLate(Number(e.target.value))} style={small}>
+      <select aria-label={`${a.title}: how late is ok`} value={a.soft ? SOFT : a.lateOk} onChange={e => onLate(Number(e.target.value))} style={small}>
         {LATE_OK_CHOICES.map(m => <option key={m} value={m}>{lateLabel(m)}</option>)}
+        <option value={SOFT}>no rush, just a reason to go out</option>
       </select>
+    </span>
+  );
+}
+
+function durationLabel(d: number): string {
+  if (d < 60) return `${d} min`;
+  const h = Math.floor(d / 60), m = d % 60;
+  return m ? `${h} h ${m}` : `${h} h`;
+}
+
+/**
+ * One quiet line under each anchor: how long, how late is fine, whether it
+ * repeats. The controls stay folded until "change" is tapped. A new anchor
+ * keeps one small tick box: every <weekday>.
+ */
+function AnchorSummary({ a, usual, weekdayName, open, onToggle, onRepeat }: {
+  a: PlannedAnchor;
+  usual: UsualAnchor[];
+  weekdayName: string;
+  open: boolean;
+  onToggle: () => void;
+  onRepeat: (v: boolean) => void;
+}) {
+  const u = a.usualId ? usual.find(x => x.id === a.usualId) : undefined;
+  const bits = [durationLabel(minutesOf(a)), a.soft ? 'no rush' : lateLabel(a.lateOk)];
+  if (u) bits.push(repeatLabel(u.weekdays));
+  return (
+    <span className="tv-ui-s tv-plan-anchors__summary">
+      <span>{bits.join(' · ')}</span>
+      {!u && (
+        <label className="tv-plan-anchors__repeat">
+          <input type="checkbox" checked={!!a.repeat} onChange={e => onRepeat(e.target.checked)} /> every {weekdayName}
+        </label>
+      )}
+      <button type="button" className="tv-link-btn" aria-expanded={open} aria-label={`change ${a.title}`} onClick={onToggle}>
+        {open ? 'done' : 'change'}
+      </button>
+    </span>
+  );
+}
+
+/** A usual anchor was changed: for this day only (the default), or from now on? */
+function ScopeChoice({ a, usual, onScope }: { a: PlannedAnchor; usual: UsualAnchor[]; onScope: (v: 'today' | 'every') => void }) {
+  const u = usual.find(x => x.id === a.usualId);
+  if (!u) return null;
+  return (
+    <span className="tv-plan-anchors__repeat" role="group" aria-label={`${a.title}: change for`}>
+      <Seg value={a.scope ?? 'today'} options={[{ value: 'today', label: 'just this day' }, { value: 'every', label: `from now on, ${repeatLabel(u.weekdays)}` }]} onChange={v => onScope(v as 'today' | 'every')} />
     </span>
   );
 }
@@ -189,7 +275,65 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const [genError, setGenError] = useState<string | null>(null);
   const [plan, setPlan] = useState<DailyPlan | null>(null);
 
+  // The usual week, and this day's changes to it.
+  const [usual, setUsual] = useState<UsualAnchor[]>([]);
+  const [changes, setChanges] = useState<DayChange[]>([]);
+  const [kinds, setKinds] = useState<Partial<Record<number, DayKind>>>({});
+  const [notToday, setNotToday] = useState<PlannedAnchor[]>([]);
+  const [stopped, setStopped] = useState<string[]>([]);
+  const [usualNote, setUsualNote] = useState<string | null>(null);
+  // Only one anchor's controls open at a time.
+  const [openRow, setOpenRow] = useState<string | null>(null);
+
   const dayLabel = day === 'today' ? 'today' : 'tomorrow';
+  const weekday = weekdayOf(dayParam(day));
+  const weekdayName = WEEKDAY_NAMES[weekday];
+
+  // Open on the day as it stands: what was planned, else the usual week.
+  useEffect(() => {
+    let live = true;
+    const date = dayParam(day);
+    fetch(`/api/usual-week?date=${date}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!live || !d) return;
+        const list: UsualAnchor[] = d.anchors ?? [];
+        const ch: DayChange[] = d.changes ?? [];
+        setUsual(list);
+        setChanges(ch);
+        setKinds(d.kinds ?? {});
+        const now = Date.now();
+        const byId = new Map(list.map(u => [u.id, u]));
+        let rows: PlannedAnchor[];
+        if (Array.isArray(d.planned) && d.planned.length > 0) {
+          rows = d.planned.map((r: any) => {
+            const u = r.usual_anchor_id ? byId.get(r.usual_anchor_id) : undefined;
+            return {
+              key: anchorKey(), title: r.title, startISO: new Date(r.start_time).toISOString(), endISO: new Date(r.end_time).toISOString(),
+              type: (r.anchor_type || 'other') as AnchorType, lateOk: Math.max(0, Number(r.max_late_minutes ?? 5)), lateSet: true,
+              soft: r.must_attend === false,
+              travel: u ? travelFromUsual(u) : null,
+              usualId: u?.id,
+            } as PlannedAnchor;
+          });
+        } else {
+          rows = anchorsForDay(date, list, ch).map(a => ({
+            key: anchorKey(), title: a.title, startISO: a.startISO, endISO: a.endISO, type: a.type,
+            lateOk: a.lateOk, lateSet: true, soft: a.soft, usualId: a.usualId,
+            travel: travelFromUsual(byId.get(a.usualId)!),
+          }));
+        }
+        rows = rows.filter(a => +new Date(a.endISO) > now);
+        // Only prefill if the user hasn't started on this day already.
+        setAnchors(cur => (cur.length ? cur : rows));
+        setNotToday(cancelledOn(date, list, ch).map(u => ({
+          key: anchorKey(), title: u.title, startISO: '', endISO: '', type: u.anchor_type, lateOk: u.max_late_minutes,
+          soft: u.soft, usualId: u.id, travel: travelFromUsual(u),
+        })));
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [day]);
 
   // Calendar events for the chosen day that are still ahead.
   useEffect(() => {
@@ -223,6 +367,8 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     setDay(d);
     // Anchors belong to a day: switching days starts the list over.
     setAnchors([]);
+    setNotToday([]);
+    setStopped([]);
     setAnchorError(null);
     setPlan(null);
     if (d === 'tomorrow') {
@@ -234,23 +380,50 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     }
   };
 
-  const addAnchor = (a: AnchorChoice) => {
+  const addAnchor = (a: AnchorChoice, extra: Partial<PlannedAnchor> = {}) => {
     setAnchors(list => {
-      if (list.some(x => x.title === a.title && x.startISO === a.startISO)) return list;
-      return [...list, { ...a, key: anchorKey(), travel: null, lateOk: defaultLateOk(a.type) }].sort((x, y) => +new Date(x.startISO) - +new Date(y.startISO));
+      if (list.some(x => x.title.trim().toLowerCase() === a.title.trim().toLowerCase() && +new Date(x.startISO) === +new Date(a.startISO))) return list;
+      return [...list, { ...a, key: anchorKey(), travel: null, lateOk: defaultLateOk(a.type), ...extra }].sort((x, y) => +new Date(x.startISO) - +new Date(y.startISO));
     });
     setPlan(null);
   };
-  const removeAnchor = (key: string) => { setAnchors(list => list.filter(x => x.key !== key)); setPlan(null); };
+  const removeAnchor = (key: string) => {
+    const a = anchors.find(x => x.key === key);
+    if (a?.usualId) setNotToday(list => [...list, a]);
+    setAnchors(list => list.filter(x => x.key !== key));
+    setPlan(null);
+  };
+  const bringBack = (key: string) => {
+    const a = notToday.find(x => x.key === key);
+    if (!a) return;
+    setNotToday(list => list.filter(x => x.key !== key));
+    const u = usual.find(x => x.id === a.usualId);
+    if (!u) return;
+    const [one] = anchorsForDay(dayParam(day), [u], []);
+    if (one) addAnchor({ title: one.title, startISO: one.startISO, endISO: one.endISO, type: one.type }, { usualId: u.id, lateOk: u.max_late_minutes, soft: u.soft, travel: travelFromUsual(u) });
+  };
+  const stopRepeating = (key: string) => {
+    const a = notToday.find(x => x.key === key);
+    if (!a?.usualId) return;
+    setStopped(list => [...list, a.usualId!]);
+    setNotToday(list => list.filter(x => x.key !== key));
+  };
+  const edit = (key: string, change: (a: PlannedAnchor) => Partial<PlannedAnchor>) => {
+    setAnchors(list => list.map(a => (a.key === key ? { ...a, ...change(a), edited: true } : a)).sort((x, y) => +new Date(x.startISO) - +new Date(y.startISO)));
+    setPlan(null);
+  };
+  const setAnchorTime = (key: string, hhmm: string) => edit(key, a => {
+    const len = minutesOf(a);
+    const [h, m] = hhmm.split(':').map(Number);
+    const start = dayStart(day); start.setHours(h, m, 0, 0);
+    return { startISO: start.toISOString(), endISO: new Date(start.getTime() + len * 60000).toISOString() };
+  });
+  const setAnchorLength = (key: string, minutes: number) => edit(key, a => ({ endISO: new Date(+new Date(a.startISO) + minutes * 60000).toISOString() }));
   // Changing the type moves the lateness guess with it, unless the user set it.
-  const setAnchorType = (key: string, t: AnchorType) => {
-    setAnchors(list => list.map(a => (a.key === key ? { ...a, type: t, lateOk: a.lateSet ? a.lateOk : defaultLateOk(t) } : a)));
-    setPlan(null);
-  };
-  const setLateOk = (key: string, m: number) => {
-    setAnchors(list => list.map(a => (a.key === key ? { ...a, lateOk: m, lateSet: true } : a)));
-    setPlan(null);
-  };
+  const setAnchorType = (key: string, t: AnchorType) => edit(key, a => ({ type: t, lateOk: a.lateSet ? a.lateOk : defaultLateOk(t) }));
+  const setLateOk = (key: string, m: number) => edit(key, a => (m === SOFT ? { soft: true, lateSet: true } : { soft: false, lateOk: m, lateSet: true }));
+  const setScope = (key: string, scope: 'today' | 'every') => setAnchors(list => list.map(a => (a.key === key ? { ...a, scope } : a)));
+  const setRepeat = (key: string, repeat: boolean) => setAnchors(list => list.map(a => (a.key === key ? { ...a, repeat } : a)));
 
   const addCustom = () => {
     if (!customTitle.trim()) { setAnchorError('Give it a name first. Anything works.'); return; }
@@ -275,11 +448,18 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
 
   /** Travel is asked once per anchor; after the last one, build. */
   const chooseTravel = (t: TravelChoice) => {
-    setAnchors(list => list.map((a, i) => (i === travelIdx ? { ...a, travel: t } : a)));
+    setAnchors(list => list.map((a, i) => (i === travelIdx ? { ...a, travel: t, edited: a.travel ? true : a.edited } : a)));
     setPlan(null);
     if (editingTravel) { setEditingTravel(false); setStep(3); return; }
-    if (travelIdx < anchors.length - 1) setTravelIdx(i => i + 1);
+    // Usual anchors already know how you get there: ask only for the rest.
+    const nextIdx = anchors.findIndex((a, i) => i > travelIdx && !a.travel);
+    if (nextIdx >= 0) setTravelIdx(nextIdx);
     else next();
+  };
+  /** After the energy question: travel for anchors that need it, else build. */
+  const afterEnergy = () => {
+    const first = anchors.findIndex(a => !a.travel);
+    if (first >= 0) { setTravelIdx(first); setStep(2); } else setStep(3);
   };
 
   const addProfile = async () => {
@@ -303,6 +483,56 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     }
   };
 
+  /**
+   * Keep the usual week in step with what was chosen for this day: new
+   * repeating anchors, changes "from now on", changes "just this day",
+   * anchors not happening, and ones that stop repeating. Returns the usual
+   * id for each new repeating anchor. A failure here never blocks the day.
+   */
+  const saveUsualWeek = async (): Promise<Map<string, string>> => {
+    const date = dayParam(day);
+    const ids = new Map<string, string>();
+    const post = (body: unknown) => fetch('/api/usual-week', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const asUsual = (a: PlannedAnchor, weekdays: number[]) => ({
+      title: a.title, weekdays, start_time: localHHMM(new Date(a.startISO)), minutes: minutesOf(a), anchor_type: a.type,
+      location_label: a.travel && !a.travel.sameLocation ? a.travel.label : null,
+      travel_minutes: a.travel && !a.travel.sameLocation ? a.travel.totalMinutes : 0,
+      max_late_minutes: a.lateOk, soft: !!a.soft,
+    });
+    let failed = false;
+    try {
+      for (const a of anchors) {
+        if (!a.usualId && a.repeat) {
+          const r = await post({ action: 'save', anchor: asUsual(a, [weekday]) });
+          if (r.ok) ids.set(a.key, (await r.json()).anchor.id); else failed = true;
+        } else if (a.usualId && a.edited) {
+          const u = usual.find(x => x.id === a.usualId);
+          if (a.scope === 'every' && u) {
+            const r = await post({ action: 'save', anchor: { id: u.id, ...asUsual(a, u.weekdays) } });
+            if (!r.ok) failed = true;
+            await post({ action: 'day', change: { on_date: date, usual_anchor_id: u.id, clear: true } });
+          } else {
+            const r = await post({ action: 'day', change: { on_date: date, usual_anchor_id: a.usualId, start_time: localHHMM(new Date(a.startISO)), minutes: minutesOf(a) } });
+            if (!r.ok) failed = true;
+          }
+        } else if (a.usualId && changes.some(c => c.on_date === date && c.usual_anchor_id === a.usualId && c.cancelled)) {
+          await post({ action: 'day', change: { on_date: date, usual_anchor_id: a.usualId, clear: true } });
+        }
+      }
+      for (const a of notToday) {
+        if (!a.usualId) continue;
+        const r = await post({ action: 'day', change: { on_date: date, usual_anchor_id: a.usualId, cancelled: true } });
+        if (!r.ok) failed = true;
+      }
+      for (const id of stopped) {
+        const r = await post({ action: 'stop', id });
+        if (!r.ok) failed = true;
+      }
+    } catch { failed = true; }
+    setUsualNote(failed ? "Today is planned, but your usual week didn't save. Try again from Plan later." : null);
+    return ids;
+  };
+
   const generate = async () => {
     setGenerating(true);
     setGenError(null);
@@ -312,6 +542,8 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
       if (sleepTime <= wakeTime) sleepTime = new Date(sleepTime.getTime() + 24 * 60 * 60000);
 
       const energyState: EnergyState = energy ?? 'medium';
+
+      const ids = await saveUsualWeek();
 
       const manualAnchors = anchors.map(a => ({
         title: a.title,
@@ -324,8 +556,9 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
         location_travel_minutes: a.travel?.sameLocation ? 0 : (a.travel?.totalMinutes ?? 0),
         departure_slots: a.travel?.departureSlots ?? [],
         anchor_type: a.type,
-        must_attend: true,
+        must_attend: !a.soft,
         notes: null,
+        usual_anchor_id: ids.get(a.key) ?? a.usualId ?? null,
       }));
 
       const res = await fetch('/api/daily-plan/generate', {
@@ -440,12 +673,28 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
                   <span className="tv-mono tv-plan-anchors__time">{formatTime(a.startISO, timeFormat)}</span>
                   <span className="tv-plan-anchors__body">
                     <span className="tv-serif tv-plan-anchors__title">{a.title}</span>
-                    <AnchorDetails a={a} onType={t => setAnchorType(a.key, t)} onLate={m => setLateOk(a.key, m)} />
+                    <AnchorSummary a={a} usual={usual} weekdayName={weekdayName} open={openRow === a.key} onToggle={() => setOpenRow(k => (k === a.key ? null : a.key))} onRepeat={v => setRepeat(a.key, v)} />
+                    {openRow === a.key && (
+                      <AnchorDetails a={a} onType={t => setAnchorType(a.key, t)} onLate={m => setLateOk(a.key, m)} onTime={v => setAnchorTime(a.key, v)} onLength={v => setAnchorLength(a.key, v)} />
+                    )}
+                    {a.usualId && a.edited && <ScopeChoice a={a} usual={usual} onScope={v => setScope(a.key, v)} />}
                   </span>
-                  <button type="button" className="tv-close" aria-label={`remove ${a.title}`} onClick={() => removeAnchor(a.key)}>×</button>
+                  <button type="button" className="tv-close" aria-label={a.usualId ? `${a.title} not happening ${dayLabel}` : `remove ${a.title}`} onClick={() => removeAnchor(a.key)}>×</button>
                 </li>
               ))}
             </ol>
+          )}
+
+          {notToday.length > 0 && (
+            <ul className="tv-plan-off" aria-label={`not happening ${dayLabel}`}>
+              {notToday.map(a => (
+                <li key={a.key}>
+                  <span className="tv-ui-s"><s>{a.title}</s> · not {dayLabel}</span>
+                  <button type="button" className="tv-link-btn" onClick={() => bringBack(a.key)}>it's on after all</button>
+                  <button type="button" className="tv-link-btn" onClick={() => stopRepeating(a.key)}>stop repeating it</button>
+                </li>
+              ))}
+            </ul>
           )}
 
           {events.filter(ev => !anchors.some(a => a.title === ev.title && +new Date(a.startISO) === +new Date(ev.start_time))).map(ev => (
@@ -487,6 +736,12 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
               {anchors.length === 1 ? 'Continue with this anchor' : `Continue with ${anchors.length} anchors`}
             </Button>
           )}
+          <UsualWeekPanel
+            usual={usual}
+            kinds={kinds}
+            onUsual={setUsual}
+            onKinds={setKinds}
+          />
           <button className="tv-btn tv-btn--quiet" onClick={() => setMode('empty')}>
             <span>Nothing fixed {dayLabel}</span>
             <span className="tv-btn__hint">go to anchor-less</span>
@@ -505,7 +760,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
             { k: 'medium', label: 'A bit foggy.', meta: `${MARGIN_BY_ENERGY.medium} min spare` },
             { k: 'low', label: 'Running on empty.', meta: `${MARGIN_BY_ENERGY.low} min spare` },
           ] as const).map(o => (
-            <button key={o.k} className="tv-btn" onClick={() => { setEnergy(o.k); next(); }}>
+            <button key={o.k} className="tv-btn" onClick={() => { setEnergy(o.k); afterEnergy(); }}>
               <span style={{ fontFamily: 'var(--serif)', fontSize: 16 }}>{o.label}</span>
               <span className="tv-btn__hint">{o.meta}</span>
             </button>
@@ -555,6 +810,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
         </PlanStep>
       )}
 
+      {step === 3 && usualNote && <p className="tv-ui-s" role="status">{usualNote}</p>}
       {step === 3 && (
         <PlanResult
           anchors={anchors}

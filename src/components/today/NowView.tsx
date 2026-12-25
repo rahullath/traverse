@@ -102,6 +102,41 @@ export function lateAdvice(late: LateView): string {
   }
 }
 
+/**
+ * A message ready to send, so telling them isn't another thing to compose.
+ * Running late if there's still something to go to; otherwise, can't make it.
+ */
+export function lateMessage(late: LateView): string {
+  if (late.minutesLeft > 0 && !late.atHome) {
+    const n = Math.max(5, Math.ceil(late.minutesLate / 5) * 5);
+    return `Hi, sorry, I'm running about ${n} minutes late. I'm on my way.`;
+  }
+  if (late.minutesLeft > 0) return `Hi, sorry, I'm joining a few minutes late.`;
+  return late.kind === 'appointment'
+    ? `Hi, sorry, I can't make my appointment today. Could we find another time?`
+    : `Hi, sorry, I can't make it today.`;
+}
+
+function SendMessage({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  if (!open) {
+    return <button type="button" className="tv-link-btn" onClick={() => setOpen(true)}>a message you can send</button>;
+  }
+  return (
+    <div className="tv-sendmsg">
+      <p className="tv-ui-s" style={{ margin: 0 }}>“{text}”</p>
+      <span style={{ display: 'inline-flex', gap: 14 }}>
+        {canShare && <button type="button" className="tv-link-btn" onClick={() => navigator.share({ text }).catch(() => {})}>send</button>}
+        <button type="button" className="tv-link-btn" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {})}>
+          {copied ? 'copied' : 'copy'}
+        </button>
+      </span>
+    </div>
+  );
+}
+
 function LateNote({ late, timeFormat, onThere, onNotGoing }: {
   late: LateView;
   timeFormat: TimeFormat;
@@ -117,6 +152,7 @@ function LateNote({ late, timeFormat, onThere, onNotGoing }: {
           : <>Leaving now, you’d get there after it ends.</>}
       </p>
       <p className="tv-ui-s" style={{ margin: '4px 0 8px' }}>{lateAdvice(late)}</p>
+      {!late.withinGrace && <SendMessage text={lateMessage(late)} />}
       <div className="tv-actions">
         {late.started && onThere && (
           <button className="tv-btn tv-btn--quiet" onClick={() => onThere(late.anchorId)}>
@@ -936,6 +972,12 @@ export function TomorrowCard({ blocks, timeFormat }: { blocks: TimeBlock[]; time
           </span>
         </p>
       ))}
+      {anchors.some(a => !a.soft && a.travelMinutes > 0) && (
+        // Dread grows on what's unclear. One plain line, nothing to tick.
+        <p className="tv-ui-s" style={{ margin: '6px 0 0' }}>
+          If anything about it is unclear, sort it tonight: where it is, how you’ll get there, what to bring. Put what you need by the door.
+        </p>
+      )}
     </section>
   );
 }

@@ -27,7 +27,7 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'plan', href: '/plan', targets: ['add-anchor'], title: 'Anchors',
     text: 'An anchor is something that happens whether you’re ready or not: a lecture, a shift, the GP, a call. Add the day’s here.' },
   { page: 'plan', href: '/plan', targets: ['anchor-details', 'add-anchor'], title: 'Working back from it',
-    text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave.' },
+    text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave. Tick “every …” and it comes back each week.' },
   { page: 'plan', href: '/plan', targets: ['chain'], title: 'Your chain',
     text: 'The few things between bed and the door, in your order. The keystone is the one that makes the rest happen.' },
   { page: 'plan', href: '/plan', targets: ['chain-small-set', 'chain-small', 'chain'], title: 'Small versions',

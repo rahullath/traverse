@@ -869,6 +869,7 @@ export class ChainGenerator {
         anchor_end: chain.anchor.end.toISOString(),
         anchor_location: chain.anchor.location,
         anchor_type: chain.anchor.type,
+        ...(chain.anchor.must_attend === false ? { anchor_soft: true } : {}),
         commitment_envelope: {
           envelope_id: chain.commitment_envelope.envelope_id,
           envelope_type: "prep",
@@ -946,6 +947,7 @@ export class ChainGenerator {
         anchor_end: chain.anchor.end.toISOString(),
         anchor_location: chain.anchor.location,
         anchor_type: chain.anchor.type,
+        ...(chain.anchor.must_attend === false ? { anchor_soft: true } : {}),
 
         // Location state (travel and anchor are not_home, others depend on context)
         location_state:

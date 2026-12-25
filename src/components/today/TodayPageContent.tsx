@@ -48,6 +48,9 @@ import {
 import type { RoutineStep } from '@/lib/chains/routine';
 import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
 import { dosesNow, dosesTonight, doseKey, type Dose } from '@/lib/meds';
+import { planFromUsualWeek } from '@/lib/anchors/auto-plan';
+import { dayKindFor, parseDayKinds, type DayKind } from '@/lib/anchors/usual-week';
+import { DayKindDate } from './DayKindDate';
 
 type Mode = 'loading' | 'no-plan' | 'error' | 'declare' | 'timeline' | 'skip' | 'helpful';
 
@@ -187,6 +190,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [place, setPlace] = useState<{ lat: number; lon: number } | null>(null);
   const [forecast, setForecast] = useState<Hour[]>([]);
   const [ended, setEnded] = useState(false);
+  // Work, off or rest: from the usual week, changeable for today.
+  const [dayKind, setDayKind] = useState<DayKind | null>(null);
   // Tomorrow's plan, if one is made: undefined = not asked yet, null = none.
   const [tomorrow, setTomorrow] = useState<TimeBlock[] | null | undefined>(undefined);
   // The wake time set when tomorrow was planned, if it was.
@@ -251,6 +256,18 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   }, []);
   useEffect(() => { readDevice(); }, [readDevice]);
 
+  // The kind of day, when today already had a plan (otherwise the usual-week
+  // check in load() sets it).
+  const today = dayKey(clock);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/usual-week?date=${today}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (live && d) setDayKind(dayKindFor(today, parseDayKinds(d.kinds), d.changes ?? [])); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [today]);
+
   // First load shows "loading"; later reloads (after recalc, state tap) swap
   // the data in place so the screen never blanks.
   const loaded = useRef(false);
@@ -286,9 +303,16 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     try {
       // The server runs on UTC: ask for the user's own date.
       const res = await fetch(`/api/daily-plan/mirror?date=${date}`, { cache: 'no-store' });
-      if (res.status === 404) { writeCachedDay(userKey, { date, data: null }); setMode('no-plan'); return; }
-      if (!res.ok) { failed(); return; }
-      const d: MirrorData = await res.json();
+      let res2 = res;
+      if (res.status === 404) {
+        // Nobody planned today: the usual week may have.
+        const usual = await planFromUsualWeek({ date, wake: wakeDefault, sleep: sleepDefault });
+        if (usual) setDayKind(usual.kind);
+        if (usual?.planned) res2 = await fetch(`/api/daily-plan/mirror?date=${date}`, { cache: 'no-store' });
+      }
+      if (res2.status === 404) { writeCachedDay(userKey, { date, data: null }); setMode('no-plan'); return; }
+      if (!res2.ok) { failed(); return; }
+      const d: MirrorData = await res2.json();
       if (!Array.isArray(d.time_blocks)) { failed(); return; }
       if (unsaved.current.size) {
         d.time_blocks = d.time_blocks.map(b => {
@@ -355,7 +379,15 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     if (!(evening || ended) || tomorrow !== undefined) return;
     const next = new Date();
     next.setDate(next.getDate() + 1);
-    fetch(`/api/daily-plan/mirror?date=${dayKey(next)}`, { cache: 'no-store' })
+    const date = dayKey(next);
+    const mirror = () => fetch(`/api/daily-plan/mirror?date=${date}`, { cache: 'no-store' });
+    // Tomorrow not planned yet: the usual week may plan it.
+    mirror()
+      .then(async r => {
+        if (r.status !== 404) return r;
+        const usual = await planFromUsualWeek({ date, wake: wakeDefault, sleep: sleepDefault, now: new Date() });
+        return usual?.planned ? mirror() : r;
+      })
       .then(r => (r.ok ? r.json() : null))
       .then((d: MirrorData | null) => {
         const wake = d?.plan_wake_time ? new Date(d.plan_wake_time) : null;
@@ -482,7 +514,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     if (blocks === undefined) return null;
     const fromPlan = inputFromTimeBlocks(blocks, { keystone: data?.keystone });
     const anchors = fromPlan.anchors;
-    let steps = withSmall(mode === 'no-plan' && routine ? stepsFromRoutine(routine, marks) : fromPlan.steps, small);
+    // A rest day with nothing planned asks for no chain at all.
+    let steps = withSmall(mode === 'no-plan' && routine ? (dayKind === 'rest' ? [] : stepsFromRoutine(routine, marks)) : fromPlan.steps, small);
     // "Already done": the getting-ready part counts as done today. Leaving
     // steps (the exit gate) still belong to their anchor.
     if (chainAnswer === 'done') steps = steps.map(s => (s.anchorId || s.done || s.skipped ? s : { ...s, done: true }));
@@ -501,8 +534,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       now: clock, anchors, steps, intentions,
       wakeAt, dayEnd, upAt, stuck: !!stuck, daylightEnd, badOut,
       chainAnswered: chainAnswer === 'some', reset, basicsDone,
+      dayKind: dayKind ?? undefined,
     });
-  }, [mode, data, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut]);
+  }, [mode, data, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind]);
 
   const onSaveIntention = (i: StoredIntention) => { saveIntention(i); setIntentions(loadIntentions()); };
   const onRemoveIntention = (id: string) => { removeIntention(id); setIntentions(loadIntentions()); };
@@ -609,7 +643,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     <Page theme={theme} density={density} motion={motion} active="today">
 
       <header className="tv-head">
-        <div className="tv-head__date">{fmtDate(clock)}</div>
+        <DayKindDate label={fmtDate(clock)} date={dayKey(clock)} kind={ended ? null : dayKind} onChange={setDayKind} />
         <div className="tv-head__clock">{formatTime(clock, timeFormat)}</div>
       </header>
 

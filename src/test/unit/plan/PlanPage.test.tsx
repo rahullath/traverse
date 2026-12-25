@@ -40,6 +40,38 @@ describe("PlanPage", () => {
     fireEvent.click(screen.getByText("Add this anchor"));
   };
 
+  it("opens on the usual week, keeps a change to one day, and asks travel only for new anchors", async () => {
+    at(18, 40);
+    const posts: any[] = [];
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const wd = tomorrow.getDay();
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (url.startsWith("/api/usual-week") && !init?.method) {
+        return json({
+          anchors: [{ id: "11111111-1111-1111-1111-111111111111", title: "Lecture", weekdays: [wd], start_time: "10:00", minutes: 60, anchor_type: "class", location_label: "Uni", travel_minutes: 30, max_late_minutes: 10, soft: false }],
+          changes: [], kinds: {}, planned: null,
+        });
+      }
+      if (url === "/api/usual-week") { posts.push(JSON.parse(String(init?.body))); return json({ ok: true }); }
+      if (url === "/api/daily-plan/generate") { generateBodies.push(JSON.parse(String(init?.body))); return json({ plan: { timeBlocks: [] } }); }
+      if (url.startsWith("/api/location-travel-profiles")) return json({ profiles: [] });
+      return json({ events: [] });
+    }));
+    render(<PlanPage voice="plain" anchorless="choice" wakeDefault="08:00" sleepDefault="00:00" />);
+    await screen.findByRole("button", { name: "change Lecture" });
+    // Move it for this day only.
+    fireEvent.click(screen.getByRole("button", { name: "change Lecture" }));
+    fireEvent.change(screen.getByLabelText("Lecture: time"), { target: { value: "11:00" } });
+    expect(screen.getByText("just this day")).toBeTruthy();
+    fireEvent.click(screen.getByText("Continue with this anchor"));
+    fireEvent.click(screen.getByText("A bit foggy."));
+    // It already knows how you get there: straight to the plan.
+    await waitFor(() => expect(generateBodies).toHaveLength(1));
+    expect(posts).toEqual([expect.objectContaining({ action: "day", change: expect.objectContaining({ usual_anchor_id: "11111111-1111-1111-1111-111111111111", start_time: "11:00", minutes: 60 }) })]);
+    expect(generateBodies[0].manualAnchors[0]).toMatchObject({ title: "Lecture", location_label: "Uni", location_travel_minutes: 30, usual_anchor_id: "11111111-1111-1111-1111-111111111111" });
+    expect(new Date(generateBodies[0].manualAnchors[0].start_time).getHours()).toBe(11);
+  });
+
   it("in the evening it plans tomorrow, takes several anchors, and asks travel for each", async () => {
     at(18, 40);
     render(<PlanPage voice="plain" anchorless="choice" wakeDefault="08:00" sleepDefault="00:00" />);
@@ -48,11 +80,14 @@ describe("PlanPage", () => {
     addAnchor("NHS Teams", "10:00");
     addAnchor("TLScontact", "12:45");
     expect(screen.getByRole("list", { name: "anchors for tomorrow" }).querySelectorAll("li")).toHaveLength(2);
-    // Type and lateness sit on each row, pre-filled; change them only if the guess is wrong.
+    // Each row is one summary line; type and lateness are pre-filled behind "change".
+    expect(screen.getByRole("list", { name: "anchors for tomorrow" }).textContent).toMatch(/1 h · 5 min late is ok/);
+    fireEvent.click(screen.getByRole("button", { name: "change TLScontact" }));
     expect((screen.getByLabelText("TLScontact: what kind") as HTMLSelectElement).value).toBe("other");
     expect((screen.getByLabelText("TLScontact: how late is ok") as HTMLSelectElement).value).toBe("5");
     fireEvent.change(screen.getByLabelText("TLScontact: what kind"), { target: { value: "appointment" } });
     expect((screen.getByLabelText("TLScontact: how late is ok") as HTMLSelectElement).value).toBe("0");
+    fireEvent.click(screen.getByRole("button", { name: "change NHS Teams" }));
     fireEvent.change(screen.getByLabelText("NHS Teams: how late is ok"), { target: { value: "15" } });
     fireEvent.change(screen.getByLabelText("NHS Teams: what kind"), { target: { value: "class" } });
     // The user's own choice stays when the type changes.

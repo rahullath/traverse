@@ -134,6 +134,11 @@ export interface NowInput {
    * when. Eating comes back at the next meal; a one-off reset doesn't.
    */
   basicsDone?: Record<string, Date>;
+  /**
+   * What kind of day the user said it is. Off days lean towards getting out;
+   * a rest day offers only the basics. Undefined: an ordinary day.
+   */
+  dayKind?: 'work' | 'off' | 'rest';
 }
 
 /** How the room and the person feel, in the user's own judgement. */
