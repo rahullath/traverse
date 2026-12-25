@@ -24,20 +24,23 @@ describe('ChainEditor', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('edits tier, link and order, and saves the chain by itself', async () => {
+  it('each step is one line until "change"; edits tier, link and order, and saves by itself', async () => {
     render(<ChainEditor startOpen saveDelay={0} />);
-    await screen.findByDisplayValue('Skincare');
+    await screen.findByText('Skincare');
+    // Folded: no inputs until a step is opened.
+    expect(screen.queryByLabelText('step name')).toBeNull();
 
     // Link skincare to the step above (shower).
-    const links = screen.getAllByRole('button', { name: /any order/ });
-    fireEvent.click(links[1]);
+    fireEvent.click(screen.getByRole('button', { name: 'change Skincare' }));
+    fireEvent.click(screen.getByRole('button', { name: /any order/ }));
     expect(screen.getByRole('button', { name: /after shower/ })).toBeTruthy();
-
-    // Make feed cat the keystone: shower drops to "needed".
-    fireEvent.click(screen.getAllByRole('button', { name: 'keystone' })[0]);
 
     // Move skincare up one: now above shower, link follows the row.
     fireEvent.click(screen.getByRole('button', { name: 'move Skincare up' }));
+
+    // Make feed cat the keystone: shower drops to "needed".
+    fireEvent.click(screen.getByRole('button', { name: 'change Feed cat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'keystone' }));
 
     await waitFor(() => expect(puts.length).toBeGreaterThan(0));
     await screen.findByText(/^saved/);
@@ -49,19 +52,19 @@ describe('ChainEditor', () => {
 
   it('an unnamed step waits; the rest still saves', async () => {
     render(<ChainEditor startOpen saveDelay={0} />);
-    await screen.findByDisplayValue('Feed cat');
+    await screen.findByText('Feed cat');
     fireEvent.click(screen.getByText('Add a step'));
     expect(await screen.findByText(/unnamed steps wait/)).toBeTruthy();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].routine.map((s: any) => s.name)).toEqual(['Feed cat', 'Shower', 'Skincare']);
-    fireEvent.change(screen.getAllByLabelText('step name')[3], { target: { value: 'Water plants' } });
+    fireEvent.change(screen.getByLabelText('step name'), { target: { value: 'Water plants' } });
     await waitFor(() => expect(puts).toHaveLength(2));
     expect(puts[1].routine[3].name).toBe('Water plants');
   });
 
   it('the minutes box can be cleared while typing', async () => {
     render(<ChainEditor startOpen saveDelay={0} />);
-    await screen.findByDisplayValue('Shower');
+    fireEvent.click(await screen.findByRole('button', { name: 'change Shower' }));
     const box = screen.getByLabelText('minutes for Shower') as HTMLInputElement;
     fireEvent.change(box, { target: { value: '' } });
     expect(box.value).toBe('');
@@ -71,8 +74,9 @@ describe('ChainEditor', () => {
 
   it('a removed first step never leaves the new first step linked', async () => {
     render(<ChainEditor startOpen saveDelay={0} />);
-    await screen.findByDisplayValue('Shower');
-    fireEvent.click(screen.getAllByRole('button', { name: /any order/ })[0]); // link shower to feed cat
+    fireEvent.click(await screen.findByRole('button', { name: 'change Shower' }));
+    fireEvent.click(screen.getByRole('button', { name: /any order/ })); // link shower to feed cat
+    fireEvent.click(screen.getByRole('button', { name: 'change Feed cat' }));
     fireEvent.click(screen.getByRole('button', { name: 'remove Feed cat' }));
     await waitFor(() => expect(puts.at(-1)?.routine).toHaveLength(2));
     expect(puts.at(-1).routine[0]).toMatchObject({ name: 'Shower', linked: false });
@@ -104,7 +108,10 @@ describe('ChainEditor — building a chain from cards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Pack your bag/ }));
     fireEvent.click(screen.getByRole('button', { name: /Get dressed/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Wash face/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Shower/ }));
+    // With a shower, the face wash is its small version, not a step of its own.
+    expect(screen.getByText(/Wash face: part of the shower/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Next/ }));
 
     expect(screen.getByText('Which one makes the rest easier once it’s done?')).toBeTruthy();
@@ -119,9 +126,9 @@ describe('ChainEditor — building a chain from cards', () => {
     expect(saved.map((s: any) => s.name)).toEqual(['Shower', 'Get dressed', 'Pack your bag']);
     expect(saved[0]).toMatchObject({ tier: 'keystone', small: 'Wash face and pits', smallMinutes: 4, purpose: 'clean' });
     expect(saved[1].linked).toBe(true);
-    // The editor shows the built chain, with its reasons.
-    expect(await screen.findByDisplayValue('Get dressed')).toBeTruthy();
-    expect(screen.getByText(/not a hunt at the door/)).toBeTruthy();
+    // The editor shows the built chain, one line a step.
+    expect(await screen.findByText('Get dressed')).toBeTruthy();
+    expect(screen.getByText(/small: wash face and pits/)).toBeTruthy();
   });
 
   it('"not now" leaves the build button and a generic chain to use instead', async () => {
@@ -130,14 +137,14 @@ describe('ChainEditor — building a chain from cards', () => {
     expect(screen.getByRole('button', { name: /Build my chain/ })).toBeTruthy();
     expect(screen.queryByDisplayValue('Feed cat')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Use a generic one for now/ }));
-    expect(screen.getByDisplayValue('Feed cat')).toBeTruthy();
+    expect(screen.getByText('Feed cat')).toBeTruthy();
   });
 
   it('"suggest a step" adds a card to the end of an existing chain', async () => {
     render(<ChainEditor startOpen saveDelay={0} />);
     fireEvent.click(await screen.findByRole('button', { name: /Not now/ }));
     fireEvent.click(screen.getByRole('button', { name: /Use a generic one for now/ }));
-    await screen.findByDisplayValue('Feed cat');
+    await screen.findByText('Feed cat');
     fireEvent.click(screen.getByRole('button', { name: /Suggest a step/ }));
     // Shower is already in the chain, so it isn't suggested.
     expect(screen.queryByRole('button', { name: /^Shower/ })).toBeNull();
@@ -150,7 +157,7 @@ describe('ChainEditor — building a chain from cards', () => {
     render(<ChainEditor startOpen saveDelay={0} />);
     fireEvent.click(await screen.findByRole('button', { name: /Not now/ }));
     fireEvent.click(screen.getByRole('button', { name: /Use a generic one for now/ }));
-    await screen.findByDisplayValue('Shower');
+    fireEvent.click(await screen.findByRole('button', { name: 'change Shower' }));
     fireEvent.change(screen.getByLabelText('smaller version of Shower'), { target: { value: 'Wash face' } });
     await waitFor(() => expect(puts.at(-1)?.routine[1]).toMatchObject({ small: 'Wash face', smallMinutes: 4 }));
   });

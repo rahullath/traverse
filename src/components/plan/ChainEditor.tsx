@@ -60,6 +60,8 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
   const [building, setBuilding] = useState<'build' | 'add' | null>(null);
   // The generic chain stays out of the way until asked for.
   const [showGeneric, setShowGeneric] = useState(false);
+  // One step open at a time; the rest are a single line each.
+  const [openStep, setOpenStep] = useState<string | null>(null);
 
   const latest = useRef<RoutineStep[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -139,7 +141,11 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
   };
 
   const remove = (i: number) => change(steps.filter((_, j) => j !== i));
-  const add = () => change([...steps, { id: makeId(), name: '', minutes: 5, tier: 'essential' }]);
+  const add = () => {
+    const id = makeId();
+    setOpenStep(id);
+    change([...steps, { id, name: '', minutes: 5, tier: 'essential' }]);
+  };
   const fromBuilder = (picked: RoutineStep[]) => {
     setBuilding(null);
     if (picked.length === 0) return;
@@ -170,15 +176,11 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
           ? 'your chain · not set up yet'
           : `your chain · ${steps.length} steps · ~${total} min${keystone ? ` · keystone: ${keystone.name.toLowerCase()}` : ''}`}
       </summary>
-      {!isDefault && <p className="tv-prompt__caption" style={{ margin: '8px 0 12px' }}>
-        The usual order. Steps linked <span className="tv-mono">↳</span> always come after the one above; everything
-        else can be flipped on the day. When time is short, Today offers the small versions first, and only “if time”
-        steps are ever suggested for skipping.
-      </p>}
       {!isDefault && (
         <details className="tv-explain">
-          <summary>What’s a keystone?</summary>
-          <p>The one step that makes the rest happen, like getting out of bed or a shower. Today protects it first. “Needed” steps come next; “if time” steps are the only ones ever offered for skipping.</p>
+          <summary>How this works</summary>
+          <p>Your usual order, top to bottom. <span className="tv-mono">↳</span> means it always comes after the step above; the rest can be swapped on the day.</p>
+          <p>The keystone is the one step that makes the rest happen, like a shower or getting dressed. Today protects it first. When time is short, Today offers the small versions, and only “if time” steps are ever offered for skipping.</p>
         </details>
       )}
 
@@ -210,66 +212,83 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
       {!building && status !== 'loading' && status !== 'load-error' && (!isDefault || showGeneric) && (
         <>
           <ol className="tv-chain__list">
-            {steps.map((s, i) => (
+            {steps.map((s, i) => {
+              const isOpen = openStep === s.id || !s.name.trim();
+              const tierWord = s.tier === 'keystone' ? 'keystone' : s.tier === 'optional' ? 'if time' : null;
+              return (
               <li
                 key={moved?.id === s.id ? `${s.id}:${moved.n}` : s.id}
-                className={`tv-chain__row${moved?.id === s.id ? ' tv-chain__row--moved' : ''}`}
+                className={`tv-chain__row${moved?.id === s.id ? ' tv-chain__row--moved' : ''}${isOpen ? ' tv-chain__row--open' : ''}`}
               >
-                <div className="tv-chain__line">
-                  <div className="tv-chain__move">
-                    <button type="button" className="tv-close tv-chain__tap" aria-label={`move ${s.name || 'step'} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                    <button type="button" className="tv-close tv-chain__tap" aria-label={`move ${s.name || 'step'} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}>↓</button>
-                  </div>
-                  <input
-                    className="tv-field__input tv-chain__name"
-                    aria-label="step name"
-                    value={s.name}
-                    maxLength={ROUTINE_LIMITS.maxName}
-                    placeholder="e.g. water the plants"
-                    autoFocus={!s.name && i === steps.length - 1 && status === 'pending'}
-                    onChange={e => update(i, { name: e.target.value })}
-                  />
-                  <MinutesInput value={s.minutes} label={`minutes for ${s.name || 'step'}`} onChange={n => update(i, { minutes: n })} />
-                  <span className="tv-ui-s">m</span>
-                  <button type="button" className="tv-close tv-chain__tap" aria-label={`remove ${s.name || 'step'}`} onClick={() => remove(i)}>×</button>
-                </div>
-                {s.why && <p className="tv-ui-s tv-chain__why">{s.why}</p>}
-                <div className="tv-chain__line tv-chain__line--small" data-tour-target={s.small ? 'chain-small-set' : 'chain-small'}>
-                  <span className="tv-ui-s">small</span>
-                  <input
-                    className="tv-field__input tv-chain__smallname"
-                    aria-label={`smaller version of ${s.name || 'step'}`}
-                    value={s.small ?? ''}
-                    maxLength={ROUTINE_LIMITS.maxName}
-                    placeholder="smaller version for bad days"
-                    onChange={e => setSmall(i, e.target.value)}
-                  />
-                  {s.small != null && (
-                    <>
-                      <MinutesInput value={s.smallMinutes ?? 0} label={`minutes for the smaller version of ${s.name || 'step'}`}
-                        onChange={n => update(i, { smallMinutes: n })} />
+                {!isOpen ? (
+                  <>
+                    <div className="tv-chain__line">
+                      <span className="tv-chain__name">{s.linked ? <span className="tv-mono" aria-label="after the step above">↳ </span> : null}{s.name}</span>
+                      <span className="tv-ui-s tv-chain__meta">{s.minutes}m{tierWord ? ` · ${tierWord}` : ''}</span>
+                      <button type="button" className="tv-link-btn tv-chain__change" aria-label={`change ${s.name}`} onClick={() => setOpenStep(s.id)}>change</button>
+                    </div>
+                    {s.small && <p className="tv-ui-s tv-chain__why tv-chain__why--flush" data-tour-target="chain-small-set">small: {s.small.toLowerCase()} · {s.smallMinutes ?? 0}m</p>}
+                  </>
+                ) : (
+                  <>
+                    <div className="tv-chain__line">
+                      <input
+                        className="tv-field__input tv-chain__name"
+                        aria-label="step name"
+                        value={s.name}
+                        maxLength={ROUTINE_LIMITS.maxName}
+                        placeholder="e.g. water the plants"
+                        autoFocus={!s.name && i === steps.length - 1 && status === 'pending'}
+                        onChange={e => update(i, { name: e.target.value })}
+                      />
+                      <MinutesInput value={s.minutes} label={`minutes for ${s.name || 'step'}`} onChange={n => update(i, { minutes: n })} />
                       <span className="tv-ui-s">m</span>
-                    </>
-                  )}
-                </div>
-                {s.small != null && (s.smallMinutes ?? 0) >= s.minutes && (
-                  <p className="tv-field-error tv-chain__why">Needs fewer minutes than the step, or it won’t be offered.</p>
+                    </div>
+                    {s.why && <p className="tv-ui-s tv-chain__why tv-chain__why--flush">{s.why}</p>}
+                    <div className="tv-chain__line" data-tour-target={s.small ? 'chain-small-set' : 'chain-small'}>
+                      <span className="tv-ui-s">small</span>
+                      <input
+                        className="tv-field__input tv-chain__smallname"
+                        aria-label={`smaller version of ${s.name || 'step'}`}
+                        value={s.small ?? ''}
+                        maxLength={ROUTINE_LIMITS.maxName}
+                        placeholder="small version for bad days"
+                        onChange={e => setSmall(i, e.target.value)}
+                      />
+                      {s.small != null && (
+                        <>
+                          <MinutesInput value={s.smallMinutes ?? 0} label={`minutes for the smaller version of ${s.name || 'step'}`}
+                            onChange={n => update(i, { smallMinutes: n })} />
+                          <span className="tv-ui-s">m</span>
+                        </>
+                      )}
+                    </div>
+                    {s.small != null && (s.smallMinutes ?? 0) >= s.minutes && (
+                      <p className="tv-field-error tv-chain__why tv-chain__why--flush">Needs fewer minutes than the step, or it won’t be offered.</p>
+                    )}
+                    <Seg value={s.tier} options={TIER_OPTIONS} onChange={v => setTier(i, v as RoutineTier)} />
+                    <div className="tv-chain__line tv-chain__tools">
+                      <button type="button" className="tv-close tv-chain__tap" aria-label={`move ${s.name || 'step'} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                      <button type="button" className="tv-close tv-chain__tap" aria-label={`move ${s.name || 'step'} down`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}>↓</button>
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          className={`tv-close tv-chain__link${s.linked ? ' tv-chain__link--on' : ''}`}
+                          aria-pressed={!!s.linked}
+                          onClick={() => update(i, { linked: !s.linked })}
+                        >
+                          ↳ {s.linked ? `after ${steps[i - 1].name.toLowerCase() || 'above'}` : 'any order'}
+                        </button>
+                      )}
+                      <span className="tv-chain__spacer" />
+                      <button type="button" className="tv-link-btn" aria-label={`remove ${s.name || 'step'}`} onClick={() => remove(i)}>remove</button>
+                      {s.name.trim() && <button type="button" className="tv-link-btn" onClick={() => setOpenStep(null)}>done</button>}
+                    </div>
+                  </>
                 )}
-                <div className="tv-chain__line tv-chain__line--meta">
-                  <Seg value={s.tier} options={TIER_OPTIONS} onChange={v => setTier(i, v as RoutineTier)} />
-                  {i > 0 && (
-                    <button
-                      type="button"
-                      className={`tv-close tv-chain__link${s.linked ? ' tv-chain__link--on' : ''}`}
-                      aria-pressed={!!s.linked}
-                      onClick={() => update(i, { linked: !s.linked })}
-                    >
-                      ↳ {s.linked ? `after ${steps[i - 1].name.toLowerCase() || 'above'}` : 'any order'}
-                    </button>
-                  )}
-                </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
 
           <div className="tv-actions">
