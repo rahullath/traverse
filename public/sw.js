@@ -1,8 +1,8 @@
 // Bump the version whenever caching rules change: activate() drops old caches.
 // v4 purges v3, which served stale /api responses (marked-done steps came back).
-const CACHE_NAME = "traverse-cache-v4";
+const CACHE_NAME = "traverse-cache-v5";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = ["/manifest.json", "/favicon.svg", "/icons/favicon-white.png", "/icons/favicon-black.png", OFFLINE_URL];
+const PRECACHE = ["/manifest.json", "/favicon.svg", "/icons/icon-192.png", "/icons/apple-touch-icon.png", OFFLINE_URL];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
