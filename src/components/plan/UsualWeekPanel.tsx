@@ -55,7 +55,7 @@ export function UsualWeekPanel({ usual, kinds, onUsual, onKinds }: {
   return (
     <details className="tv-explain tv-usual" data-tour-target="usual-week">
       <summary>Your usual week{usual.length ? ` · ${usual.length} repeating` : ''}</summary>
-      <p>Tick “every …” under an anchor and it comes back each week, already planned.</p>
+      <p>Tick “every …” when you add an anchor and it comes back each week, already planned.</p>
 
       {usual.length > 0 && (
         <ul className="tv-usual__list" aria-label="repeating anchors">

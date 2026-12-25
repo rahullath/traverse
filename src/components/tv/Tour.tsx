@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { RouteKey } from './nav';
 
@@ -27,7 +27,7 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'plan', href: '/plan', targets: ['add-anchor'], title: 'Anchors',
     text: 'An anchor is something that happens whether you’re ready or not: a lecture, a shift, the GP, a call. Add the day’s here.' },
   { page: 'plan', href: '/plan', targets: ['anchor-details', 'add-anchor'], title: 'Working back from it',
-    text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave. Tick “every …” and it comes back each week.' },
+    text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave. Tick “every …” when adding one and it comes back each week.' },
   { page: 'plan', href: '/plan', targets: ['chain'], title: 'Your chain',
     text: 'The few things between bed and the door, in your order. The keystone is the one that makes the rest happen.' },
   { page: 'plan', href: '/plan', targets: ['chain-small-set', 'chain-small', 'chain'], title: 'Small versions',
@@ -99,6 +99,8 @@ interface Box { top: number; left: number; width: number; height: number }
 export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
   const [step, setStep] = useState<number | null>(null);
   const [box, setBox] = useState<Box | null>(null);
+  // The card's own height: the lit thing is scrolled into the room left beside it.
+  const cardRef = useRef<HTMLElement | null>(null);
 
   // Decide after mount: the server never knows, so nothing flashes.
   useEffect(() => {
@@ -120,10 +122,24 @@ export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
   useLayoutEffect(() => {
     if (step == null) { setBox(null); return; }
     let scrolled = false;
+    const started = Date.now();
     const measure = () => {
       const el = findTarget(TOUR_STEPS[step].targets);
       if (!el) { setBox(b => (b ? null : b)); return; }
-      if (!scrolled) { scrolled = true; el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }
+      // Pages load in pieces, so keep bringing it into view for the first
+      // moments while it's still off screen; after that, people scroll.
+      const r1 = el.getBoundingClientRect();
+      const offscreen = r1.bottom < 0 || r1.top > window.innerHeight;
+      if (!scrolled || (offscreen && Date.now() - started < 2500)) {
+        scrolled = true;
+        // Put its top just under where the card sits, so the card never covers
+        // the start of what it's explaining. Short things are simply centred.
+        const cardH = cardRef.current?.offsetHeight ?? 320;
+        const r0 = el.getBoundingClientRect();
+        const room = window.innerHeight - cardH - 48;
+        if (r0.height > room / 1.2 && typeof window.scrollBy === 'function') window.scrollBy({ top: r0.top - (cardH + 32), behavior: 'smooth' });
+        else el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      }
       const r = el.getBoundingClientRect();
       const pad = 6;
       setBox(b => {
@@ -151,7 +167,14 @@ export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
   // The card sits away from what it points at: below it when the thing is
   // high on the screen, above it otherwise; centred when nothing is lit.
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-  const place = !box ? 'middle' : box.top + box.height / 2 < vh / 2 ? 'bottom' : 'top';
+  const cardH = cardRef.current?.offsetHeight ?? 320;
+  const place = !box
+    ? 'middle'
+    : box.top >= cardH + 24
+      ? 'top'
+      : box.top + box.height <= vh - cardH - 24
+        ? 'bottom'
+        : box.top + box.height / 2 < vh / 2 ? 'bottom' : 'top';
 
   return createPortal(
     <div className="tv-tour-layer" data-theme={theme} data-place={place}>
@@ -159,7 +182,7 @@ export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
         ? <div className="tv-tour-ring" aria-hidden="true" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
         : <div className="tv-tour-scrim" aria-hidden="true" />}
       <div className="tv-tour-block" aria-hidden="true" />
-      <aside className="tv-tour" role="dialog" aria-modal="true" aria-label="a quick tour">
+      <aside ref={cardRef} className="tv-tour" role="dialog" aria-modal="true" aria-label="a quick tour">
         <div className="tv-label">tour · {step + 1} of {TOUR_STEPS.length}</div>
         <p className="tv-tour__title">{s.title}</p>
         <p className="tv-tour__text">{s.text}</p>

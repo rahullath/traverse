@@ -40,6 +40,35 @@ describe("PlanPage", () => {
     fireEvent.click(screen.getByText("Add this anchor"));
   };
 
+  it("ticking every <weekday> while adding saves it to the usual week", async () => {
+    at(18, 40);
+    const posts: any[] = [];
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (url === "/api/usual-week") {
+        const body = JSON.parse(String(init?.body));
+        posts.push(body);
+        return json({ anchor: { id: "22222222-2222-2222-2222-222222222222" } });
+      }
+      if (url === "/api/daily-plan/generate") { generateBodies.push(JSON.parse(String(init?.body))); return json({ plan: { timeBlocks: [] } }); }
+      if (url.startsWith("/api/location-travel-profiles")) return json({ profiles: [] });
+      return json({ events: [], anchors: [], changes: [], kinds: {}, planned: null });
+    }));
+    render(<PlanPage voice="plain" anchorless="choice" wakeDefault="08:00" sleepDefault="00:00" />);
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][tomorrow.getDay()];
+    fireEvent.change(screen.getByLabelText("anchor name"), { target: { value: "Swim" } });
+    fireEvent.change(screen.getByLabelText("anchor time"), { target: { value: "09:00" } });
+    fireEvent.click(screen.getByLabelText(`every ${day}`));
+    fireEvent.click(screen.getByText("Add this anchor"));
+    expect(screen.getByRole("list", { name: "anchors for tomorrow" }).textContent).toMatch(new RegExp(`every ${day.slice(0, 3)}`));
+    fireEvent.click(screen.getByText("Continue with this anchor"));
+    fireEvent.click(screen.getByText("A bit foggy."));
+    fireEvent.click(await screen.findByText(/At home or online/));
+    await waitFor(() => expect(generateBodies).toHaveLength(1));
+    expect(posts[0]).toMatchObject({ action: "save", anchor: { title: "Swim", weekdays: [tomorrow.getDay()], start_time: "09:00" } });
+    expect(generateBodies[0].manualAnchors[0].usual_anchor_id).toBe("22222222-2222-2222-2222-222222222222");
+  });
+
   it("opens on the usual week, keeps a change to one day, and asks travel only for new anchors", async () => {
     at(18, 40);
     const posts: any[] = [];
