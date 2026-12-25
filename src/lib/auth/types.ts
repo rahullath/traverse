@@ -26,11 +26,12 @@ export interface AuthState {
 export interface AuthContextType extends AuthState {
   // Authentication methods
   signInWithEmail: (email: string, password: string) => Promise<User | null>;
+  /** The new user; "confirm" when Supabase sent a confirmation email first; or why it failed. */
   signUpWithEmail: (
     email: string,
     password: string,
     fullName?: string,
-  ) => Promise<User | null>;
+  ) => Promise<User | "confirm" | { error: string }>;
   signInWithOAuth: (
     provider: "google" | "github" | "apple",
   ) => Promise<{ url: string } | null>;

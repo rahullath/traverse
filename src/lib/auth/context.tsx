@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string,
       password: string,
       fullName?: string,
-    ): Promise<User | null> => {
+    ): Promise<User | "confirm" | { error: string }> => {
       try {
         setAuthState((prev) => ({ ...prev, isLoading: true, error: null }));
 
@@ -118,23 +118,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (user) {
           await refreshUserData();
-        } else {
-          setAuthState((prev) => ({
-            ...prev,
-            isLoading: false,
-            error: "Sign up failed. Please check your email for verification.",
-          }));
+          return user;
         }
-
-        return user;
+        // The account exists; Supabase wants the email confirmed first.
+        setAuthState((prev) => ({ ...prev, isLoading: false }));
+        return "confirm";
       } catch (error) {
-        console.error("Sign up error:", error);
-        setAuthState((prev) => ({
-          ...prev,
-          isLoading: false,
-          error: error instanceof Error ? error.message : "Sign up failed",
-        }));
-        return null;
+        const message = error instanceof Error ? error.message : "Sign up failed";
+        setAuthState((prev) => ({ ...prev, isLoading: false, error: message }));
+        return { error: message };
       }
     },
     [refreshUserData],

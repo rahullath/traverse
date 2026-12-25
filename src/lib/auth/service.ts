@@ -174,10 +174,8 @@ class AuthenticationService {
           provider,
           options: {
             redirectTo,
-            queryParams: {
-              access_type: "offline",
-              prompt: "consent",
-            },
+            // Sign-in only: pick an account, no fresh permission screen each time.
+            queryParams: { prompt: "select_account" },
           },
         });
 
