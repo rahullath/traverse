@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/rahullath/traverse/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+
+### New
+
+* usual week, kinds of day, and help with going late ([#13](https://github.com/rahullath/traverse/issues/13)) ([04a51bf](https://github.com/rahullath/traverse/commit/04a51bf967d124e615de87da6cee9293b9ffae7a))
+
 ## [1.1.0](https://github.com/rahullath/traverse/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 
