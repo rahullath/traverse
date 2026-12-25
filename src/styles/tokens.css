@@ -825,9 +825,9 @@ body .tv-app .tv-chip--on { background: var(--ink); border-color: var(--ink); co
 .tv-usual__days { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
 .tv-usual__day { min-width: 34px; min-height: 34px; border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-mute); font-family: var(--mono); font-size: 12px; cursor: pointer; }
 body .tv-app .tv-usual__day.is-on { background: var(--ink); color: var(--paper) !important; border-color: var(--ink); }
-.tv-usual__kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; }
-.tv-usual__kinds li { display: flex; align-items: center; gap: 8px; }
-.tv-usual__kinds select { border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); font-family: var(--mono); font-size: 12px; padding: 4px; }
+.tv-usual__kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; border-top: 1px solid var(--rule); }
+.tv-usual__kinds li { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; border-bottom: 1px solid var(--rule); min-height: 40px; }
+body .tv-app .tv-usual__kinds select { border: 0 !important; background: transparent; color: var(--ink); font-family: var(--sans); font-size: 14px; padding: 6px 0; min-height: 0; width: 100%; cursor: pointer; }
 .tv-daykind { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 body .tv-app .tv-daykind__date { background: none; border: 0; padding: 0; min-height: 0; min-width: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; text-align: left; }
 .tv-daykind__pick { display: inline-flex; flex-wrap: wrap; gap: 6px; }

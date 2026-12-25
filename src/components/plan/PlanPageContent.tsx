@@ -191,10 +191,11 @@ function AnchorSummary({ a, usual, weekdayName, open, onToggle, onRepeat }: {
   const u = a.usualId ? usual.find(x => x.id === a.usualId) : undefined;
   const bits = [durationLabel(minutesOf(a)), a.soft ? 'no rush' : lateLabel(a.lateOk)];
   if (u) bits.push(repeatLabel(u.weekdays));
+  else if (a.repeat) bits.push(`every ${weekdayName.slice(0, 3)}`);
   return (
     <span className="tv-ui-s tv-plan-anchors__summary">
       <span>{bits.join(' · ')}</span>
-      {!u && (
+      {open && !u && (
         <label className="tv-plan-anchors__repeat">
           <input type="checkbox" checked={!!a.repeat} onChange={e => onRepeat(e.target.checked)} /> every {weekdayName}
         </label>
@@ -261,6 +262,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const [customTime, setCustomTime] = useState(() => (defaultDay() === 'tomorrow' ? '10:00' : minutesFromNow(120)));
   const [anchorError, setAnchorError] = useState<string | null>(null);
   const [customDuration, setCustomDuration] = useState(60);
+  const [customRepeat, setCustomRepeat] = useState(false);
 
   const [wake, setWake] = useState(() => (defaultDay() === 'tomorrow'
     ? (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : '07:00')
@@ -434,8 +436,9 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     }
     setAnchorError(null);
     const end = new Date(start.getTime() + customDuration * 60000);
-    addAnchor({ title: customTitle.trim(), startISO: start.toISOString(), endISO: end.toISOString(), type: suggestAnchorType(customTitle) });
+    addAnchor({ title: customTitle.trim(), startISO: start.toISOString(), endISO: end.toISOString(), type: suggestAnchorType(customTitle) }, customRepeat ? { repeat: true } : {});
     setCustomTitle('');
+    setCustomRepeat(false);
   };
 
   const next = () => setStep(s => Math.min(s + 1, 3));
@@ -725,6 +728,9 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
                 {DURATIONS.map(d => <option key={d} value={d}>{d < 60 ? `${d} min` : `${d / 60}${d % 60 ? '.5' : ''} h`}</option>)}
               </select>
             </div>
+            <label className="tv-ui-s tv-plan-anchors__repeat" style={{ marginTop: 10 }}>
+              <input type="checkbox" checked={customRepeat} onChange={e => setCustomRepeat(e.target.checked)} /> every {weekdayName}
+            </label>
             <div className="tv-actions">
               {anchorError && <p className="tv-prose" role="alert" style={{ margin: '8px 0 0', fontSize: 15 }}>{anchorError}</p>}
               <Button hint="+" onClick={addCustom}>Add this anchor</Button>
