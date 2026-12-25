@@ -27,15 +27,27 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return json({ error: "SaveFailed", message: "That didn't send. Try again in a moment." }, 500);
   }
 
-  const hook = (import.meta.env.FEEDBACK_WEBHOOK_URL as string | undefined)?.trim();
+  // Read at request time: on Vercel a server-only variable may not be in the
+  // build, and one added later should work after a redeploy either way.
+  const hook = (process.env.FEEDBACK_WEBHOOK_URL ?? (import.meta.env.FEEDBACK_WEBHOOK_URL as string | undefined))?.trim();
   if (hook?.startsWith("https://")) {
     const text = webhookText(f, !!user);
-    await fetch(hook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: text.slice(0, 1900), text }),
-      signal: AbortSignal.timeout(3000),
-    }).catch(() => {});
+    // Slack wants { text }, Discord { content }; each refuses the other's shape.
+    const body = /discord(app)?\.com$/.test(new URL(hook).hostname) ? { content: text.slice(0, 1900) } : { text };
+    try {
+      const r = await fetch(hook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(3000),
+      });
+      // Status only: never the message or who sent it.
+      if (!r.ok) console.error("feedback webhook refused:", r.status);
+    } catch {
+      console.error("feedback webhook unreachable");
+    }
+  } else {
+    console.error("feedback webhook not set");
   }
   return json({ ok: true });
 };
