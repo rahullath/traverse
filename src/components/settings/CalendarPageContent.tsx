@@ -226,6 +226,10 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
           <p className="tv-ui-s" style={{ margin: '6px 0 0', color: 'var(--ink-mute)' }}>
             One tap: Google asks you to allow read-only access, then you’re back here.
           </p>
+          <p className="tv-ui-s" style={{ margin: '6px 0 0', color: 'var(--ink-mute)' }}>
+            For now Google may say “Google hasn’t verified this app” while its review is pending. That’s temporary:
+            tap <strong>Advanced</strong>, then <strong>Go to traverse</strong>. Or paste a link below instead.
+          </p>
         </section>
       )}
 
