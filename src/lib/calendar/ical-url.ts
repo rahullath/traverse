@@ -37,3 +37,18 @@ export function normalizeICalUrl(raw: string): { ok: true; url: string } | { ok:
 
   return { ok: true, url: parsed.toString() };
 }
+
+/**
+ * The links people paste by mistake: a calendar's web page or share link
+ * instead of its subscribe (ICS) link. Returns a plain fix, or null if it
+ * looks right.
+ */
+export function wrongLinkHint(raw: string): string | null {
+  const s = (raw || "").trim().toLowerCase();
+  if (!s) return null;
+  if (/outlook\.(live|office|office365)\.com\/owa\/calendar\/.*\.html(\?|$)/.test(s) || (/outlook\./.test(s) && s.endsWith(".html")))
+    return "That's the web page link. Outlook shows two links: copy the ICS one, the one ending in .ics.";
+  if (/calendar\.google\.com\/calendar\/(embed|u\/\d+\/r|r)\b/.test(s) || /calendar\.google\.com\/calendar\?cid=/.test(s))
+    return "That's a share link, not the subscribe one. In Google Calendar settings, copy “Secret address in iCal format” (it ends in .ics).";
+  return null;
+}
