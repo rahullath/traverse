@@ -298,6 +298,19 @@ describe('inputFromTimeBlocks', () => {
     expect(steps.find(s => s.name === 'Shower')?.done).toBe(true);
   });
 
+  it('names the old "Exit Readiness Check" plainly, never offers it for skipping, and drops "Leave house"', () => {
+    const base = chainBlocks('a1', 10);
+    const gate = base.find(b => b.activityName === 'Exit gate')!;
+    const blocks = [
+      ...base.map(b => (b === gate ? { ...b, activityName: 'Exit Readiness Check' } : b)),
+      { ...gate, id: 'leave-1', activityName: 'Leave house', metadata: { ...gate.metadata, role: { type: 'chain-step' } } } as TimeBlock,
+    ];
+    const { steps } = inputFromTimeBlocks(blocks);
+    expect(steps.some(s => /leave house/i.test(s.name))).toBe(false);
+    const check = steps.find(s => s.anchorId === 'a1')!;
+    expect(check).toMatchObject({ name: 'Check you have everything', gate: true });
+  });
+
   it('drops a skipped anchor and its exit gate', () => {
     const blocks = chainBlocks('a1', 10).map(b => (b.activityId === 'a1' ? { ...b, status: 'skipped' as const } : b));
     const { anchors, steps } = inputFromTimeBlocks(blocks);

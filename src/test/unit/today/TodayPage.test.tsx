@@ -86,17 +86,12 @@ describe("TodayPage actions", () => {
     );
   });
 
-  it("offers all six states and sends the picked mid-chain step", async () => {
+  it("\"I'm ready, just need to leave\" ticks the chain, not the check at the door", async () => {
     mirror = mirrorFor(240);
     render(<TodayPage voice="plain" />);
-    fireEvent.click(await screen.findByText("Declare a state"));
-    for (const label of ["Just starting the day.", "Ready. I just need to leave.", "Somewhere in the middle.", "I'm already there.", "It's not happening today.", "Just looking."]) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    fireEvent.click(screen.getByText("Somewhere in the middle."));
-    fireEvent.click(await screen.findByText("Breakfast"));
-    await waitFor(() => expect(calls.some((c) => c.url === "/api/daily-plan/state")).toBe(true));
-    expect(calls.find((c) => c.url === "/api/daily-plan/state")!.body).toEqual({ state: "mid_chain", selected_step_id: "s2" });
+    expect(screen.queryByText("Declare a state")).toBeNull();
+    fireEvent.click(await screen.findByText("I’m ready, just need to leave"));
+    await waitFor(() => expect(calls.filter((c) => c.url.includes("/complete")).length).toBeGreaterThan(0));
   });
 
   it("chain finished, anchor later: says the chain is done, not \"start the chain\"", async () => {
@@ -137,7 +132,7 @@ describe("TodayPage actions", () => {
     fireEvent.click(await screen.findByText("Choose what to skip →"));
     fireEvent.click(screen.getByText("Not going today"));
     await waitFor(() => expect(calls.some((c) => c.url === "/api/daily-plan/triage")).toBe(true));
-    expect(calls.find((c) => c.url === "/api/daily-plan/triage")!.body).toEqual({ mode: "skip_anchor", anchor_id: "act-anchor" });
+    expect(calls.find((c) => c.url === "/api/daily-plan/triage")!.body).toMatchObject({ mode: "skip_anchor", anchor_id: "act-anchor", date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
   });
 });
 

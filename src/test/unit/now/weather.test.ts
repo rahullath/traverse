@@ -45,3 +45,15 @@ describe('weather that can upset the day', () => {
     expect(forecastUrl(52.48612, -1.89034)).toContain('latitude=52.5&longitude=-1.9');
   });
 });
+
+describe('finding a town without sharing location', () => {
+  it('turns place search results into rough places', async () => {
+    const { searchTown } = await import('@/lib/now/weather');
+    const fake = (async () => new Response(JSON.stringify({ results: [
+      { name: 'Birmingham', admin1: 'England', country: 'United Kingdom', latitude: 52.48, longitude: -1.89 },
+      { name: 'Nowhere' },
+    ] }))) as unknown as typeof fetch;
+    expect(await searchTown('Birm', fake)).toEqual([{ name: 'Birmingham', area: 'England, United Kingdom', lat: 52.48, lon: -1.89 }]);
+    expect(await searchTown('B', fake)).toEqual([]);
+  });
+});

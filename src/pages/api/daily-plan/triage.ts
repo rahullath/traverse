@@ -64,9 +64,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
     }
 
-    // Get today's date
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // The user's own day: the device sends its date (the server runs on UTC).
+    const today =
+      typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
+        ? new Date(`${body.date}T00:00:00Z`)
+        : new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
 
     // Fetch current plan
     const plan = await getDailyPlanByDateWithBlocks(

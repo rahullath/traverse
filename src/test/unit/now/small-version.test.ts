@@ -54,12 +54,26 @@ describe('the chooser on a short morning', () => {
     const result = whatNow({ now: at(7, 30), anchors: [work], steps: chain() });
     const onSkip = vi.fn();
     render(React.createElement(SkipChooser, {
-      result, timeFormat: 'clock', onSkip, onNotGoing: () => {}, onRebuild: () => {}, onClose: () => {},
+      result, timeFormat: 'clock', onSkip, onNotGoing: () => {}, onClose: () => {},
     }));
     expect(screen.getByText('What can be smaller, or go, today?')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Wash face and pits/ }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText(/that’s enough/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Do the small version/ }));
     expect(onSkip).toHaveBeenCalledWith([], ['shower']);
+  });
+
+  it('with time to spare, tapping the shower offers its small version before skipping it', () => {
+    const result = whatNow({ now: at(6, 0), anchors: [work], steps: chain() });
+    const onSkip = vi.fn();
+    render(React.createElement(SkipChooser, { result, timeFormat: 'clock', onSkip, onNotGoing: () => {}, onClose: () => {} }));
+    const shower = () => screen.getByRole('button', { name: /^Shower:/ });
+    expect(shower().getAttribute('aria-label')).toMatch(/keeping/);
+    fireEvent.click(shower());
+    expect(shower().getAttribute('aria-label')).toMatch(/small version, Wash face and pits/);
+    fireEvent.click(shower());
+    expect(shower().getAttribute('aria-label')).toMatch(/skipping/);
+    fireEvent.click(shower());
+    expect(shower().getAttribute('aria-label')).toMatch(/keeping/);
   });
 });

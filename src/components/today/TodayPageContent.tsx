@@ -52,7 +52,7 @@ import { planFromUsualWeek } from '@/lib/anchors/auto-plan';
 import { dayKindFor, parseDayKinds, type DayKind } from '@/lib/anchors/usual-week';
 import { DayKindDate } from './DayKindDate';
 
-type Mode = 'loading' | 'no-plan' | 'error' | 'declare' | 'timeline' | 'skip' | 'helpful';
+type Mode = 'loading' | 'no-plan' | 'error' | 'timeline' | 'skip' | 'helpful';
 
 export interface Props {
   voice: Register;
@@ -173,7 +173,6 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [data, setData] = useState<MirrorData | null>(null);
   const [clock, setClock] = useState(() => new Date());
   const [openBlock, setOpenBlock] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [intentions, setIntentions] = useState<Intention[]>([]);
   const [chosen, setChosen] = useState<{ intentionId: string; start: Date } | null>(null);
   // The user's own chain, used on days with no generated plan.
@@ -197,6 +196,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   // The wake time set when tomorrow was planned, if it was.
   const [tomorrowWake, setTomorrowWake] = useState<Date | null>(null);
 
+  const [onIOS, setOnIOS] = useState(false);
   const [online, setOnline] = useState(true);
   const [queuedCount, setQueuedCount] = useState(0);
   const [installable, setInstallable] = useState(false);
@@ -213,6 +213,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setOnline(navigator.onLine);
     const caps = pwaService.getCapabilities();
     setInstalled(caps.isInstalled);
+    setOnIOS(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     setInstallable(caps.isInstallable);
 
     const goOnline = () => setOnline(true);
@@ -290,7 +291,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       if (cached?.data) {
         dataDate.current = date;
         setData(cached.data);
-        setMode(cached.data.show_state_prompt ? 'declare' : 'timeline');
+        setMode('timeline');
         loaded.current = true;
       } else if (cached) {
         setMode('no-plan');
@@ -325,8 +326,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       const first = !loaded.current;
       setMode(m => {
         // Stay on whatever sheet the user has open (skip, etc.); otherwise settle.
-        if (!['loading', 'declare', 'error', 'no-plan'].includes(m)) return m;
-        return d.show_state_prompt && (first || m === 'declare') ? 'declare' : 'timeline';
+        if (!['loading', 'error', 'no-plan'].includes(m)) return m;
+        return 'timeline';
       });
       loaded.current = true;
     } catch {
@@ -428,15 +429,6 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       ? { ...prev, time_blocks: prev.time_blocks.map(b => b.id === id ? { ...b, status } : b) }
       : prev);
 
-  const handleDeclare = async (state: string, selectedStepId?: string) => {
-    setActionError(null);
-    const r = await mutate('/api/daily-plan/state', 'POST', selectedStepId ? { state, selected_step_id: selectedStepId } : { state });
-    if (!r.ok) { setActionError({ message: r.message, retry: () => handleDeclare(state, selectedStepId) }); return; }
-    if (!r.queued) await load();
-    // Never bounce straight back into the prompt the user just answered.
-    setMode(m => (m === 'declare' || m === 'loading' ? 'timeline' : m));
-  };
-
   const handleBlockStatus = async (id: string, status: 'completed' | 'skipped') => {
     const block = data?.time_blocks.find(b => b.id === id);
     const prevStatus = block?.status ?? 'pending';
@@ -474,19 +466,15 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     const anchor = anchorOverride ?? data?.triage_state.anchor;
     if (!anchor) { setMode('timeline'); return; }
     setActionError(null);
-    const r = await mutate('/api/daily-plan/triage', 'POST', { mode: triageMode, anchor_id: anchorKey(anchor) });
+    const r = await mutate('/api/daily-plan/triage', 'POST', { mode: triageMode, anchor_id: anchorKey(anchor), date: dayKey(new Date()) });
     if (!r.ok) { setActionError({ message: r.message, retry: () => handleTriage(triageMode, anchorOverride) }); return; }
     if (triageMode === 'recalculate' && !r.queued) { await load(); return; }
     setMode('timeline');
   };
 
-  const handleRecalc = async () => {
-    setActionError(null);
-    setBusy(true);
-    const r = await mutate('/api/daily-plan/recalculate', 'POST', {});
-    setBusy(false);
-    if (!r.ok) { setActionError({ message: r.message, retry: handleRecalc }); return; }
-    if (!r.queued) await load();
+  // Everything before the door is done: tick it all, leave the check at the door.
+  const onReadyToLeave = () => {
+    for (const st of now?.prep ?? []) if (!st.gate) handleComplete(st.id);
   };
 
   const handleFeltHelpful = async (response: string) => {
@@ -649,6 +637,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 
       {!online && <NetworkBanner variant="offline" />}
       {online && queuedCount > 0 && <NetworkBanner variant="queued" queuedCount={queuedCount} />}
+      {online && queuedCount === 0 && !installable && !installed && !installDismissed && onIOS && (
+        <NetworkBanner variant="ios-install" onDismiss={() => { dismissInstall(); setInstallDismissed(true); }} />
+      )}
       {online && queuedCount === 0 && installable && !installed && !installDismissed && (
         <NetworkBanner
           variant="install"
@@ -786,23 +777,12 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
         </div>
       )}
 
-      {!ended && mode === 'declare' && (
-        <StateDeclaration
-          voice={v}
-          steps={(data?.time_blocks ?? []).filter(b => b.status === 'pending' && b.metadata?.role?.type !== 'anchor')}
-          timeFormat={timeFormat}
-          onDeclare={handleDeclare}
-          onClose={() => setMode('timeline')}
-        />
-      )}
-
       {!ended && mode === 'skip' && now && (
         <SkipChooser
           result={now}
           timeFormat={timeFormat}
           onSkip={handleSkipMany}
           onNotGoing={handleNotGoing}
-          onRebuild={() => { setMode('timeline'); handleRecalc(); }}
           onClose={() => setMode('timeline')}
         />
       )}
@@ -815,12 +795,11 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
                 What can I skip?
               </Button>
             )}
-            <Button variant="quiet" hint="state" onClick={() => setMode('declare')}>
-              {copy.declareButton[v]}
-            </Button>
-            <Button variant="quiet" hint={busy ? '…' : 'now'} onClick={() => { if (!busy) handleRecalc(); }}>
-              {copy.recalcButton[v]}
-            </Button>
+            {now && now.anchor && now.phase === 'toward-anchor' && now.prep.some(st => !st.gate) && (
+              <Button variant="quiet" hint="all done" onClick={onReadyToLeave}>
+                I’m ready, just need to leave
+              </Button>
+            )}
           </div>
 
           <details className="tv-now-day">
@@ -881,48 +860,6 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 const DECLARABLE_STATES = ['starting_day', 'ready_for_anchor', 'mid_chain', 'at_anchor', 'missed_it', 'just_checking'] as const;
-
-function StateDeclaration({ voice, steps, timeFormat, onDeclare, onClose }: {
-  voice: Register;
-  steps: TimeBlock[];
-  timeFormat: TimeFormat;
-  onDeclare: (state: string, selectedStepId?: string) => void;
-  onClose: () => void;
-}) {
-  const sd = copy.stateDeclaration;
-  const [pickingStep, setPickingStep] = useState(false);
-  return (
-    <div className="tv-prompt" role="dialog" aria-label="state declaration">
-      <div className="tv-prompt__header">
-        <div className="tv-label">state · for chain padding only</div>
-        <button className="tv-close" onClick={pickingStep ? () => setPickingStep(false) : onClose}>{pickingStep ? 'back' : 'close'}</button>
-      </div>
-      <h2 className="tv-prompt__title">{pickingStep ? sd.stepPicker[voice] : sd.title[voice]}</h2>
-      {!pickingStep && <p className="tv-prompt__caption">{sd.caption[voice]}</p>}
-      <div className="tv-actions">
-        {pickingStep
-          ? steps.map(step => (
-              <button key={step.id} className="tv-btn" onClick={() => onDeclare('mid_chain', step.id)}>
-                <span style={{ fontFamily: 'var(--serif)', fontSize: 16 }}>{step.activityName}</span>
-                <span className="tv-btn__hint">{formatTime(step.startTime, timeFormat)}</span>
-              </button>
-            ))
-          : DECLARABLE_STATES
-              .filter(state => state !== 'mid_chain' || steps.length > 0)
-              .map(state => (
-                <button
-                  key={state}
-                  className="tv-btn"
-                  onClick={() => (state === 'mid_chain' ? setPickingStep(true) : onDeclare(state))}
-                >
-                  <span style={{ fontFamily: 'var(--serif)', fontSize: 16 }}>{sd.options[state][voice]}</span>
-                  <span className="tv-btn__hint">{state === 'mid_chain' ? 'pick step →' : state.replace(/_/g, ' ')}</span>
-                </button>
-              ))}
-      </div>
-    </div>
-  );
-}
 
 function FeltHelpfulView({ voice, onAnswer, onClose }: {
   voice: Register;

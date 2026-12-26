@@ -26,6 +26,7 @@ How it works:
 - [Support](${u("/support")}): how it's funded
 - [Share](${u("/share")}): send it to someone
 - [Feedback](${u("/feedback")}): tell the maker what to change, no account needed
+- [Privacy](${u("/privacy")}): what is stored, where, and how to delete it
 
 ## Optional
 - [Sign in or create an account](${u("/login")})

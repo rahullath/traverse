@@ -16,7 +16,7 @@ if (user) {
   const prefs = (preferences ?? {}) as Record<string, unknown>;
   const rawTheme = prefs.theme as string | undefined;
   theme = rawTheme === 'lamp' ? 'lamp' : 'daylight';
-  density = prefs.density === 'roomy' ? 'roomy' : 'standard';
+  density = 'standard';
   motion = prefs.motion !== 'off';
 }
 ---

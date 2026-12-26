@@ -750,7 +750,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
           />
           <button className="tv-btn tv-btn--quiet" onClick={() => setMode('empty')}>
             <span>Nothing fixed {dayLabel}</span>
-            <span className="tv-btn__hint">go to anchor-less</span>
+            <span className="tv-btn__hint">just your chain</span>
           </button>
         </PlanStep>
       )}

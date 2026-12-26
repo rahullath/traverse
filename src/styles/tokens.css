@@ -720,8 +720,13 @@ body .tv-app .tv-landing__links a { padding: 10px 0; min-width: 0; min-height: 0
 /* — Plan → build your chain — */
 .tv-starter { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0; }
 .tv-starter__group { gap: var(--space-2); }
-.tv-starter__card { flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
-.tv-starter__card > span:first-child { width: 100%; }
+.tv-starter__line { display: flex; align-items: stretch; gap: 6px; }
+.tv-starter__card { flex: 1; text-align: left; }
+.tv-starter__info { flex: none; width: 40px; border: 1px solid var(--rule); background: transparent; color: var(--ink-mute); font-family: var(--mono); font-size: 13px; cursor: pointer; }
+.tv-starter__info[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.tv-starter__row .tv-starter__why { margin: 6px 0 4px; }
+.tv-starter__keystone { display: grid; gap: 6px; margin: var(--space-4) 0 var(--space-2); }
+.tv-starter__keystone select { max-width: 280px; appearance: auto; -webkit-appearance: menulist; border: 1px solid var(--rule-strong); padding: 8px; }
 .tv-starter__name { flex: 1; font-family: var(--serif); font-size: 16px; }
 .tv-starter__why { font-size: 13px; line-height: 1.4; color: var(--ink-soft); padding-left: calc(14px + var(--space-3)); white-space: normal; }
 .tv-starter__small { padding-left: calc(14px + var(--space-3)); white-space: normal; }
@@ -843,3 +848,16 @@ body .tv-app .tv-daykind__pick button[aria-pressed="true"] { color: var(--paper)
 .tv-plan-anchors__summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--ink-mute); }
 body .tv-app .tv-plan-anchors__repeat input[type="checkbox"] { appearance: auto !important; -webkit-appearance: checkbox !important; width: 16px !important; height: 16px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; accent-color: var(--ink); }
 .tv-sendmsg { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; }
+
+/* — Report a problem: a small "!" in the top corner of app pages — */
+.tv-report { position: fixed; top: 10px; right: 10px; z-index: 1000; width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--ink-mute); cursor: pointer; }
+.tv-report:hover, .tv-report[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.tv-app .tv-head { padding-right: 40px; }
+.tv-report__panel { position: fixed; top: 52px; right: 10px; z-index: 1001; isolation: isolate; width: min(340px, calc(100vw - 20px)); display: grid; gap: 8px;
+  padding: var(--space-4); background: var(--paper); border: 1px solid var(--rule-strong); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+.tv-report__text { width: 100%; resize: vertical; font: inherit; border: 1px solid var(--rule-strong); padding: 8px; background: transparent; color: var(--ink); }
+.tv-report__actions { display: flex; gap: 8px; }
+.tv-report__actions .tv-btn { flex: 1; }
+body .tv-app .tv-report__panel[role="dialog"] { background: var(--paper) !important; border: 1px solid var(--rule-strong) !important; }
+body .tv-app .tv-report__text { border: 1px solid var(--rule-strong) !important; }

@@ -23,7 +23,7 @@ function StepRow({ step, onDone, onSkip, onSmall }: { step: StepView; onDone: ()
       <div className="tv-block__body">
         <div className="tv-block__name">{step.name}</div>
         <div className="tv-block__meta">
-          {step.shrunk ? 'small version · still counts' : step.tier === 'keystone' ? 'keystone' : step.tier === 'optional' ? 'if there’s time' : 'chain'}
+          {step.shrunk ? 'small version · still counts' : step.gate ? 'before you go' : step.tier === 'keystone' ? 'keystone' : step.tier === 'optional' ? 'if there’s time' : 'chain'}
         </div>
         {step.why && !step.shrunk && <div className="tv-ui-s tv-now-small">{step.why}</div>}
       </div>
@@ -32,7 +32,7 @@ function StepRow({ step, onDone, onSkip, onSmall }: { step: StepView; onDone: ()
         {step.small && onSmall && (
           <button className="tv-close" onClick={onSmall} aria-label={`smaller: ${step.small.name}`} title={step.small.name}>smaller</button>
         )}
-        <button className="tv-close" onClick={onSkip}>skip</button>
+        {!step.gate && <button className="tv-close" onClick={onSkip}>skip</button>}
       </div>
     </article>
   );
@@ -369,7 +369,6 @@ export function SkipChooser({
   timeFormat,
   onSkip,
   onNotGoing,
-  onRebuild,
   onClose,
 }: {
   result: NowResult;
@@ -377,7 +376,6 @@ export function SkipChooser({
   /** Steps to skip, and steps to do the small version of. */
   onSkip: (ids: string[], smallIds?: string[]) => void;
   onNotGoing: () => void;
-  onRebuild: () => void;
   onClose: () => void;
 }) {
   const shortfall = result.shortfall;
@@ -405,8 +403,6 @@ export function SkipChooser({
   }, []);
   const [shrinking, setShrinking] = useState<Set<string>>(initialSmall);
   const [picked, setPicked] = useState<Set<string>>(initialSkip);
-  const optional = result.prep.filter(s => s.tier === 'optional');
-  const necessary = result.prep.filter(s => s.tier !== 'optional');
   const skipping = result.prep.filter(s => picked.has(s.id)).reduce((t, s) => t + s.minutes, 0);
   const saving = shrinkable.filter(s => shrinking.has(s.id) && !picked.has(s.id)).reduce((t, s) => t + smallSaves(s), 0);
   const short = shortfall?.minutesShort ?? 0;
@@ -428,19 +424,37 @@ export function SkipChooser({
       return next;
     });
 
-  const Row = ({ s }: { s: StepView }) => (
-    <button
-      className={`tv-btn tv-btn--quiet tv-now-pick${picked.has(s.id) ? ' tv-now-pick--on' : ''}`}
-      aria-pressed={picked.has(s.id)}
-      onClick={() => toggle(s.id)}
-    >
-      <span>
-        <span className="tv-now-pick__box" aria-hidden="true">{picked.has(s.id) ? '×' : ''}</span>
-        {s.name}
-      </span>
-      <span className="tv-btn__hint">{s.minutes}m{s.tier === 'keystone' ? ' · keystone' : ''}</span>
-    </button>
-  );
+  // One row per step. A tap moves it along: its small version first (the
+  // step still counts), then skip, then back. Steps without a small version
+  // go straight to skip.
+  const cycle = (s: StepView) => {
+    const small = shrinking.has(s.id) && !picked.has(s.id);
+    if (picked.has(s.id)) { toggle(s.id); if (shrinking.has(s.id)) toggleSmall(s.id); return; }
+    if (s.small && !small) { toggleSmall(s.id); return; }
+    toggle(s.id);
+  };
+  const Row = ({ s }: { s: StepView }) => {
+    const skip = picked.has(s.id);
+    const small = !skip && shrinking.has(s.id) && !!s.small;
+    return (
+      <button
+        className={`tv-btn tv-btn--quiet tv-now-pick${skip || small ? ' tv-now-pick--on' : ''}`}
+        aria-pressed={skip || small}
+        aria-label={`${s.name}: ${skip ? 'skipping' : small ? `small version, ${s.small!.name}` : 'keeping'}`}
+        onClick={() => cycle(s)}
+      >
+        <span>
+          <span className="tv-now-pick__box" aria-hidden="true">{skip ? '×' : small ? '↓' : ''}</span>
+          {skip ? <s>{s.name}</s> : small ? <>{s.small!.name} <span className="tv-ui-s">instead of {s.name.toLowerCase()}</span></> : s.name}
+        </span>
+        <span className="tv-btn__hint">
+          {skip ? `skip · ${s.minutes}m back` : small ? `${s.small!.minutes}m · saves ${smallSaves(s)}m` : `${s.minutes}m${s.tier === 'keystone' ? ' · keystone' : ''}${s.small ? ' · tap for smaller' : ''}`}
+        </span>
+      </button>
+    );
+  };
+  const steps = result.prep.filter(s => !s.gate);
+  const essentialSkipped = !shortfall && steps.some(s => picked.has(s.id) && s.tier !== 'optional');
 
   return (
     <div className="tv-prompt" role="dialog" aria-label="choose what to skip">
@@ -451,39 +465,19 @@ export function SkipChooser({
         <button className="tv-close" onClick={onClose}>back</button>
       </div>
       <h2 className="tv-prompt__title">{shrinkable.length ? 'What can be smaller, or go, today?' : 'What’s okay to skip today?'}</h2>
-      <p className="tv-prompt__caption">Nothing changes unless you tick it. Suggestions are only suggestions.</p>
+      <p className="tv-prompt__caption">
+        {shortfall
+          ? 'Small versions are picked first, because the step still counts. Tap a step to change it.'
+          : 'There’s time for all of it today. Tap a step for its small version, tap again to skip it.'}
+      </p>
 
-      {shrinkable.length > 0 && (
-        <section className="tv-actions">
-          <div className="tv-label">small version · the step still counts</div>
-          {shrinkable.map(s => (
-            <button
-              key={s.id}
-              className={`tv-btn tv-btn--quiet tv-now-pick${shrinking.has(s.id) ? ' tv-now-pick--on' : ''}`}
-              aria-pressed={shrinking.has(s.id)}
-              onClick={() => toggleSmall(s.id)}
-            >
-              <span>
-                <span className="tv-now-pick__box" aria-hidden="true">{shrinking.has(s.id) ? '✓' : ''}</span>
-                {s.small!.name}
-              </span>
-              <span className="tv-btn__hint">for {s.name.toLowerCase()} · saves {smallSaves(s)}m</span>
-            </button>
-          ))}
-        </section>
-      )}
-
-      {optional.length > 0 && (
-        <section className="tv-actions">
-          <div className="tv-label">if there’s time</div>
-          {optional.map(s => <Row key={s.id} s={s} />)}
-        </section>
-      )}
-      {necessary.length > 0 && (
-        <section className="tv-actions">
-          <div className="tv-label">usually needed · only if you’re sure</div>
-          {necessary.map(s => <Row key={s.id} s={s} />)}
-        </section>
+      <section className="tv-actions">
+        {steps.map(s => <Row key={s.id} s={s} />)}
+      </section>
+      {essentialSkipped && (
+        <p className="tv-ui-s" style={{ margin: 0 }}>
+          There’s time for these. Skipping is still fine if today needs it; leaving the house stays.
+        </p>
       )}
 
       <p className="tv-ui-s" style={{ margin: 0 }}>
@@ -516,9 +510,6 @@ export function SkipChooser({
             </button>
           </>
         )}
-        <button className="tv-btn tv-btn--ghost" onClick={onRebuild}>
-          <span>Rebuild from now</span><span className="tv-btn__hint">→</span>
-        </button>
       </div>
     </div>
   );

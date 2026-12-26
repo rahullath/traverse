@@ -55,6 +55,7 @@ export class RouteClassifier {
     "/llms.txt",
     "/share",
     "/feedback",
+    "/privacy",
   ];
 
   /**

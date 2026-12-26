@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "../../lib/auth/context";
 import { authClient } from "../../lib/auth/config";
 import { mapSupabaseError } from "../../lib/auth/errors";
+import { syncSessionWithServer } from "../../lib/auth/session-sync";
 import type { OAuthProvider } from "../../lib/auth/types";
 import { Display, Label, Prose, Seg } from "../tv";
 
@@ -88,17 +89,58 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
   const [localError, setLocalError] = useState<string | null>(null);
   const [confirmSent, setConfirmSent] = useState(false);
 
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      window.location.href = redirectTo;
+  // The server reads the session from a cookie the browser sets by posting
+  // it. Leave only once that has landed, or the next page sends us back here.
+  const goOn = async (to: string) => {
+    const { data } = await authClient.auth.getSession();
+    if (data.session && !(await syncSessionWithServer(data.session))) {
+      setStatus("idle");
+      setLocalError("Signed in, but this device couldn’t reach the server. Check your connection and try again.");
+      return;
     }
+    window.location.href = to;
+  };
+
+  // Coming back from Google (back button, closed tab, cancelled): the browser
+  // can restore this page as it was, buttons still "loading". Reset them, and
+  // say plainly if the last try didn't finish.
+  useEffect(() => {
+    const reset = () => { setOauthLoading(null); setStatus((s) => (s === "loading" ? "idle" : s)); };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) reset(); };
+    const onVisible = () => { if (document.visibilityState === "visible") reset(); };
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVisible);
+    const why = new URLSearchParams(window.location.search).get("error");
+    if (why) {
+      setLocalError(why === "oauth_failed" ? "Google sign-in was cancelled or didn’t finish. Try again whenever you like." : "Signing in didn’t finish. Try again.");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    return () => { window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
+
+  // Signed in on this device: go on. But if the server just sent us back here
+  // (its copy of the session is gone), going on again would loop forever.
+  // Then forget the stale copy and ask to sign in again.
+  const handled = React.useRef(false);
+  useEffect(() => {
+    if (!isAuthenticated || !user || handled.current) return;
+    handled.current = true;
+    const KEY = "traverse.login-bounce";
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(KEY)) || 0; } catch { /* private mode */ }
+    if (Date.now() - last < 15_000) {
+      try { sessionStorage.removeItem(KEY); } catch { /* noop */ }
+      void authClient.auth.signOut({ scope: "local" });
+      setLocalError("Your session ran out. Sign in again and you’ll be straight back.");
+      return;
+    }
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch { /* noop */ }
+    void goOn(redirectTo);
   }, [isAuthenticated, user, redirectTo]);
 
   useEffect(() => {
     if (status !== "success") return;
-    const t = setTimeout(() => {
-      window.location.href = mode === "signup" ? "/onboarding" : redirectTo;
-    }, 1400);
+    const t = setTimeout(() => { void goOn(mode === "signup" ? "/onboarding" : redirectTo); }, 1400);
     return () => clearTimeout(t);
   }, [status, mode, redirectTo]);
 
@@ -358,7 +400,7 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
 
             <p className="tv-foot-note">
               Your account keeps your chain, plans and places across devices. Nothing here is sold or shared, and there
-              are no ads or tracking.
+              are no ads or tracking. <a href="/privacy" className="tv-inline-link">What’s kept</a>.
             </p>
           </React.Fragment>
         )}

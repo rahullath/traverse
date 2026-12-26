@@ -98,28 +98,25 @@ describe('ChainEditor — building a chain from cards', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('someone with no chain builds one: what has to be true → keystone → the chain', async () => {
+  it('someone with no chain builds one on one screen: usual steps ticked, keystone guessed', async () => {
     render(<ChainEditor saveDelay={0} />);
     // No chain yet: it opens straight on the suggestions, nothing to read first.
-    expect(await screen.findByText('What has to be true when you walk out the door?')).toBeTruthy();
+    expect(await screen.findByText('What do you do between waking up and leaving?')).toBeTruthy();
     expect(screen.queryByDisplayValue('Feed cat')).toBeNull();
-    // Reasons are on the cards.
+    // The usual ones come ticked.
+    expect(screen.getByRole('button', { name: /^Shower/ }).getAttribute('aria-pressed')).toBe('true');
+    // Reasons are behind a small "?", not written out.
+    expect(screen.queryByText(/Clothes tell your brain the day has started/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'why get dressed' }));
     expect(screen.getByText(/Clothes tell your brain the day has started/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Pack your bag/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Get dressed/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Wash face/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Shower/ }));
+    // Untick what this person doesn't do.
+    for (const n of [/^Drink a glass of water/, /^Brush teeth/, /^Eat something/]) fireEvent.click(screen.getByRole('button', { name: n }));
     // With a shower, the face wash is its small version, not a step of its own.
-    expect(screen.getByText(/Wash face: part of the shower/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Next/ }));
-
-    expect(screen.getByText('Which one makes the rest easier once it’s done?')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Shower/ }));
-    fireEvent.click(screen.getByRole('button', { name: /That one/ }));
-
-    expect(screen.getByText('About 35 minutes.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Use this chain/ }));
+    expect(screen.getByText(/: the small version of the shower/i)).toBeTruthy();
+    // The keystone is guessed: the shower.
+    expect((screen.getByLabelText('keystone') as HTMLSelectElement).value).toBe('shower');
+    fireEvent.click(screen.getByRole('button', { name: /Save my chain/ }));
 
     await waitFor(() => expect(puts.length).toBeGreaterThan(0));
     const saved = puts.at(-1).routine;
