@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { weatherOn, setWeatherOn } from '@/lib/now/weather';
+import { weatherOn, setWeatherOn, searchTown, type Town } from '@/lib/now/weather';
 import { loadPlace, savePlace } from '@/lib/now/local-store';
 import { giveLinks } from '@/lib/donate';
 import { sourceUrl, licenceUrl } from '@/lib/site';
@@ -15,30 +15,75 @@ import { DOSE_PRESETS, MAX_DOSES, newDoseId, type Dose } from '@/lib/meds';
  * Weather, opt-in and on this device only. It needs the rough place daylight
  * uses; turning it on asks for one if there isn't one yet.
  */
+function isIOS() {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 function WeatherSetting() {
   const [on, setOn] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [town, setTown] = useState('');
+  const [towns, setTowns] = useState<Town[] | null>(null);
+  const [finding, setFinding] = useState(false);
   useEffect(() => setOn(weatherOn()), []);
+  const done = () => { setWeatherOn(true); setOn(true); setNote(null); setTowns(null); setAsking(false); };
+  const askTown = (why: string) => { setNote(why); setAsking(true); };
   const turnOn = () => {
-    const done = () => { setWeatherOn(true); setOn(true); setNote(null); };
     if (loadPlace()) return done();
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      setNote('This browser can’t share a rough location, so weather can’t work here.');
-      return;
+      return askTown('This browser can’t share a location. Type your town instead.');
     }
+    setNote('Asking for your rough location…');
     navigator.geolocation.getCurrentPosition(
       pos => { savePlace({ lat: pos.coords.latitude, lon: pos.coords.longitude }); done(); },
-      () => setNote('No location shared, so weather stays off. That’s fine.'),
+      err => askTown(err.code === 1
+        ? isIOS()
+          ? 'Location is off for this site. To allow it: Settings › Privacy & Security › Location Services › Safari Websites › While Using. Or just type your town.'
+          : 'Location wasn’t shared. You can allow it in your browser’s site settings, or just type your town.'
+        : 'Couldn’t get a location just now. Type your town instead.'),
       { enableHighAccuracy: false, maximumAge: 7 * 24 * 60 * 60_000, timeout: 15_000 },
     );
+  };
+  const find = async () => {
+    setFinding(true);
+    try {
+      const found = await searchTown(town);
+      setTowns(found);
+      if (!found.length) setNote('No town by that name. Try a nearby city.');
+    } catch {
+      setNote('Couldn’t look that up just now. Try again in a bit.');
+    } finally {
+      setFinding(false);
+    }
   };
   return (
     <section aria-label="weather">
       <Setting name="Weather"
-        hint="Rain, snow, ice, strong wind or heat around when you leave, on Today. When on, this device asks Open-Meteo, a free weather service, for the forecast at your rough location (to about 10 km), about once an hour. It never goes to us, and nothing is kept."
+        hint="One line on Today if rain, snow, ice, wind or heat is due around when you leave. Your device asks Open-Meteo, a free weather service, for your rough area (about 10 km). It never comes to us."
         control={<Seg value={on ? 'on' : 'off'} options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]}
-          onChange={(v) => { if (v === 'on') turnOn(); else { setWeatherOn(false); setOn(false); } }} />} />
-      {note && <p className="tv-ui-s" style={{ margin: '0 0 8px', color: 'var(--ink-soft)' }}>{note}</p>}
+          onChange={(v) => { if (v === 'on') turnOn(); else { setWeatherOn(false); setOn(false); setAsking(false); setNote(null); } }} />} />
+      {note && <p className="tv-ui-s" role="status" style={{ margin: '0 0 8px', color: 'var(--ink-soft)' }}>{note}</p>}
+      {asking && !on && (
+        <form className="tv-chain__line" style={{ marginBottom: 8 }} onSubmit={e => { e.preventDefault(); void find(); }}>
+          <input className="tv-field__input tv-chain__name" aria-label="your town" placeholder="Your town or city"
+            value={town} onChange={e => setTown(e.target.value)} />
+          <button type="submit" className="tv-btn tv-btn--quiet tv-inline-btn" disabled={town.trim().length < 2 || finding}>
+            {finding ? '…' : 'Find'}
+          </button>
+        </form>
+      )}
+      {asking && !on && towns && towns.length > 0 && (
+        <div className="tv-actions" style={{ marginBottom: 8 }}>
+          {towns.map(t => (
+            <button key={`${t.lat},${t.lon}`} type="button" className="tv-btn tv-btn--quiet"
+              onClick={() => { savePlace({ lat: t.lat, lon: t.lon }); done(); }}>
+              <span>{t.name}</span><span className="tv-btn__hint">{t.area}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -139,26 +184,22 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
   };
   const [theme, setTheme] = useState<Theme>(initTheme);
   const [motion, setMotion] = useState<Motion>(initMotion);
-  const [density, setDensity] = useState<Density>(initDensity);
-  const [voice, setVoice] = useState<Voice>(initVoice);
-  const [timeFormat, setTimeFormat] = useState<TimeFormat>(initTimeFormat);
-  const [anchorless, setAnchorless] = useState<Anchorless>(initAnchorless);
   const [deleting, setDeleting] = useState(false);
 
   return (
-    <Page theme={theme} density={density} motion={motion === 'full'} active="settings">
+    <Page theme={theme} density={initDensity} motion={motion === 'full'} active="settings">
       <header className="tv-head">
         <div className="tv-head__date">comfort & focus</div>
         <div className="tv-head__clock">settings</div>
       </header>
 
-      <h1 className="tv-display" style={{ fontSize: 28 }}>How should the app feel today?</h1>
+      <h1 className="tv-display" style={{ fontSize: 28 }}>Settings</h1>
       <p className="tv-prose">
-        These settings sync to your account so they follow you across devices. No analytics, no behavioural model, just comfort preferences.
+        These follow you across devices. Nothing here is analysed.
       </p>
 
       <section>
-        <div className="tv-label" style={{ paddingTop: 8, paddingBottom: 4 }}>sensory</div>
+        <div className="tv-label" style={{ paddingTop: 8, paddingBottom: 4 }}>look</div>
 
         <Setting name="Theme" hint="Paper-light is the default. Lamp is a low-stim warm dark, not pure black."
           control={
@@ -166,39 +207,6 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
               onChange={(v) => { setTheme(v as Theme); save({ theme: v }); }} />
           } />
 
-        <Setting name="Motion" hint="Animations are already minimal. You can remove them entirely."
-          control={
-            <Seg value={motion} options={[{ value: 'full', label: 'Subtle' }, { value: 'off', label: 'None' }]}
-              onChange={(v) => { setMotion(v as Motion); save({ motion: v }); }} />
-          } />
-
-        <Setting name="Density" hint="Roomy if you find dense text overwhelming."
-          control={
-            <Seg value={density} options={[{ value: 'roomy', label: 'Roomy' }, { value: 'standard', label: 'Standard' }]}
-              onChange={(v) => { setDensity(v as Density); save({ density: v }); }} />
-          } />
-      </section>
-
-      <section>
-        <div className="tv-label" style={{ paddingTop: 16, paddingBottom: 4 }}>language</div>
-
-        <Setting name="Voice" hint="How the app phrases things. Plain is default. Clinical is for clinicians or coregulators. Warm is more personable."
-          control={
-            <Seg value={voice} options={[{ value: 'plain', label: 'Plain' }, { value: 'clinical', label: 'Clinical' }, { value: 'warm', label: 'Warm' }]}
-              onChange={(v) => { setVoice(v as Voice); save({ voice: v }); }} />
-          } />
-
-        <Setting name="Time format" hint="Clock numbers can be hard to feel. Chunks (morning / afternoon) match how time blindness perceives the day."
-          control={
-            <Seg value={timeFormat} options={[{ value: 'clock', label: 'Clock' }, { value: 'chunks', label: 'Chunks' }]}
-              onChange={(v) => { setTimeFormat(v as TimeFormat); save({ timeFormat: v }); }} />
-          } />
-
-        <Setting name="Anchor-less days" hint="When you open the app without a fixed event in mind."
-          control={
-            <Seg value={anchorless} options={[{ value: 'choice', label: 'Ask me' }, { value: 'suggest', label: 'Suggest' }, { value: 'refuse', label: 'Rest' }]}
-              onChange={(v) => { setAnchorless(v as Anchorless); save({ anchorless: v }); }} />
-          } />
       </section>
 
       <section id="rhythm" aria-label="your rhythm" data-tour-target="rhythm">

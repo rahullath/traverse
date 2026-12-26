@@ -134,3 +134,17 @@ export async function loadForecast(place: { lat: number; lon: number }, now = ne
   }
   return parseForecast(json);
 }
+
+export interface Town { name: string; area: string; lat: number; lon: number }
+
+/** Find a town by name (Open-Meteo's free place search, from the browser). For people who'd rather not share location. */
+export async function searchTown(query: string, fetcher: typeof fetch = fetch): Promise<Town[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const r = await fetcher(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error(String(r.status));
+  const json = (await r.json()) as { results?: Array<{ name?: string; admin1?: string; country?: string; latitude?: number; longitude?: number }> };
+  return (json.results ?? [])
+    .filter(t => typeof t.latitude === 'number' && typeof t.longitude === 'number' && t.name)
+    .map(t => ({ name: t.name!, area: [t.admin1, t.country].filter(Boolean).join(', '), lat: t.latitude!, lon: t.longitude! }));
+}
