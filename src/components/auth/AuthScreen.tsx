@@ -7,6 +7,7 @@ import { mapSupabaseError } from "../../lib/auth/errors";
 import { syncSessionWithServer } from "../../lib/auth/session-sync";
 import type { OAuthProvider } from "../../lib/auth/types";
 import { Display, Label, Prose, Seg } from "../tv";
+import { GuestStart } from "./GuestStart";
 
 // Real marks, drawn as SVG: the Apple logo character only exists on Apple
 // devices and shows as an empty box everywhere else.
@@ -402,6 +403,8 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
               Your account keeps your chain, plans and places across devices. Nothing here is sold or shared, and there
               are no ads or tracking. <a href="/privacy" className="tv-inline-link">What’s kept</a>.
             </p>
+            {/* handled: this page's "signed in, go to Today" step must not race the guest's way in. */}
+            <GuestStart onStart={() => { handled.current = true; }} onReady={() => goOn("/onboarding")} />
           </React.Fragment>
         )}
       </div>

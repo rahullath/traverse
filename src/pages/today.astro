@@ -31,5 +31,5 @@ const meds = parseDoses(prefs.meds) ?? [];
 ---
 
 <Layout title="traverse: today">
-  <TodayPageContent client:load voice={voice} theme={theme} density={density} motion={motion} timeFormat={timeFormat} wakeDefault={wakeDefault} sleepDefault={sleepDefault} sleepNeed={rhythm.hours} rhythmSet={rhythm.set} userKey={user.id} meds={meds} />
+  <TodayPageContent client:load voice={voice} theme={theme} density={density} motion={motion} timeFormat={timeFormat} wakeDefault={wakeDefault} sleepDefault={sleepDefault} sleepNeed={rhythm.hours} rhythmSet={rhythm.set} userKey={user.id} guest={!!user.is_anonymous} meds={meds} />
 </Layout>

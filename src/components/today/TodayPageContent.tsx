@@ -69,6 +69,8 @@ export interface Props {
   rhythmSet?: boolean;
   /** Who is signed in: keeps the device copy of the day per person. */
   userKey?: string;
+  /** Using traverse without a login yet. */
+  guest?: boolean;
   /** Meds at the user's own times (Settings → meds). */
   meds?: Dose[];
 }
@@ -81,16 +83,35 @@ function readCachedDay(user: string | undefined, date: string): CachedDay | null
   const key = cacheKey(user);
   if (!key || typeof localStorage === 'undefined') return null;
   try {
-    const c = JSON.parse(localStorage.getItem(key) ?? 'null') as CachedDay | null;
-    if (!c || c.date !== date) return null;
+    const read = (k: string) => {
+      const c = JSON.parse(localStorage.getItem(k) ?? 'null') as CachedDay | null;
+      return c?.date === date ? c : null;
+    };
+    // Tomorrow's copy, kept last night, is today's by morning: no signal needed.
+    const c = read(key) ?? read(`${key}.next`);
+    if (!c) return null;
     if (c.data !== null && !Array.isArray(c.data?.time_blocks)) return null;
     return c;
   } catch { return null; }
 }
-function writeCachedDay(user: string | undefined, c: CachedDay) {
-  const key = cacheKey(user);
+function writeCachedDay(user: string | undefined, c: CachedDay, next = false) {
+  const base = cacheKey(user);
+  const key = base && next ? `${base}.next` : base;
   if (!key || typeof localStorage === 'undefined') return;
   try { localStorage.setItem(key, JSON.stringify(c)); } catch { /* full or blocked: fine */ }
+}
+
+// The user's own chain, so a day with no copy still opens offline.
+function readCachedRoutine(user: string | undefined): RoutineStep[] | null {
+  if (!user || typeof localStorage === 'undefined') return null;
+  try {
+    const r = JSON.parse(localStorage.getItem(`traverse.routine.${user}`) ?? 'null');
+    return Array.isArray(r) ? r : null;
+  } catch { return null; }
+}
+function writeCachedRoutine(user: string | undefined, r: RoutineStep[]) {
+  if (!user) return;
+  try { localStorage.setItem(`traverse.routine.${user}`, JSON.stringify(r)); } catch { /* full or blocked: fine */ }
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -168,7 +189,7 @@ export default function TodayPage(props: Props) {
   );
 }
 
-function TodayPageContent({ voice, theme, density, motion = true, timeFormat = 'clock', wakeDefault, sleepDefault, sleepNeed, rhythmSet = true, userKey, meds = [] }: Props) {
+function TodayPageContent({ voice, theme, density, motion = true, timeFormat = 'clock', wakeDefault, sleepDefault, sleepNeed, rhythmSet = true, userKey, guest = false, meds = [] }: Props) {
   const [mode, setMode] = useState<Mode>('loading');
   const [data, setData] = useState<MirrorData | null>(null);
   const [clock, setClock] = useState(() => new Date());
@@ -202,6 +223,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [installable, setInstallable] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [installDismissed, setInstallDismissed] = useState(true);
+  const [guestNoted, setGuestNoted] = useState(true);
   const [actionError, setActionError] = useState<{ message: string; retry: () => void } | null>(null);
 
   useEffect(() => {
@@ -221,6 +243,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     const onQueueSize = (e: Event) => setQueuedCount((e as CustomEvent<{ size: number }>).detail?.size ?? 0);
     const onQueueFlushed = (e: Event) => setQueuedCount((e as CustomEvent<{ remaining: number }>).detail?.remaining ?? 0);
     setInstallDismissed(isInstallDismissed());
+    try { setGuestNoted(localStorage.getItem('traverse.guest-noted') === '1'); } catch { /* noop */ }
     const onInstallable = () => setInstallable(true);
     const onInstalled = () => { setInstalled(true); setInstallable(false); };
 
@@ -331,7 +354,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       });
       loaded.current = true;
     } catch {
-      failed();
+      // No signal and no copy of today: the user's chain still works.
+      if (readCachedRoutine(userKey)) setMode(m => (m === 'loading' ? 'no-plan' : m));
+      else failed();
     } finally {
       loading.current = false;
     }
@@ -344,6 +369,13 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   }, [data, userKey]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Back online: once anything ticked offline has been sent, take the server's copy.
+  useEffect(() => {
+    const again = () => { load(); };
+    window.addEventListener('offline-queue-flushed', again);
+    return () => window.removeEventListener('offline-queue-flushed', again);
+  }, [load]);
 
   // Coming back to the tab (phone unlocked, back button, another tab) shows
   // the day as it is now, not as it was when the page was last open.
@@ -366,12 +398,12 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   }, [load, readDevice]);
 
   useEffect(() => {
-    if (mode !== 'no-plan' || routine) return;
+    if (mode === 'loading' || mode === 'error' || routine) return;
     fetch('/api/chain-routine')
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d && Array.isArray(d.routine)) setRoutine(d.routine); })
-      .catch(() => { /* no chain: the open day still works */ });
-  }, [mode, routine]);
+      .then(d => { if (d && Array.isArray(d.routine)) { setRoutine(d.routine); writeCachedRoutine(userKey, d.routine); } })
+      .catch(() => { const kept = readCachedRoutine(userKey); if (kept) setRoutine(kept); });
+  }, [mode, routine, userKey]);
 
 
   // In the evening (or once the day is closed), look at tomorrow.
@@ -393,7 +425,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       .then((d: MirrorData | null) => {
         const wake = d?.plan_wake_time ? new Date(d.plan_wake_time) : null;
         setTomorrowWake(wake && !Number.isNaN(wake.getTime()) ? wake : null);
-        setTomorrow(d && Array.isArray(d.time_blocks) ? d.time_blocks : null);
+        const ok = d && Array.isArray(d.time_blocks);
+        setTomorrow(ok ? d.time_blocks : null);
+        if (ok) writeCachedDay(userKey, { date, data: d }, true);
       })
       .catch(() => setTomorrow(null));
   }, [evening, ended, tomorrow]);
@@ -479,7 +513,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 
   const handleFeltHelpful = async (response: string) => {
     // Best-effort: the day-close signal must never block leaving the screen.
-    await mutate('/api/analytics/felt-helpful', 'POST', { response, date: new Date().toISOString().split('T')[0] });
+    await mutate('/api/analytics/felt-helpful', 'POST', { response, date: dayKey(new Date()) });
     markEnded(true);
     setEnded(true);
     setMode(m => (m === 'helpful' ? (data ? 'timeline' : 'no-plan') : m));
@@ -622,6 +656,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   // Offered whenever there's free time and nothing urgent.
   const canGetStuck = !!now && !now.beforeWake && now.phase !== 'at-anchor' && !now.shortfall &&
     (now.phase === 'open' || (now.slackMinutes ?? 0) > 20);
+  // Said once, and only when there's something worth keeping.
+  const showGuest = guest && !guestNoted && online && queuedCount === 0 && (!!routine?.length || !!data?.time_blocks?.length);
+
   // Free time is free time: buffer and recovery rows are not shown as tasks.
   const dayBlocks = (data?.time_blocks ?? []).filter(
     b => b.activityType !== 'buffer' && b.metadata?.role?.type !== 'recovery',
@@ -637,10 +674,16 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 
       {!online && <NetworkBanner variant="offline" />}
       {online && queuedCount > 0 && <NetworkBanner variant="queued" queuedCount={queuedCount} />}
-      {online && queuedCount === 0 && !installable && !installed && !installDismissed && onIOS && (
+      {showGuest && (
+        <NetworkBanner variant="guest" onIOS={onIOS} onDismiss={() => {
+          try { localStorage.setItem('traverse.guest-noted', '1'); } catch { /* noop */ }
+          setGuestNoted(true);
+        }} />
+      )}
+      {!showGuest && online && queuedCount === 0 && !installable && !installed && !installDismissed && onIOS && (
         <NetworkBanner variant="ios-install" onDismiss={() => { dismissInstall(); setInstallDismissed(true); }} />
       )}
-      {online && queuedCount === 0 && installable && !installed && !installDismissed && (
+      {!showGuest && online && queuedCount === 0 && installable && !installed && !installDismissed && (
         <NetworkBanner
           variant="install"
           onInstall={() => pwaService.promptInstall()}

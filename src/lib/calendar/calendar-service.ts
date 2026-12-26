@@ -224,6 +224,11 @@ export class CalendarService {
           throw new Error(`Unsupported calendar source type: ${source.type}`);
       }
 
+      // Only title and time are kept: that's all Plan's suggestions use, and the
+      // trip is set there. Descriptions and places can hold meeting links,
+      // addresses and other people's words.
+      newEvents = newEvents.map((e) => ({ ...e, description: undefined, location: undefined }));
+
       // Get existing events for this source
       const { data: existingEvents } = await this.db
         .from("calendar_events")
@@ -246,10 +251,10 @@ export class CalendarService {
           if (this.hasEventChanged(existingEvent, newEvent)) {
             const updatePayload: TablesUpdate<"calendar_events"> = {
               title: newEvent.title,
-              description: newEvent.description,
+              description: null,
               start_time: toIso(newEvent.start_time),
               end_time: toIso(newEvent.end_time),
-              location: newEvent.location,
+              location: null,
               event_type: newEvent.event_type,
               flexibility: newEvent.flexibility,
               importance: newEvent.importance,
@@ -270,10 +275,10 @@ export class CalendarService {
             user_id: newEvent.user_id,
             source_id: newEvent.source_id,
             title: newEvent.title,
-            description: newEvent.description,
+            description: null,
             start_time: toIso(newEvent.start_time),
             end_time: toIso(newEvent.end_time),
-            location: newEvent.location,
+            location: null,
             event_type: newEvent.event_type,
             flexibility: newEvent.flexibility,
             importance: newEvent.importance,

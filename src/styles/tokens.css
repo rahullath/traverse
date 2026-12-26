@@ -861,3 +861,6 @@ body .tv-app .tv-plan-anchors__repeat input[type="checkbox"] { appearance: auto 
 .tv-report__actions .tv-btn { flex: 1; }
 body .tv-app .tv-report__panel[role="dialog"] { background: var(--paper) !important; border: 1px solid var(--rule-strong) !important; }
 body .tv-app .tv-report__text { border: 1px solid var(--rule-strong) !important; }
+
+/* — Guest: a plain text link at the bottom of sign-in, not a button — */
+body .tv-app .tv-guest__open { background: none; border: 0; padding: 0; min-height: 0; min-width: 0; font: inherit; color: var(--accent) !important; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

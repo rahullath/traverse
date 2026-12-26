@@ -16,8 +16,8 @@ const theme = rawTheme === 'lamp' ? 'lamp' as const : 'daylight' as const;
 const density = 'standard' as const;
 const motion = prefs.motion !== 'off';
 // Google gets a Connect button once its keys are set; everything else is a link.
-// (Outlook sign-in isn't offered: Microsoft's app registration needs a paid Azure
-// account. Outlook calendars come in by their ICS link.)
+// (Outlook sign-in isn't offered: Microsoft's app registration needs an Azure
+// account with a card. Outlook calendars come in by their ICS link.)
 const providers = { google: googleCalendar.configured };
 ---
 
