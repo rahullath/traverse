@@ -83,7 +83,15 @@ The core of Today. Today asks `/api/daily-plan/mirror?date=` with the user's loc
 
 ### Settings and reporting
 
-Settings holds only things that visibly change something: theme, your rhythm, meds, weather, calendar, travel, account. Calendar is one "Connect Google Calendar" button (when `GOOGLE_CLIENT_ID`/`SECRET` are set) plus "paste a link", with numbered steps per place (Google, Outlook, iPhone, timetable) and `wrongLinkHint` catching web-page links pasted instead of ICS ones. Outlook sign-in isn't offered (Microsoft's app registration needs a paid Azure account); Outlook comes in by its ICS link. (Density, voice, time format, anchor-less days and motion were removed; their stored values are ignored.) Weather asks for location; if it's refused (iOS often refuses without asking) it explains how to allow it and offers "type your town" (Open-Meteo place search, from the browser). Every app page has a small "!" in the top corner (`components/tv/ReportProblem.tsx`) that posts a `problem` to `/api/feedback` with the page path. On iPhone/iPad Today shows a one-time "add to home screen" hint; elsewhere the browser's install prompt is used.
+Settings holds only things that visibly change something: theme, your rhythm, meds, weather, calendar, travel, account. Calendar is one "Connect Google Calendar" button (when `GOOGLE_CLIENT_ID`/`SECRET` are set) plus "paste a link", with numbered steps per place (Google, Outlook, iPhone, timetable) and `wrongLinkHint` catching web-page links pasted instead of ICS ones. Outlook sign-in isn't offered (Microsoft's app registration needs an Azure account with a card on file); Outlook comes in by its ICS link. (Density, voice, time format, anchor-less days and motion were removed; their stored values are ignored.) Weather asks for location; if it's refused (iOS often refuses without asking) it explains how to allow it and offers "type your town" (Open-Meteo place search, from the browser). Every app page has a small "!" in the top corner (`components/tv/ReportProblem.tsx`) that posts a `problem` to `/api/feedback` with the page path. On iPhone/iPad Today shows a one-time "add to home screen" hint; elsewhere the browser's install prompt is used.
+
+### Guests
+
+"Try it without an account" at the bottom of sign-in (`GuestStart.tsx`, `src/lib/auth/guest.ts`) uses Supabase anonymous sign-in: a real private account with no email, so RLS and saving work unchanged. It only shows when anonymous sign-ins are on in Supabase. A guest adds a login in Settings › account (`GuestAccount.tsx`; same user id, nothing moves; Google needs "manual linking" on in Supabase). Guests have no "Sign out" (there'd be no way back in), and Today mentions adding a login once. `user.email` is empty for guests: never assume it.
+
+### Offline
+
+The service worker (`public/sw.js`) keeps the last `/today` page (dropped when a signed-out page loads) and hashed assets; everything else offline gets `public/offline.html`. Today reads the device's copy of the day, tomorrow's copy kept the evening before, or the user's chain (`traverse.routine.<user>`). Ticks go through the queue in `public/sw-register.js`. Plan and Settings need a connection. Never cache `/api/`.
 
 ### First run
 

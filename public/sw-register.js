@@ -182,6 +182,16 @@
     window.addEventListener("load", async () => {
       try {
         await navigator.serviceWorker.register("/sw.js");
+        // Let everything this page used be kept, including what loaded before
+        // the worker was in charge, so Today opens offline.
+        const ready = await navigator.serviceWorker.ready;
+        setTimeout(() => {
+          const urls = performance
+            .getEntriesByType("resource")
+            .map((e) => e.name)
+            .filter((u) => u.startsWith(location.origin + "/_astro/"));
+          ready.active?.postMessage({ type: "KEEP", urls, today: location.pathname === "/today" });
+        }, 3000);
       } catch {
         // noop
       }

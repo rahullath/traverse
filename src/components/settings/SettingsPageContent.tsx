@@ -5,6 +5,8 @@ import { giveLinks } from '@/lib/donate';
 import { sourceUrl, licenceUrl } from '@/lib/site';
 import { Page, Setting, Seg, Card, Button, HelpCard, resetTour } from '@/components/tv';
 import { SLEEP_CHOICES, hoursBefore, type Rhythm } from '@/lib/rhythm';
+import { forgetDay } from '@/lib/pwa/forget';
+import { GuestAccount } from './GuestAccount';
 import { DOSE_PRESETS, MAX_DOSES, newDoseId, type Dose } from '@/lib/meds';
 
 /**
@@ -150,6 +152,8 @@ type Anchorless = 'choice' | 'suggest' | 'refuse';
 
 export interface Props {
   email: string;
+  /** Set for someone using traverse without a login yet. */
+  guest?: { name: string; google: boolean } | null;
   theme: Theme;
   motion: Motion;
   density: Density;
@@ -172,7 +176,7 @@ function save(patch: Record<string, unknown>) {
   }).catch(() => {});
 }
 
-export default function SettingsPageContent({ email, theme: initTheme, motion: initMotion, density: initDensity, voice: initVoice, timeFormat: initTimeFormat, anchorless: initAnchorless, rhythm: initRhythm = { wake: '08:00', hours: 8 }, rhythmSaved = false, meds: initMeds = [] }: Props) {
+export default function SettingsPageContent({ email, guest = null, theme: initTheme, motion: initMotion, density: initDensity, voice: initVoice, timeFormat: initTimeFormat, anchorless: initAnchorless, rhythm: initRhythm = { wake: '08:00', hours: 8 }, rhythmSaved = false, meds: initMeds = [] }: Props) {
   const [meds, setMeds] = useState<Dose[]>(initMeds);
   const saveMeds = (next: Dose[]) => { setMeds(next); save({ meds: next }); };
   const [rhythm, setRhythm] = useState<Rhythm>(initRhythm);
@@ -185,6 +189,16 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
   const [theme, setTheme] = useState<Theme>(initTheme);
   const [motion, setMotion] = useState<Motion>(initMotion);
   const [deleting, setDeleting] = useState(false);
+  // Back from adding a login: say how it went, once.
+  const [accountNote, setAccountNote] = useState<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('saved') === '1') setAccountNote('Saved. You can sign in with that from any device now.');
+    else if (q.get('link') === 'exists') setAccountNote('That Google account already has its own traverse. Use a different one, or an email and password.');
+    else if (q.get('link')) setAccountNote('Google didn’t finish. Nothing changed; try again whenever you like.');
+    else return;
+    window.history.replaceState(null, '', '/settings#account');
+  }, []);
 
   return (
     <Page theme={theme} density={initDensity} motion={motion === 'full'} active="settings">
@@ -246,17 +260,28 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
 
       </section>
 
-      <section>
+      <section id="account">
         <div className="tv-label" style={{ paddingTop: 16, paddingBottom: 4 }}>account</div>
+        {accountNote && <p className="tv-ui-s" role="status" style={{ margin: '4px 0' }}>{accountNote}</p>}
 
-        <Setting name="Signed in as" hint="Only used to restore chains between devices." control={<span className="tv-ui-s">{email}</span>} />
+        {guest ? (
+          // No "sign out" for a guest: there'd be no way back in.
+          <>
+            {guest.name && <Setting name="Using traverse as" hint="Just a name, kept with your guest account." control={<span className="tv-ui-s">{guest.name}</span>} />}
+            <GuestAccount google={guest.google} />
+          </>
+        ) : (
+          <>
+            <Setting name="Signed in as" hint="Only used to restore chains between devices." control={<span className="tv-ui-s">{email}</span>} />
 
-        <Setting name="Sign out" hint="Ends this session on this device."
-          control={
-            <form method="POST" action="/api/auth/logout">
-              <button className="tv-btn tv-btn--quiet tv-inline-btn" type="submit">Sign out</button>
-            </form>
-          } />
+            <Setting name="Sign out" hint="Ends this session on this device."
+              control={
+                <form method="POST" action="/api/auth/logout" onSubmit={() => forgetDay()}>
+                  <button className="tv-btn tv-btn--quiet tv-inline-btn" type="submit">Sign out</button>
+                </form>
+              } />
+          </>
+        )}
 
         <Setting name="Export my data" hint="Your raw preferences record, as stored."
           control={<Button variant="quiet" className="tv-inline-btn" onClick={() => { window.location.href = '/api/auth/preferences'; }}>Export</Button>} />
@@ -344,6 +369,7 @@ function DeleteAccount({ onCancel }: { onCancel: () => void }) {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || body.queued) throw new Error(body.message || "Couldn't delete the account. Nothing was removed.");
+      forgetDay();
       window.location.href = '/login';
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't delete the account. Nothing was removed.");

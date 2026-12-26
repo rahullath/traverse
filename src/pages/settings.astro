@@ -4,6 +4,7 @@ import SettingsPageContent from '../components/settings/SettingsPageContent';
 import { createServerAuth } from '../lib/auth/simple-multi-user';
 import { rhythmDefaults, parseRhythm, DEFAULT_SLEEP_HOURS } from '../lib/rhythm';
 import { parseDoses } from '../lib/meds';
+import { enabledProviders } from '../lib/auth/providers';
 
 const serverAuth = createServerAuth(Astro.cookies);
 const user = await serverAuth.getUser();
@@ -22,6 +23,9 @@ const density = 'standard' as const;
 const voice = 'plain' as const;
 const timeFormat = 'clock' as const;
 const anchorless = 'choice' as const;
+const guest = user.is_anonymous
+  ? { name: String(user.user_metadata?.full_name ?? ''), google: enabledProviders(import.meta.env.PUBLIC_OAUTH_PROVIDERS).includes('google') }
+  : null;
 // Your rhythm: saved, or a starting point from onboarding.
 const saved = parseRhythm(prefs.rhythm);
 const defaults = rhythmDefaults(prefs);
@@ -32,6 +36,7 @@ const rhythm = saved ?? { wake: defaults.wake && /^\d{2}:\d{2}$/.test(defaults.w
   <SettingsPageContent
     client:load
     email={user.email ?? ''}
+    guest={guest}
     theme={theme}
     motion={motion}
     density={density}

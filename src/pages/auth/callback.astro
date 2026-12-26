@@ -4,8 +4,14 @@
 // the PKCE verifier from when sign-in started, then hands the session to the
 // server so pages can see it.
 import Layout from '../../layouts/Layout.astro';
+import { createServerAuth } from '../../lib/auth/simple-multi-user';
 const error = Astro.url.searchParams.get('error');
-if (error) return Astro.redirect('/login?error=oauth_failed');
+if (error) {
+  // A guest adding Google is still signed in: back to Settings, with the reason.
+  const user = await createServerAuth(Astro.cookies).getUser().catch(() => null);
+  if (user) return Astro.redirect(`/settings?link=${Astro.url.searchParams.get('error_code') === 'identity_already_exists' ? 'exists' : 'failed'}#account`);
+  return Astro.redirect('/login?error=oauth_failed');
+}
 ---
 
 <Layout title="traverse: signing in">

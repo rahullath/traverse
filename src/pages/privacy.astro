@@ -34,15 +34,25 @@ import { sourceUrl } from '../lib/site';
           <li>Your email address (and your name, if you sign in with Google).</li>
           <li>What you enter: your chain, anchors and usual week, wake and sleep times, meds names and times, travel places, settings.</li>
           <li>Your daily plans and which steps you marked done or skipped.</li>
-          <li>Calendar events, only if you connect a calendar, so they can become anchors.</li>
+          <li>Calendar events' titles and times, only if you connect a calendar, so they can become anchors.</li>
         </ul>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">as a guest</div>
+        <p class="tv-prose" style="margin: 0">
+          You can use traverse without an email. What you enter is stored the same way, under a random id and a name
+          only if you give one. It opens only in the browser you started in, so if you clear that browser, nobody can
+          find it again, including us. To remove it, use Settings › Delete account first.
+        </p>
       </section>
 
       <section>
         <div class="tv-label" style="margin-bottom: 8px">what stays on your device</div>
         <p class="tv-prose" style="margin: 0">
           Your rough location (for daylight and opt-in weather), your country for help lines, and small things like
-          "taken" or "done" for the day. Weather is asked for by your browser straight from Open-Meteo for a place
+          "taken" or "done" for the day. Your browser also keeps a copy of today and your chain, so traverse opens
+          without a connection; signing out clears the saved page. Weather is asked for by your browser straight from Open-Meteo for a place
           about 10 km wide; traverse's server never sees where you are.
         </p>
       </section>
@@ -60,8 +70,8 @@ import { sourceUrl } from '../lib/site';
         <div class="tv-label" style="margin-bottom: 8px">google calendar</div>
         <p class="tv-prose" style="margin: 0">
           If you connect Google Calendar, traverse asks for read-only access and reads your events' titles and times,
-          so you can pick some as anchors in Plan. It never changes your calendar, never reads descriptions,
-          attendees or locations into storage, and never shares, sells or uses this data for ads or AI training.
+          so you can pick some as anchors in Plan. It never changes your calendar, never saves
+          descriptions, attendees or locations, and never shares, sells or uses this data for ads or AI training.
           Disconnect any time in Settings › Calendar, or at myaccount.google.com/permissions. traverse's use and
           transfer of information received from Google APIs adheres to the
           <a class="tv-inline-link" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
