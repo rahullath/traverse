@@ -1,6 +1,7 @@
 import React from 'react';
 import { Footer } from './Footer';
 import { Sidebar } from './Sidebar';
+import { ReportProblem } from './ReportProblem';
 import { Tour } from './Tour';
 import type { RouteKey } from './nav';
 
@@ -26,6 +27,7 @@ export function Page({ children, header, motion = true, theme, density, active, 
       style={style}
     >
       {nav && <Sidebar active={active} />}
+      {active && <ReportProblem />}
       <div className="tv-content">
         {header && header}
         <main className={`tv-page${motion ? ' tv-fade' : ''}`} data-wide={wide ? 'true' : undefined}>
