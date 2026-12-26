@@ -259,7 +259,7 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
       </Card>
 
       <div className="tv-actions">
-        <Button disabled={!online} onClick={() => { window.location.href = '/api/daily-plan/export.ics'; }}>
+        <Button disabled={!online} onClick={() => { const d = new Date(); window.location.href = `/api/daily-plan/export.ics?date=${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }}>
           Export today's chain (.ics)
         </Button>
         {anyConnected && (

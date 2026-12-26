@@ -132,7 +132,7 @@ describe("TodayPage actions", () => {
     fireEvent.click(await screen.findByText("Choose what to skip →"));
     fireEvent.click(screen.getByText("Not going today"));
     await waitFor(() => expect(calls.some((c) => c.url === "/api/daily-plan/triage")).toBe(true));
-    expect(calls.find((c) => c.url === "/api/daily-plan/triage")!.body).toEqual({ mode: "skip_anchor", anchor_id: "act-anchor" });
+    expect(calls.find((c) => c.url === "/api/daily-plan/triage")!.body).toMatchObject({ mode: "skip_anchor", anchor_id: "act-anchor", date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
   });
 });
 

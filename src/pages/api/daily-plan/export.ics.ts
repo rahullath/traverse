@@ -10,7 +10,7 @@ function icsDate(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 }
 
-export const GET: APIRoute = async ({ cookies }) => {
+export const GET: APIRoute = async ({ cookies, request }) => {
   const supabase = createServerClient(cookies);
   const {
     data: { user },
@@ -24,8 +24,12 @@ export const GET: APIRoute = async ({ cookies }) => {
     });
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // The user's own day (?date=YYYY-MM-DD from the device); the server runs on UTC.
+  const requested = new URL(request.url).searchParams.get("date");
+  const today =
+    requested && /^\d{4}-\d{2}-\d{2}$/.test(requested)
+      ? new Date(`${requested}T00:00:00Z`)
+      : new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
   const plan = await getDailyPlanByDateWithBlocks(supabase, user.id, today);
 
   const blocks = plan?.timeBlocks ?? [];

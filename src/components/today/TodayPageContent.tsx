@@ -466,7 +466,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     const anchor = anchorOverride ?? data?.triage_state.anchor;
     if (!anchor) { setMode('timeline'); return; }
     setActionError(null);
-    const r = await mutate('/api/daily-plan/triage', 'POST', { mode: triageMode, anchor_id: anchorKey(anchor) });
+    const r = await mutate('/api/daily-plan/triage', 'POST', { mode: triageMode, anchor_id: anchorKey(anchor), date: dayKey(new Date()) });
     if (!r.ok) { setActionError({ message: r.message, retry: () => handleTriage(triageMode, anchorOverride) }); return; }
     if (triageMode === 'recalculate' && !r.queued) { await load(); return; }
     setMode('timeline');
