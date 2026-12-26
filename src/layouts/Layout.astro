@@ -40,6 +40,9 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : siteUrl(ogImage, Astro
     <meta name="theme-color" content="#f8f5ef" />
     <meta name="background-color" content="#f8f5ef" />
 
+    {import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && (
+      <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION} />
+    )}
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-status-bar-style" content="black-translucent" />

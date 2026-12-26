@@ -3,7 +3,6 @@ import Layout from '../../layouts/Layout.astro';
 import CalendarPageContent from '../../components/settings/CalendarPageContent';
 import { createServerAuth } from '../../lib/auth/simple-multi-user';
 import { googleCalendar } from '../../lib/calendar/google-calendar';
-import { outlookCalendar } from '../../lib/calendar/outlook-calendar';
 
 const serverAuth = createServerAuth(Astro.cookies);
 const user = await serverAuth.getUser();
@@ -16,8 +15,10 @@ const rawTheme = prefs.theme as string | undefined;
 const theme = rawTheme === 'lamp' ? 'lamp' as const : 'daylight' as const;
 const density = 'standard' as const;
 const motion = prefs.motion !== 'off';
-// Only providers with keys set get a Connect button; the rest point at a link.
-const providers = { google: googleCalendar.configured, outlook: outlookCalendar.configured };
+// Google gets a Connect button once its keys are set; everything else is a link.
+// (Outlook sign-in isn't offered: Microsoft's app registration needs a paid Azure
+// account. Outlook calendars come in by their ICS link.)
+const providers = { google: googleCalendar.configured };
 ---
 
 <Layout title="traverse: calendar">

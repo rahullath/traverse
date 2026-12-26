@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Page, Card, Button, NetworkBanner } from '@/components/tv';
+import { wrongLinkHint } from '@/lib/calendar/ical-url';
 
 interface Source {
   id: string;
@@ -13,26 +14,67 @@ export interface Props {
   theme?: 'daylight' | 'lamp';
   density?: 'standard' | 'roomy';
   motion?: boolean;
-  /** Providers whose keys are set on the server. Others aren't offered. */
-  providers?: { google: boolean; outlook: boolean };
+  /** Google's keys are set on the server, so "Connect Google" works. */
+  providers?: { google: boolean };
 }
 
-const PROVIDERS: Array<{ type: 'google' | 'outlook'; name: string }> = [
-  { type: 'google', name: 'Google Calendar' },
-  { type: 'outlook', name: 'Microsoft / Outlook' },
+// Where to find the subscribe link, one short numbered list per place.
+// Written for someone doing it for the first time, half awake.
+type Kind = 'google' | 'outlook' | 'apple' | 'other';
+const KINDS: Array<{ id: Kind; label: string; name: string; steps: React.ReactNode[]; note?: string }> = [
+  {
+    id: 'google', label: 'Google', name: 'Google Calendar',
+    steps: [
+      <>On a <strong>computer</strong>, open <strong>calendar.google.com</strong>. (The phone app can’t do this.)</>,
+      <>Click the <strong>⚙ gear</strong> at the top right, then <strong>Settings</strong>.</>,
+      <>On the left, under <strong>Settings for my calendars</strong>, click your calendar’s name.</>,
+      <>Scroll down to <strong>Secret address in iCal format</strong> and copy it.</>,
+      <>Paste it below.</>,
+    ],
+    note: 'Keep that link to yourself: anyone with it can see your calendar.',
+  },
+  {
+    id: 'outlook', label: 'Outlook', name: 'Outlook calendar',
+    steps: [
+      <>On a <strong>computer</strong>, open <strong>outlook.com</strong> (work or uni: <strong>outlook.office.com</strong>) and sign in.</>,
+      <>Click the <strong>⚙ gear</strong> at the top right, then <strong>Calendar</strong> → <strong>Shared calendars</strong>.</>,
+      <>Under <strong>Publish a calendar</strong>, pick your calendar and <strong>Can view all details</strong>, then <strong>Publish</strong>.</>,
+      <>Two links appear. Copy the <strong>ICS</strong> one (it ends in .ics), not HTML.</>,
+      <>Paste it below.</>,
+    ],
+    note: 'No “Publish a calendar”? Your work or uni may have switched it off. Add those anchors in Plan by hand instead.',
+  },
+  {
+    id: 'apple', label: 'iPhone', name: 'iCloud calendar',
+    steps: [
+      <>Open the <strong>Calendar</strong> app and tap <strong>Calendars</strong> at the bottom.</>,
+      <>Tap the <strong>ⓘ</strong> next to your calendar.</>,
+      <>Turn on <strong>Public Calendar</strong>, tap <strong>Share Link…</strong>, then <strong>Copy</strong>.</>,
+      <>Paste it below.</>,
+    ],
+  },
+  {
+    id: 'other', label: 'Timetable', name: 'Timetable',
+    steps: [
+      <>Open your uni, school or work timetable.</>,
+      <>Look for <strong>Subscribe</strong>, <strong>iCal</strong>, <strong>ICS</strong> or <strong>Add to calendar</strong>.</>,
+      <>Copy that link (on a phone: press and hold it, then <strong>Copy Link</strong>).</>,
+      <>Paste it below.</>,
+    ],
+  },
 ];
 
-const inputStyle: React.CSSProperties = { border: '1px solid var(--rule-strong)', padding: '10px 12px', background: 'transparent', color: 'var(--ink)', fontFamily: 'var(--serif)', fontSize: 15, width: '100%', boxSizing: 'border-box', marginTop: 8 };
+const synced = (s: Source) => (s.last_sync ? `synced ${new Date(s.last_sync).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : 'not synced yet');
 
-export default function CalendarPageContent({ theme, density, motion = true, providers = { google: false, outlook: false } }: Props) {
+export default function CalendarPageContent({ theme, density, motion = true, providers = { google: false } }: Props) {
   const [sources, setSources] = useState<Source[]>([]);
   const [loading, setLoading] = useState(true);
-  const [connecting, setConnecting] = useState<string | null>(null);
+  const [connecting, setConnecting] = useState(false);
   const [online, setOnline] = useState(true);
   const [banner, setBanner] = useState<string | null>(null);
-  const [icalName, setIcalName] = useState('');
-  const [icalUrl, setIcalUrl] = useState('');
-  const [addingIcal, setAddingIcal] = useState(false);
+  const [kind, setKind] = useState<Kind>(providers.google ? 'outlook' : 'google');
+  const [url, setUrl] = useState('');
+  const [adding, setAdding] = useState(false);
   const [syncing, setSyncing] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,13 +85,10 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
     window.addEventListener('offline', goOffline);
 
     const params = new URLSearchParams(window.location.search);
-    const success = params.get('success');
-    const error = params.get('error');
-    if (success) setBanner(`Connected: ${success.replace(/_/g, ' ')}.${params.get('warning') ? ' The first sync failed; try "Sync now".' : ''}`);
-    if (error) setBanner(`Connection didn't work: ${error.replace(/_/g, ' ')}.`);
+    if (params.get('success')) setBanner(`Google Calendar is connected.${params.get('warning') ? ' The first sync didn’t finish; tap “Sync now”.' : ''}`);
+    if (params.get('error')) setBanner('Connecting Google didn’t finish. Try again.');
 
     loadSources().finally(() => setLoading(false));
-
     return () => {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
@@ -58,9 +97,9 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
 
   const loadSources = () =>
     fetch('/api/calendar/sources')
-      .then(r => r.ok ? r.json() : { sources: [] })
+      .then(r => (r.ok ? r.json() : { sources: [] }))
       .then(d => setSources(d.sources ?? []))
-      .catch(() => setBanner('Could not load your calendars. Check the connection and reload.'));
+      .catch(() => setBanner('Couldn’t load your calendars. Check the connection and reload.'));
 
   const syncSource = async (source: Source) => {
     setSyncing(source.id);
@@ -69,52 +108,52 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
       const body = await res.json().catch(() => ({}));
       if (!res.ok || body.queued) throw new Error(body.result?.errors?.[0] || body.error || 'sync failed');
       const r = body.result ?? {};
-      setBanner(`${source.name} synced: ${r.events_added ?? 0} new, ${r.events_updated ?? 0} updated.`);
+      const n = (r.events_added ?? 0) + (r.events_updated ?? 0);
+      setBanner(`${source.name}: ${n ? `${n} event${n === 1 ? '' : 's'} ready to pick in Plan` : 'synced, nothing new'}.`);
       await loadSources();
     } catch (e) {
-      setBanner(`Couldn't sync ${source.name}: ${e instanceof Error ? e.message : 'try again'}.`);
+      setBanner(`Couldn’t sync ${source.name}: ${e instanceof Error ? e.message : 'try again'}.`);
     } finally {
       setSyncing(null);
     }
   };
 
-  const addIcal = async () => {
-    if (!icalUrl.trim()) { setBanner('Paste the calendar link first.'); return; }
-    setAddingIcal(true);
+  const hint = wrongLinkHint(url);
+  const current = KINDS.find(k => k.id === kind)!;
+
+  const addLink = async () => {
+    if (!url.trim()) { setBanner('Paste the calendar link first.'); return; }
+    if (hint) { setBanner(hint); return; }
+    setAdding(true);
     try {
       const res = await fetch('/api/calendar/sources', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: icalName.trim() || 'Calendar link', type: 'ical', url: icalUrl.trim(), color: '#3e5b7e', sync_frequency: 60 }),
+        body: JSON.stringify({ name: current.name, type: 'ical', url: url.trim(), color: '#3e5b7e', sync_frequency: 60 }),
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok || body.queued) throw new Error(body.error || 'Could not add that link.');
-      setIcalName(''); setIcalUrl('');
+      if (!res.ok || body.queued) throw new Error(body.error || body.message || 'Couldn’t add that link.');
+      setUrl('');
       setSources(s => [...s, body.source]);
       await syncSource(body.source);
     } catch (e) {
-      setBanner(e instanceof Error ? e.message : 'Could not add that link.');
+      setBanner(e instanceof Error ? e.message : 'Couldn’t add that link.');
     } finally {
-      setAddingIcal(false);
+      setAdding(false);
     }
   };
 
-  const icalSources = sources.filter(s => s.type === 'ical');
-
-  const connectedFor = (type: string) => sources.find(s => s.type === type && s.is_active) ?? null;
-
-  const connect = async (type: 'google' | 'outlook', name: string) => {
-    setConnecting(type);
+  const connectGoogle = async () => {
+    setConnecting(true);
     try {
       const createRes = await fetch('/api/calendar/sources', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, color: '#3e5b7e', sync_frequency: 60 }),
+        body: JSON.stringify({ name: 'Google Calendar', type: 'google', color: '#3e5b7e', sync_frequency: 60 }),
       });
       if (!createRes.ok) throw new Error('could not create source');
       const { source } = await createRes.json();
-
-      const authRes = await fetch(`/api/calendar/${type}/auth`, {
+      const authRes = await fetch('/api/calendar/google/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sourceId: source.id }),
@@ -126,34 +165,30 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
       const { authUrl } = await authRes.json();
       window.location.href = authUrl;
     } catch {
-      setConnecting(null);
-      setBanner('Could not start the connection. Try again.');
+      setConnecting(false);
+      setBanner('Couldn’t start connecting Google. Try again, or paste a link below.');
     }
   };
 
-  const disconnect = async (source: Source) => {
+  const remove = async (source: Source) => {
     const res = await fetch(`/api/calendar/sources?id=${source.id}`, { method: 'DELETE' }).catch(() => null);
-    if (!res || !res.ok) { setBanner(`Couldn't remove ${source.name}. Try again.`); return; }
+    if (!res || !res.ok) { setBanner(`Couldn’t remove ${source.name}. Try again.`); return; }
     setSources(s => s.filter(x => x.id !== source.id));
   };
 
-  const syncedMeta = (source: Source) =>
-    `connected${source.last_sync ? ` · synced ${new Date(source.last_sync).toLocaleString()}` : ' · not synced yet'}`;
-
-  const anyConnected = sources.some(s => s.is_active);
-  // A provider is offered when it's set up, or still listed if already connected.
-  const offered = PROVIDERS.filter(p => providers[p.type] || connectedFor(p.type));
+  const active = sources.filter(s => s.is_active);
+  const google = active.find(s => s.type === 'google') ?? null;
 
   return (
     <Page theme={theme} density={density} motion={motion} active="settings">
       <header className="tv-head">
         <div className="tv-head__date">settings · calendar</div>
-        <div className="tv-head__clock">sources</div>
+        <div className="tv-head__clock">{active.length ? `${active.length} connected` : ''}</div>
       </header>
 
-      <h1 className="tv-display" style={{ fontSize: 26 }}>Anchors can come from a real calendar.</h1>
+      <h1 className="tv-display" style={{ fontSize: 26 }}>Bring in your calendar</h1>
       <p className="tv-prose">
-        Connect a calendar and its events can become anchors. Only each event's title, start and end are kept. Attendees, descriptions, and locations are never stored.
+        Its events show up in Plan for you to pick as anchors. Nothing is added on its own. Only each event’s title and time are kept.
       </p>
 
       {!online && <NetworkBanner variant="offline" />}
@@ -163,110 +198,76 @@ export default function CalendarPageContent({ theme, density, motion = true, pro
         </Card>
       )}
 
-      {!loading && offered.length > 0 && (
+      {!loading && active.length > 0 && (
+        <section aria-label="your calendars">
+          {active.map(s => (
+            <article key={s.id} className="tv-connect-row">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div className="tv-connect-row__name">{s.name}</div>
+                <div className="tv-connect-row__meta">{synced(s)}</div>
+              </div>
+              <Button variant="quiet" className="tv-inline-btn" disabled={!online || syncing === s.id} onClick={() => syncSource(s)}>
+                {syncing === s.id ? 'syncing…' : 'Sync now'}
+              </Button>
+              <Button variant="quiet" className="tv-inline-btn" onClick={() => remove(s)}>Remove</Button>
+            </article>
+          ))}
+          <div className="tv-actions">
+            <Button variant="ghost" hint="→" onClick={() => { window.location.href = '/plan'; }}>Pick anchors in Plan</Button>
+          </div>
+        </section>
+      )}
+
+      {!loading && providers.google && !google && (
         <section>
-          {offered.map(p => {
-            const source = connectedFor(p.type);
-            return (
-              <article key={p.type} className="tv-connect-row">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <div className="tv-connect-row__name">{p.name}</div>
-                  <div className="tv-connect-row__meta">
-                    {source ? syncedMeta(source) : 'not connected'}
-                  </div>
-                </div>
-                {source && (
-                  <Button variant="quiet" className="tv-inline-btn" disabled={!online || syncing === source.id} onClick={() => syncSource(source)}>
-                    {syncing === source.id ? 'syncing…' : 'Sync now'}
-                  </Button>
-                )}
-                <Button
-                  variant={source ? 'quiet' : 'primary'}
-                  className="tv-inline-btn"
-                  disabled={!online || connecting === p.type}
-                  onClick={() => source ? disconnect(source) : connect(p.type, p.name)}
-                >
-                  {connecting === p.type ? 'connecting…' : source ? 'Disconnect' : 'Connect'}
-                </Button>
-              </article>
-            );
-          })}
+          <Button variant="primary" hint={connecting ? '…' : '→'} disabled={!online || connecting} onClick={connectGoogle}>
+            {connecting ? 'Opening Google…' : 'Connect Google Calendar'}
+          </Button>
+          <p className="tv-ui-s" style={{ margin: '6px 0 0', color: 'var(--ink-mute)' }}>
+            One tap: Google asks you to allow read-only access, then you’re back here.
+          </p>
+          <p className="tv-ui-s" style={{ margin: '6px 0 0', color: 'var(--ink-mute)' }}>
+            For now Google may say “Google hasn’t verified this app” while its review is pending. That’s temporary:
+            tap <strong>Advanced</strong>, then <strong>Go to traverse</strong>. Or paste a link below instead.
+          </p>
         </section>
       )}
 
       {!loading && (
-        <section>
-          <div className="tv-label" style={{ paddingTop: 16, paddingBottom: 4 }}>{offered.length ? 'or by link' : 'add a calendar by link'}</div>
-          {icalSources.map(source => (
-            <article key={source.id} className="tv-connect-row">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div className="tv-connect-row__name">{source.name}</div>
-                <div className="tv-connect-row__meta">{syncedMeta(source)}</div>
-              </div>
-              <Button variant="quiet" className="tv-inline-btn" disabled={!online || syncing === source.id} onClick={() => syncSource(source)}>
-                {syncing === source.id ? 'syncing…' : 'Sync now'}
-              </Button>
-              <Button variant="quiet" className="tv-inline-btn" onClick={() => disconnect(source)}>Remove</Button>
-            </article>
-          ))}
-          <Card>
-            <p className="tv-prose" style={{ margin: 0, fontSize: 15 }}>
-              Any calendar with a subscribe link works, read only. Where to find yours:
-            </p>
-            <ul className="tv-ui-s" style={{ margin: '6px 0 4px', paddingLeft: 18, lineHeight: 1.6 }}>
-              <li><strong>Google</strong>: on a computer, Settings → your calendar → “Secret address in iCal format”.</li>
-              <li><strong>Outlook</strong>: Settings → Calendar → Shared calendars → Publish a calendar → copy the ICS link.</li>
-              <li><strong>Apple iCloud</strong>: share the calendar, turn on Public Calendar, copy the link.</li>
-              <li><strong>Uni or work timetable</strong>: look for “subscribe” or “iCal” on the timetable page.</li>
-            </ul>
-            <input
-              className="tv-ui"
-              aria-label="calendar name"
-              placeholder="Name, e.g. Uni timetable"
-              value={icalName}
-              onChange={e => setIcalName(e.target.value)}
-              style={inputStyle}
-            />
-            <input
-              className="tv-ui"
-              aria-label="calendar link"
-              placeholder="https://… or webcal://…"
-              value={icalUrl}
-              onChange={e => setIcalUrl(e.target.value)}
-              style={{ ...inputStyle, fontFamily: 'var(--mono)', fontSize: 13 }}
-            />
-            <div className="tv-actions">
-              <Button variant="primary" hint={addingIcal ? '…' : 'add + sync'} disabled={!online || addingIcal} onClick={addIcal}>
-                Add calendar link
-              </Button>
-            </div>
-          </Card>
-        </section>
+        <Card>
+          <div className="tv-label">{providers.google ? 'other calendars: paste a link' : 'paste your calendar’s link'}</div>
+          <p className="tv-ui-s" style={{ margin: '6px 0 10px' }}>Where is your calendar?</p>
+          <div className="tv-seg" role="group" aria-label="where your calendar is">
+            {KINDS.map(k => (
+              <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
+            ))}
+          </div>
+          <ol className="tv-ui" style={{ margin: '14px 0 6px', paddingLeft: 20, lineHeight: 1.55, display: 'grid', gap: 6 }}>
+            {current.steps.map((st, i) => <li key={i}>{st}</li>)}
+          </ol>
+          {current.note && <p className="tv-ui-s" style={{ margin: '0 0 6px', color: 'var(--ink-mute)' }}>{current.note}</p>}
+          <input
+            className="tv-ui"
+            aria-label="calendar link"
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="Paste the link here"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            style={{ border: '1px solid var(--rule-strong)', padding: '12px', background: 'transparent', color: 'var(--ink)', fontFamily: 'var(--mono)', fontSize: 13, width: '100%', boxSizing: 'border-box', marginTop: 8 }}
+          />
+          {hint && <p className="tv-ui-s" role="alert" style={{ margin: '6px 0 0', color: 'var(--accent)' }}>{hint}</p>}
+          <div className="tv-actions">
+            <Button variant="primary" hint={adding ? '…' : '→'} disabled={!online || adding || !url.trim()} onClick={addLink}>
+              {adding ? 'Adding…' : 'Add this calendar'}
+            </Button>
+          </div>
+        </Card>
       )}
 
-      <Card>
-        <div className="tv-label">what becomes an anchor</div>
-        <p className="tv-prose" style={{ margin: 0, fontSize: 15 }}>
-          Only events you mark as anchors show up in Plan. A synced calendar is a menu, not an automatic import. All-day events and declined invites are ignored by default.
-        </p>
-      </Card>
-
-      <Card variant="quote">
-        <div className="tv-label">no account, still exportable</div>
-        <p className="tv-prose" style={{ margin: 0 }}>
-          Don't want to connect anything? Export today's chain as a standard <code style={{ fontFamily: 'var(--mono)', background: 'var(--paper-deep)', padding: '1px 5px' }}>.ics</code> file and drop it into any calendar app by hand.
-        </p>
-      </Card>
-
       <div className="tv-actions">
-        <Button disabled={!online} onClick={() => { const d = new Date(); window.location.href = `/api/daily-plan/export.ics?date=${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }}>
-          Export today's chain (.ics)
-        </Button>
-        {anyConnected && (
-          <Button variant="ghost" onClick={() => { window.location.href = '/plan'; }}>
-            Pick an anchor from calendar
-          </Button>
-        )}
         <Button variant="ghost" onClick={() => { window.location.href = '/settings'; }}>← back to settings</Button>
       </div>
     </Page>
