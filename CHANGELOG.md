@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0](https://github.com/rahullath/traverse/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+
+### New
+
+* traverse's own icon instead of framework leftovers ([#18](https://github.com/rahullath/traverse/issues/18)) ([5c2656c](https://github.com/rahullath/traverse/commit/5c2656c6e493a5cee9f76025607ce6e400d35dc2))
+
+
+### Fixed
+
+* every button does something, one-screen chain builder, privacy page ([#22](https://github.com/rahullath/traverse/issues/22)) ([b16af06](https://github.com/rahullath/traverse/commit/b16af06d84d343c89ef4b64697b7b04ff44e5c23))
+* feedback reaches Slack ([#20](https://github.com/rahullath/traverse/issues/20)) ([2474f1a](https://github.com/rahullath/traverse/commit/2474f1ac13fc30a8f0bb95a67ed9334f6246f920))
+* sign-up says to check your email instead of failing ([#21](https://github.com/rahullath/traverse/issues/21)) ([f36687b](https://github.com/rahullath/traverse/commit/f36687b6a1d189afa04fc666616231d080df10cb))
+
 ## [1.3.0](https://github.com/rahullath/traverse/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 
