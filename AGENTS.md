@@ -99,7 +99,7 @@ traverse is donation-funded. There is no trial, subscription or paywall, and acc
 
 ### Site address
 
-Never hard-code a domain. Use `siteOrigin()` / `siteUrl()` from `src/lib/site.ts`; `PUBLIC_SITE_URL` pins it, otherwise the request origin is used. Sitemap, robots.txt and llms.txt are generated (`src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts`) from `PUBLIC_PAGES` in `src/lib/site.ts`; every other page gets `noindex`. Public pages (home, about, clinical, compare, no-streaks, support, share, feedback) share `components/site/PublicFooter.astro`, so a new public page goes in `PUBLIC_PAGES`, the route classifier's public list, the footer and llms.txt.
+Never hard-code a domain. Use `siteOrigin()` / `siteUrl()` from `src/lib/site.ts`; `PUBLIC_SITE_URL` pins it, otherwise the request origin is used. Sitemap, robots.txt and llms.txt are generated (`src/pages/sitemap.xml.ts`, `robots.txt.ts`, `llms.txt.ts`) from `PUBLIC_PAGES` in `src/lib/site.ts`; every other page gets `noindex`. Public pages (home, about, clinical, compare, no-streaks, support, share, feedback, privacy) share `components/site/PublicFooter.astro`, so a new public page goes in `PUBLIC_PAGES`, the route classifier's public list, the footer and llms.txt.
 
 ### Feedback and sharing
 
