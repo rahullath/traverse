@@ -17,7 +17,7 @@ export function siteUrl(path: string, requestUrl?: URL): string {
 }
 
 /** Public pages worth indexing. */
-export const PUBLIC_PAGES = ["/", "/about", "/clinical", "/compare", "/no-streaks", "/support", "/share", "/feedback", "/login"] as const;
+export const PUBLIC_PAGES = ["/", "/about", "/clinical", "/compare", "/no-streaks", "/support", "/share", "/feedback", "/privacy", "/login"] as const;
 
 /** Where the code lives. PUBLIC_SOURCE_URL overrides it for a fork. */
 export function sourceUrl(): string {

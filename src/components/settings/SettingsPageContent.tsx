@@ -288,7 +288,7 @@ export default function SettingsPageContent({ email, theme: initTheme, motion: i
       <Card variant="quote" style={{ marginTop: 16 }}>
         <div className="tv-label">a note</div>
         <p className="tv-prose" style={{ margin: 0 }}>
-          Nothing is logged for analytics, and no model of your behaviour is built. The point of this software is that you can stop using it when you no longer need it. Not that you stay forever.
+          Nothing is logged for analytics, and no model of your behaviour is built. The point of this software is that you can stop using it when you no longer need it. Not that you stay forever. <a href="/privacy" style={{ color: 'var(--accent)' }}>What’s kept, and where</a>.
         </p>
       </Card>
 

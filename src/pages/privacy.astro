@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import { sourceUrl } from '../lib/site';
+---
+
+<Layout
+  title="traverse: privacy"
+  description="What traverse keeps, where, and how to delete it. No ads, no analytics, no selling, no AI training."
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/">home</a>
+          <a href="/about">about</a>
+          <a href="/login">sign in</a>
+        </nav>
+      </header>
+
+      <section class="tv-landing__hero">
+        <div class="tv-label">privacy</div>
+        <h1 class="tv-display tv-landing__title">What's kept, <em>and nothing else.</em></h1>
+        <p class="tv-prose">
+          traverse keeps only what it needs to show you your day on any device. No ads, no third-party analytics,
+          nothing sold or shared, and nothing used to train AI.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">what's stored with your account</div>
+        <ul class="tv-prose" style="margin: 0; padding-left: 1.2em">
+          <li>Your email address (and your name, if you sign in with Google).</li>
+          <li>What you enter: your chain, anchors and usual week, wake and sleep times, meds names and times, travel places, settings.</li>
+          <li>Your daily plans and which steps you marked done or skipped.</li>
+          <li>Calendar events, only if you connect a calendar, so they can become anchors.</li>
+        </ul>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">what stays on your device</div>
+        <p class="tv-prose" style="margin: 0">
+          Your rough location (for daylight and opt-in weather), your country for help lines, and small things like
+          "taken" or "done" for the day. Weather is asked for by your browser straight from Open-Meteo for a place
+          about 10 km wide; traverse's server never sees where you are.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">where it lives</div>
+        <p class="tv-prose" style="margin: 0">
+          The database is Supabase, hosted in the EU (Ireland). The site runs on Vercel, which keeps short-lived
+          request logs. Sign-in is by Supabase, or Google if you choose it. Feedback and problem reports you send are
+          stored and may be forwarded to the maker's private chat so they get read.
+        </p>
+      </section>
+
+      <section>
+        <div class="tv-label" style="margin-bottom: 8px">deleting it</div>
+        <p class="tv-prose" style="margin: 0">
+          Settings › Delete account removes your account and everything stored with it, at once. For a copy of your
+          data or any question, <a class="tv-inline-link" href="/feedback">write here</a>. The code that does all of
+          this is <a class="tv-inline-link" href={sourceUrl()} target="_blank" rel="noopener noreferrer">open source</a>.
+        </p>
+      </section>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

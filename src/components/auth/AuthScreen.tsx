@@ -400,7 +400,7 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
 
             <p className="tv-foot-note">
               Your account keeps your chain, plans and places across devices. Nothing here is sold or shared, and there
-              are no ads or tracking.
+              are no ads or tracking. <a href="/privacy" className="tv-inline-link">What’s kept</a>.
             </p>
           </React.Fragment>
         )}
