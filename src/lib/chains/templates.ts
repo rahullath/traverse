@@ -68,7 +68,7 @@ export const CHAIN_TEMPLATES: Record<AnchorType, ChainTemplate> = {
       },
       {
         id: "exit-gate",
-        name: "Exit Readiness Check",
+        name: "Check you have everything",
         duration_estimate: 2,
         is_required: true,
         can_skip_when_late: false,
@@ -136,7 +136,7 @@ export const CHAIN_TEMPLATES: Record<AnchorType, ChainTemplate> = {
       },
       {
         id: "exit-gate",
-        name: "Exit Readiness Check",
+        name: "Check you have everything",
         duration_estimate: 2,
         is_required: true,
         can_skip_when_late: false,
@@ -204,7 +204,7 @@ export const CHAIN_TEMPLATES: Record<AnchorType, ChainTemplate> = {
       },
       {
         id: "exit-gate",
-        name: "Exit Readiness Check",
+        name: "Check you have everything",
         duration_estimate: 2,
         is_required: true,
         can_skip_when_late: false,
@@ -258,7 +258,7 @@ export const CHAIN_TEMPLATES: Record<AnchorType, ChainTemplate> = {
       },
       {
         id: "exit-gate",
-        name: "Exit Readiness Check",
+        name: "Check you have everything",
         duration_estimate: 2,
         is_required: true,
         can_skip_when_late: false,
@@ -319,7 +319,7 @@ export const CHAIN_TEMPLATES: Record<AnchorType, ChainTemplate> = {
       },
       {
         id: "exit-gate",
-        name: "Exit Readiness Check",
+        name: "Check you have everything",
         duration_estimate: 2,
         is_required: true,
         can_skip_when_late: false,

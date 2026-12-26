@@ -27,6 +27,10 @@ function roleOf(b: TimeBlock): string | undefined {
   return b.metadata?.role?.type ?? b.metadata?.commitment_envelope?.envelope_type;
 }
 
+/** The check at the door, in plain words (older plans stored "Exit Readiness Check"). */
+export const GATE_NAME = 'Check you have everything';
+export const GATE_WHY = 'Keys, phone, wallet, whatever you need there. A few seconds at the door saves going back.';
+
 function isAnchorBlock(b: TimeBlock): boolean {
   return roleOf(b) === 'anchor' || b.metadata?.commitment_envelope?.envelope_type === 'anchor';
 }
@@ -103,6 +107,8 @@ export function inputFromTimeBlocks(
 
   for (const b of sorted) {
     if (!isStepBlock(b)) continue;
+    // "Leave house" was a 0-minute step; leaving is the leave-by time itself.
+    if (b.metadata?.template_step_id === 'leave' || /^leave (the )?house$/i.test(b.activityName.trim())) continue;
     const role = roleOf(b);
     const done = b.status === 'completed';
     const skipped = b.status === 'skipped';
@@ -121,7 +127,18 @@ export function inputFromTimeBlocks(
     if (role === 'exit-gate') {
       const aId = anchorKey(b);
       if (!anchorIds.has(aId)) continue; // anchor skipped or gone
-      steps.push({ id: b.id, name: b.activityName, minutes: minutesOf(b), tier, anchorId: aId, done, skipped });
+      const generic = /exit readiness/i.test(b.activityName);
+      steps.push({
+        id: b.id,
+        name: generic ? GATE_NAME : b.activityName,
+        minutes: minutesOf(b),
+        tier,
+        anchorId: aId,
+        done,
+        skipped,
+        gate: true,
+        why: GATE_WHY,
+      });
       gateIdsByAnchor.set(aId, [...(gateIdsByAnchor.get(aId) ?? []), b.id]);
       continue;
     }

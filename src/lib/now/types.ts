@@ -32,6 +32,8 @@ export interface Step {
   skipped?: boolean;
   /** Why the step is in the chain, in the user's (or the starter card's) words. */
   why?: string;
+  /** The last check before leaving: it can be done, never skipped. */
+  gate?: boolean;
   /** The smaller version for a short or hard day. Always fewer minutes. */
   small?: { name: string; minutes: number };
   /** The user chose the small version today: name and minutes are already the small ones. */
@@ -170,6 +172,7 @@ export interface StepView {
   why?: string;
   small?: { name: string; minutes: number };
   shrunk?: boolean;
+  gate?: boolean;
 }
 
 export interface AnchorView {

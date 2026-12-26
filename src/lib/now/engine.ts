@@ -54,6 +54,7 @@ const view = (s: Step): StepView => ({
   ...(s.why ? { why: s.why } : {}),
   ...(s.small && !s.shrunk ? { small: s.small } : {}),
   ...(s.shrunk ? { shrunk: true } : {}),
+  ...(s.gate ? { gate: true } : {}),
 });
 const saves = (s: Step) => (s.small && !s.shrunk ? s.minutes - s.small.minutes : 0);
 const isOpen = (s: Step) => !s.done && !s.skipped;
