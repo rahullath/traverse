@@ -61,7 +61,8 @@ const ANCHOR_TYPES: { value: AnchorType; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 
-const DURATIONS = [30, 60, 90, 120, 180];
+// Up to a long shift. The server takes up to 16 hours.
+const DURATIONS = [30, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480, 540, 600, 720];
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -725,7 +726,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
               <input type="time" aria-label="anchor time" value={customTime} onChange={e => setCustomTime(e.target.value)} style={fieldStyle} />
               <span className="tv-ui-s">for</span>
               <select aria-label="anchor duration" value={customDuration} onChange={e => setCustomDuration(Number(e.target.value))} style={fieldStyle}>
-                {DURATIONS.map(d => <option key={d} value={d}>{d < 60 ? `${d} min` : `${d / 60}${d % 60 ? '.5' : ''} h`}</option>)}
+                {DURATIONS.map(d => <option key={d} value={d}>{durationLabel(d)}</option>)}
               </select>
             </div>
             <label className="tv-ui-s tv-plan-anchors__repeat" style={{ marginTop: 10 }}>
