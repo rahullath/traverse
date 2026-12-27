@@ -40,6 +40,19 @@ describe("PlanPage", () => {
     fireEvent.click(screen.getByText("Add this anchor"));
   };
 
+  it("takes an anchor as long as a work shift", async () => {
+    at(18, 40);
+    render(<PlanPage voice="plain" anchorless="choice" wakeDefault="08:00" sleepDefault="00:00" />);
+    addAnchor("Work", "09:00", 480);
+    expect(screen.getByRole("list", { name: "anchors for tomorrow" }).textContent).toContain("8 h");
+    fireEvent.click(screen.getByText("Continue with this anchor"));
+    fireEvent.click(screen.getByText("A bit foggy."));
+    fireEvent.click(await screen.findByText(/At home or online/));
+    await waitFor(() => expect(generateBodies).toHaveLength(1));
+    const [a] = generateBodies[0].manualAnchors;
+    expect(+new Date(a.end_time) - +new Date(a.start_time)).toBe(8 * 3600_000);
+  });
+
   it("ticking every <weekday> while adding saves it to the usual week", async () => {
     at(18, 40);
     const posts: any[] = [];
