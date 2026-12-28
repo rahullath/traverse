@@ -864,3 +864,12 @@ body .tv-app .tv-report__text { border: 1px solid var(--rule-strong) !important;
 
 /* — Guest: a plain text link at the bottom of sign-in, not a button — */
 body .tv-app .tv-guest__open { background: none; border: 0; padding: 0; min-height: 0; min-width: 0; font: inherit; color: var(--accent) !important; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* — Plan → your chain, closed: says what it is and that it can be edited — */
+.tv-chain { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: var(--space-3) 0; scroll-margin-top: 72px; }
+.tv-chain__head { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; }
+.tv-chain__head::-webkit-details-marker { display: none; }
+.tv-chain__title { font-family: var(--serif); font-size: 19px; }
+.tv-chain__edit { color: var(--accent); font-family: var(--sans); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.tv-chain__sum { grid-column: 1 / -1; color: var(--ink-soft); }
+.tv-chain[open] > .tv-chain__head { padding-bottom: var(--space-3); }

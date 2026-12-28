@@ -29,7 +29,7 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'plan', href: '/plan', targets: ['anchor-details', 'add-anchor'], title: 'Working back from it',
     text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave. Tick “every …” when adding one and it comes back each week.' },
   { page: 'plan', href: '/plan', targets: ['chain'], title: 'Your chain',
-    text: 'The few things between bed and the door, in your order. The keystone is the one that makes the rest happen.' },
+    text: 'The few things between bed and the door, in your order. The keystone is the one that makes the rest happen. Tap “edit” here to change it any time.' },
   { page: 'plan', href: '/plan', targets: ['chain-small-set', 'chain-small', 'chain'], title: 'Small versions',
     text: 'Short on time, Today offers the small version of a step (a quick wash instead of a shower) before dropping anything.' },
   { page: 'settings', href: '/settings', targets: ['rhythm'], title: 'Your rhythm',
