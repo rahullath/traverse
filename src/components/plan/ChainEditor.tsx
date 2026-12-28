@@ -63,6 +63,20 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
   // One step open at a time; the rest are a single line each.
   const [openStep, setOpenStep] = useState<string | null>(null);
 
+  // "Edit my chain" links (/plan#chain) land here, already open.
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const arrive = (wanted: boolean) => {
+      if (!wanted) return;
+      setOpen(true);
+      box.current?.scrollIntoView?.({ block: 'start' });
+    };
+    const onHash = () => arrive(window.location.hash === '#chain');
+    arrive(startOpen || window.location.hash === '#chain');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [startOpen]);
+
   const latest = useRef<RoutineStep[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
@@ -164,17 +178,21 @@ export function ChainEditor({ startOpen = false, saveDelay = 700 }: { startOpen?
 
   const statusText =
     status === 'saving' || status === 'pending' ? 'saving…'
-    : status === 'saved' ? 'saved · used from the next plan'
+    : status === 'saved' ? 'saved · Today uses it too'
     : status === 'error' ? null
     : isDefault ? 'not saved yet · edit anything to make it yours'
     : 'saved';
 
   return (
-    <details className="tv-now-day tv-chain" data-tour-target="chain" open={open || undefined} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary className="tv-label">
-        {isDefault && status === 'idle'
-          ? 'your chain · not set up yet'
-          : `your chain · ${steps.length} steps · ~${total} min${keystone ? ` · keystone: ${keystone.name.toLowerCase()}` : ''}`}
+    <details ref={box} id="chain" className="tv-chain" data-tour-target="chain" open={open || undefined} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="tv-chain__head">
+        <span className="tv-chain__title">Your chain</span>
+        <span className="tv-chain__edit">{open ? 'close' : 'edit'}</span>
+        <span className="tv-ui-s tv-chain__sum">
+          {status === 'loading' || status === 'load-error' ? 'the steps between bed and the door'
+            : isDefault && status === 'idle' ? 'not set up yet'
+            : `${steps.length} steps · ~${total} min${keystone ? ` · keystone: ${keystone.name.toLowerCase()}` : ''}`}
+        </span>
       </summary>
       {!isDefault && (
         <details className="tv-explain">

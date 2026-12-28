@@ -46,6 +46,12 @@ function isStepBlock(b: TimeBlock): boolean {
   return !role && b.activityType === 'routine';
 }
 
+/** One of the user's own chain steps, not the check at the door. */
+export function isPersonalStepBlock(b: TimeBlock): boolean {
+  const id = b.metadata?.template_step_id;
+  return !!id && id !== 'leave' && roleOf(b) !== 'exit-gate' && isStepBlock(b);
+}
+
 function anchorKey(b: TimeBlock): string {
   return b.metadata?.anchor_id ?? b.activityId ?? b.id;
 }

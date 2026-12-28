@@ -43,7 +43,11 @@ export const GET: APIRoute = async ({ cookies }) => {
     const user = await serverAuth.requireAuth();
     const { preferences, keystone } = await loadRow(serverAuth, user.id);
     const saved = parseRoutine(preferences?.chain_routine);
-    if (saved && saved.length > 0) return json({ routine: saved, is_default: false });
+    if (saved && saved.length > 0) {
+      // Today compares this with when the day was planned.
+      const at = preferences?.chain_routine_updated_at;
+      return json({ routine: saved, is_default: false, updated_at: typeof at === "string" ? at : null });
+    }
     return json({ routine: defaultRoutine(keystone), is_default: true });
   } catch (error) {
     if (error instanceof Error && error.message === "Authentication required") {

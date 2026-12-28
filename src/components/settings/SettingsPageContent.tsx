@@ -223,6 +223,9 @@ export default function SettingsPageContent({ email, guest = null, theme: initTh
 
       </section>
 
+      <Setting name="Your chain" hint="The steps between bed and the door. Add, remove, rename or reorder them."
+        control={<Button variant="quiet" className="tv-inline-btn" onClick={() => { window.location.href = '/plan#chain'; }}>Edit</Button>} />
+
       <section id="rhythm" aria-label="your rhythm" data-tour-target="rhythm">
         <div className="tv-label" style={{ paddingTop: 16, paddingBottom: 4 }}>your rhythm</div>
         <p className="tv-ui-s" style={{ margin: '0 0 8px' }}>
@@ -252,7 +255,7 @@ export default function SettingsPageContent({ email, guest = null, theme: initTh
       <section>
         <div className="tv-label" style={{ paddingTop: 16, paddingBottom: 4 }}>data & connections</div>
 
-        <Setting name="Calendar" hint="Connect Google or Microsoft to pull anchors in, or export a chain as .ics."
+        <Setting name="Calendar" hint="Connect Google, or paste a calendar link, to pull anchors in."
           control={<Button variant="quiet" className="tv-inline-btn" onClick={() => { window.location.href = '/settings/calendar'; }}>Open</Button>} />
 
         <Setting name="Travel profiles" hint="Reusable location-to-location travel times and lateness overrides."

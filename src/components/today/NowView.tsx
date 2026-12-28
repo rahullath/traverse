@@ -345,6 +345,9 @@ export function NowCard({
               then {result.prep.length - result.next.length} more · order is a suggestion, flip what you like
             </p>
           )}
+          <p className="tv-ui-s" style={{ margin: '6px 0 0' }}>
+            <a className="tv-inline-link" href="/plan#chain">edit my chain</a>
+          </p>
         </div>
       )}
       {result.later.length > 0 && (

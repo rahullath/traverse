@@ -27,6 +27,7 @@ import {
   savePlace,
   sunsetOn,
   stepsFromRoutine,
+  withCurrentChain,
   ROUTINE_STEP_PREFIX,
   UNSTICK_STEPS,
   dayKey,
@@ -102,14 +103,16 @@ function writeCachedDay(user: string | undefined, c: CachedDay, next = false) {
 }
 
 // The user's own chain, so a day with no copy still opens offline.
-function readCachedRoutine(user: string | undefined): RoutineStep[] | null {
+type Chain = { steps: RoutineStep[]; updatedAt: string | null };
+function readCachedRoutine(user: string | undefined): Chain | null {
   if (!user || typeof localStorage === 'undefined') return null;
   try {
     const r = JSON.parse(localStorage.getItem(`traverse.routine.${user}`) ?? 'null');
-    return Array.isArray(r) ? r : null;
+    if (Array.isArray(r)) return { steps: r, updatedAt: null }; // kept before edit times were
+    return Array.isArray(r?.steps) ? r : null;
   } catch { return null; }
 }
-function writeCachedRoutine(user: string | undefined, r: RoutineStep[]) {
+function writeCachedRoutine(user: string | undefined, r: Chain) {
   if (!user) return;
   try { localStorage.setItem(`traverse.routine.${user}`, JSON.stringify(r)); } catch { /* full or blocked: fine */ }
 }
@@ -197,7 +200,10 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [intentions, setIntentions] = useState<Intention[]>([]);
   const [chosen, setChosen] = useState<{ intentionId: string; start: Date } | null>(null);
   // The user's own chain, used on days with no generated plan.
-  const [routine, setRoutine] = useState<RoutineStep[] | null>(null);
+  const [chain, setChain] = useState<Chain | null>(null);
+  const routine = chain?.steps ?? null;
+  // Goes up each time the page is looked at again: the chain may have been edited.
+  const [looks, setLooks] = useState(0);
   const [marks, setMarks] = useState<{ done: string[]; skipped: string[] }>({ done: [], skipped: [] });
   // Steps the user is doing the small version of today (device only).
   const [small, setSmall] = useState<string[]>([]);
@@ -384,6 +390,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       if (document.visibilityState !== 'visible') return;
       setClock(new Date());
       readDevice();
+      setLooks(n => n + 1);
       if (loaded.current) load();
     };
     const onPageShow = (e: PageTransitionEvent) => { if (e.persisted) refresh(); };
@@ -397,13 +404,27 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     };
   }, [load, readDevice]);
 
+  const settled = mode !== 'loading' && mode !== 'error';
   useEffect(() => {
-    if (mode === 'loading' || mode === 'error' || routine) return;
-    fetch('/api/chain-routine')
+    if (!settled) return;
+    let live = true;
+    fetch('/api/chain-routine', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d && Array.isArray(d.routine)) { setRoutine(d.routine); writeCachedRoutine(userKey, d.routine); } })
-      .catch(() => { const kept = readCachedRoutine(userKey); if (kept) setRoutine(kept); });
-  }, [mode, routine, userKey]);
+      .then(d => {
+        if (!live || !d || !Array.isArray(d.routine)) return;
+        const next: Chain = { steps: d.routine, updatedAt: d.updated_at ?? null };
+        setChain(next);
+        writeCachedRoutine(userKey, next);
+      })
+      .catch(() => { const kept = readCachedRoutine(userKey); if (live && kept) setChain(c => c ?? kept); });
+    return () => { live = false; };
+  }, [settled, looks, userKey]);
+
+  // The day with the chain as it is now, even if it was edited after planning.
+  const todayBlocks = useMemo(
+    () => (data?.time_blocks ? withCurrentChain(data.time_blocks, chain, marks) : undefined),
+    [data, chain, marks],
+  );
 
 
   // In the evening (or once the day is closed), look at tomorrow.
@@ -532,7 +553,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const badOut = useMemo(() => badOutSoon(forecast, clock), [forecast, clock]);
 
   const now = useMemo(() => {
-    const blocks = mode === 'no-plan' ? [] : data?.time_blocks;
+    const blocks = mode === 'no-plan' ? [] : todayBlocks;
     if (blocks === undefined) return null;
     const fromPlan = inputFromTimeBlocks(blocks, { keystone: data?.keystone });
     const anchors = fromPlan.anchors;
@@ -558,7 +579,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       chainAnswered: chainAnswer === 'some', reset, basicsDone,
       dayKind: dayKind ?? undefined,
     });
-  }, [mode, data, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind]);
+  }, [mode, data, todayBlocks, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind]);
 
   const onSaveIntention = (i: StoredIntention) => { saveIntention(i); setIntentions(loadIntentions()); };
   const onRemoveIntention = (id: string) => { removeIntention(id); setIntentions(loadIntentions()); };
@@ -660,7 +681,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const showGuest = guest && !guestNoted && online && queuedCount === 0 && (!!routine?.length || !!data?.time_blocks?.length);
 
   // Free time is free time: buffer and recovery rows are not shown as tasks.
-  const dayBlocks = (data?.time_blocks ?? []).filter(
+  const dayBlocks = (todayBlocks ?? []).filter(
     b => b.activityType !== 'buffer' && b.metadata?.role?.type !== 'recovery',
   );
 

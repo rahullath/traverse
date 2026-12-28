@@ -249,6 +249,8 @@ export default function PlanPage(props: Props) {
 function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'clock', anchorless, wakeDefault, sleepDefault }: Props) {
   const [mode, setMode] = useState<'wizard' | 'empty'>('wizard');
   const [step, setStep] = useState(0);
+  // Came back from the result to edit the chain: open it.
+  const [editChain, setEditChain] = useState(false);
   const [day, setDay] = useState<PlanDay>(defaultDay);
   const [anchors, setAnchors] = useState<PlannedAnchor[]>([]);
   const [travelIdx, setTravelIdx] = useState(0);
@@ -655,7 +657,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
       {step === 0 && (
         // Your chain comes first: for someone new it opens on suggestions to
         // tap; once built it's one collapsed line.
-        <ChainEditor />
+        <ChainEditor startOpen={editChain} />
       )}
 
       {step === 0 && (
@@ -832,6 +834,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
           error={genError}
           timeFormat={timeFormat}
           onRetry={generate}
+          onEditChain={() => { setEditChain(true); setStep(0); }}
           onOpen={() => { window.location.href = '/today'; }}
           onBack={back}
         />
@@ -880,7 +883,7 @@ function PlanStep({ label, title, caption, children }: {
   );
 }
 
-export function PlanResult({ anchors, day, wake, sleep, onWake, onSleep, onChangeTravel, plan, generating, error, timeFormat, onRetry, onOpen, onBack }: {
+export function PlanResult({ anchors, day, wake, sleep, onWake, onSleep, onChangeTravel, plan, generating, error, timeFormat, onRetry, onOpen, onBack, onEditChain }: {
   anchors: PlannedAnchor[];
   onChangeTravel: (index: number) => void;
   day: PlanDay;
@@ -895,6 +898,7 @@ export function PlanResult({ anchors, day, wake, sleep, onWake, onSleep, onChang
   onRetry: () => void;
   onOpen: () => void;
   onBack: () => void;
+  onEditChain?: () => void;
 }) {
   if (generating) {
     return <p className="tv-prose" style={{ fontStyle: 'italic', color: 'var(--ink-mute)' }}>building the chain…</p>;
@@ -999,6 +1003,9 @@ export function PlanResult({ anchors, day, wake, sleep, onWake, onSleep, onChang
             </article>
           );
         })}
+        {onEditChain && personal.length > 0 && (
+          <button type="button" className="tv-link-btn" style={{ alignSelf: 'flex-start', marginTop: 6 }} onClick={onEditChain}>edit my chain</button>
+        )}
       </section>
 
       <Card variant="quote">
