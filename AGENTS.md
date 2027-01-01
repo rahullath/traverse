@@ -16,6 +16,7 @@ traverse is an executive-function support app built for people who struggle with
 - `npm run build` — Production build
 - `npm run format` — Prettier format all files
 - `npm run format:check` — Check formatting without writing
+- `npm run typecheck` — TypeScript, strict; must be clean (CI checks it)
 - `npm test` — Run all tests (Vitest, single run)
 - `npm run test:watch` — Run tests in watch mode
 - `vitest --run path/to/file.test.ts` — Run a single test file
@@ -75,7 +76,7 @@ This is the most complex subsystem. The mental model:
 
 ### Daily Plan API
 
-`POST /api/daily-plan/generate` is the primary entry point. Requires `wakeTime`, `sleepTime`, `energyState`. If no calendar or manual anchors exist for the day, returns a `422` with `MANUAL_ANCHOR_REQUIRED`. Regeneration is idempotent — existing plans for the same user/day are replaced.
+`POST /api/daily-plan/generate` is the primary entry point. Requires `wakeTime`, `sleepTime`, `energyState`. A day with no anchors still gets a plan. Every route is listed in `docs/API.md`; update it when a route changes. Regeneration is idempotent — existing plans for the same user/day are replaced.
 
 ### Now Engine (`src/lib/now/`)
 
@@ -125,7 +126,7 @@ Every `/api/` route is rate limited per address in middleware (`src/lib/net/rate
 
 ### Repository
 
-Code is AGPL-3.0 (`LICENSE`); the name and the site's writing are covered by `TRADEMARKS.md`. Commits use Conventional Commits (`feat:`, `fix:`...) because release-please writes `CHANGELOG.md` and releases from them. Never add co-author or tool trailers to commits or pull requests. CI (`.github/workflows/ci.yml`) runs tests and a build on every pull request.
+Code is AGPL-3.0 (`LICENSE`); the name and the site's writing are covered by `TRADEMARKS.md`. Commits use Conventional Commits (`feat:`, `fix:`...) because release-please writes `CHANGELOG.md` and releases from them. Never add co-author or tool trailers to commits or pull requests. CI (`.github/workflows/ci.yml`) runs the type check, tests and a build on every pull request; `codeql.yml` scans the code.
 
 ### Database
 

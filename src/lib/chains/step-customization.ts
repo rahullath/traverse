@@ -41,7 +41,7 @@ export function applyChainStepOverrides(
   }
 
   const mappedSteps: ChainStep[] = template.steps.map((step) => {
-    const override = overrides[step.id];
+    const override = overrides?.[step.id];
     if (!override) return step;
 
     return {

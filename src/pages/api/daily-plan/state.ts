@@ -114,9 +114,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       timestamp: currentTime,
     };
 
+    const planBlocks = plan.timeBlocks ?? [];
+
     // Requirement 16.2: Apply state filter using StateFilterService
     const filteredTimeline = stateFilterService.filterTimeline(
-      plan.timeBlocks,
+      planBlocks,
       stateDeclaration,
       currentTime,
     );
@@ -127,7 +129,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     await withFallback(
       async () => {
         for (const hiddenBlock of filteredTimeline.hidden_blocks) {
-          const originalBlock = plan.timeBlocks.find(
+          const originalBlock = planBlocks.find(
             (b) => b.id === hiddenBlock.id,
           );
           if (originalBlock && originalBlock.status !== hiddenBlock.status) {
@@ -140,7 +142,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
         // Update visible blocks if their status changed
         for (const visibleBlock of filteredTimeline.visible_blocks) {
-          const originalBlock = plan.timeBlocks.find(
+          const originalBlock = planBlocks.find(
             (b) => b.id === visibleBlock.id,
           );
           if (originalBlock && originalBlock.status !== visibleBlock.status) {

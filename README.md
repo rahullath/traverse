@@ -137,7 +137,8 @@ npm run dev
 
 Built with Astro, React, TypeScript and Supabase. `npm test` runs the tests.
 [`AGENTS.md`](AGENTS.md) and [`docs/ARCHITECTURE_V3.md`](docs/ARCHITECTURE_V3.md)
-explain how it fits together.
+explain how it fits together, and [`docs/API.md`](docs/API.md) describes the
+HTTP API.
 
 ## Contributing
 

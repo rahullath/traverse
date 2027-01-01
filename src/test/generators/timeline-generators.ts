@@ -51,11 +51,11 @@ export const anchorTypeArbitrary = fc.constantFrom(
  * Generate a valid commitment envelope type
  */
 export const envelopeTypeArbitrary = fc.constantFrom(
-  "prep",
-  "travel_there",
-  "anchor",
-  "travel_back",
-  "recovery",
+  "prep" as const,
+  "travel_there" as const,
+  "anchor" as const,
+  "travel_back" as const,
+  "recovery" as const,
 );
 
 /**

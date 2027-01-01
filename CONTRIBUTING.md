@@ -26,11 +26,24 @@ These are on purpose, and pull requests adding them will be closed kindly:
 ## Making a change
 
 1. Fork, then branch from `main`.
-2. `npm ci`, then `npm test` before and after your change.
+2. `npm ci`, then `npm run typecheck` and `npm test` before and after your
+   change.
 3. Keep it small. One change per pull request is easiest to review.
 4. Write the way the app speaks: short, plain, kind. No em-dashes in copy.
 5. Real-day scenarios in `src/test/unit/now/` define what "correct" means
    for the now engine. Add one if you change its behaviour.
+
+## What a change needs to be merged
+
+- **Tests.** New behaviour comes with a test in `src/test/`, and a bug fix
+  with a test that fails without it. Copy and styling don't need one.
+- **Types.** TypeScript runs in strict mode and `npm run typecheck` must
+  pass with no errors. Fix the cause rather than silencing it.
+- **CI passes.** Every pull request runs the type check, the tests, a
+  production build and CodeQL.
+- **Code style.** Match the file you're in. [`AGENTS.md`](AGENTS.md) explains
+  the structure and the security rules: every protected API route checks who
+  is signed in, and every query on someone's data is limited to that person.
 
 ## Commit messages
 

@@ -47,7 +47,6 @@ class AuthenticationService {
             session.user.user_metadata?.full_name ||
             session.user.email?.split("@")[0] ||
             "User",
-          username: session.user.email?.split("@")[0] || null,
           avatar_url: session.user.user_metadata?.avatar_url || null,
         });
 
@@ -259,12 +258,7 @@ class AuthenticationService {
       // Create basic user profile (onboarding will enhance this)
       await this.createUserProfile(userId, {
         full_name: signUpData.fullName || signUpData.email.split("@")[0],
-        username: signUpData.email.split("@")[0],
         avatar_url: null,
-        settings: {
-          onboardingCompleted: false,
-          createdAt: new Date().toISOString(),
-        },
       });
 
       // Note: User preferences will be created during onboarding flow
