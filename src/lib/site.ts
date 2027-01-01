@@ -27,7 +27,7 @@ export function canonicalUrl(path: string, requestUrl?: URL): string {
 }
 
 /** Public pages worth indexing. */
-export const PUBLIC_PAGES = ["/", "/about", "/clinical", "/compare", "/no-streaks", "/depression", "/burnout", "/autism", "/adhd", "/support", "/share", "/feedback", "/privacy", "/login"] as const;
+export const PUBLIC_PAGES = ["/", "/about", "/clinical", "/compare", "/no-streaks", "/depression", "/burnout", "/autism", "/adhd", "/best-planner-apps-without-streaks", "/support", "/share", "/feedback", "/privacy", "/login"] as const;
 
 /** Where the code lives. PUBLIC_SOURCE_URL overrides it for a fork. */
 export function sourceUrl(): string {

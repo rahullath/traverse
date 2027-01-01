@@ -24,6 +24,7 @@ How it works:
 - [About](${u("/about")}): who it's for and the principles
 - [The reasoning](${u("/clinical")}): the clinical ideas behind each feature
 - [Compared with other apps](${u("/compare")}): habit trackers, visual planners, to-do lists and where each fits
+- [Best planner apps without streaks](${u("/best-planner-apps-without-streaks")}): eight planners compared by need, streaks, cost and devices (traverse is one of them and says so)
 - [Why no streaks](${u("/no-streaks")}): why traverse doesn't count or reward
 - [Depression](${u("/depression")}): when you can't get out of bed, what can help you start, and when to ask for help
 - [Burnout](${u("/burnout")}): burnout, autistic burnout and depression, and planning a day with little energy

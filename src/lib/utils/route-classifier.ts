@@ -56,6 +56,7 @@ export class RouteClassifier {
     "/burnout",
     "/autism",
     "/adhd",
+    "/best-planner-apps-without-streaks",
     "/llms.txt",
     "/share",
     "/feedback",

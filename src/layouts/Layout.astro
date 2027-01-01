@@ -9,6 +9,8 @@ export interface Props {
   noindex?: boolean;
   /** A page of writing: adds Article and breadcrumb data for search. */
   article?: boolean;
+  /** YYYY-MM-DD, for writing that dates. */
+  published?: string;
 }
 
 const {
@@ -20,13 +22,14 @@ const {
   // (today, plan, settings...) are someone's day, not content.
   noindex = !(PUBLIC_PAGES as readonly string[]).includes(Astro.url.pathname.replace(/\/+$/, '') || '/'),
   article = false,
+  published,
 } = Astro.props;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : siteUrl(ogImage, Astro.url);
 const articleLd = article && JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Article', headline: title, description, url: canonical, mainEntityOfPage: canonical, image: ogImageUrl,
+      '@type': 'Article', headline: title, description, ...(published && { datePublished: published, dateModified: published }), url: canonical, mainEntityOfPage: canonical, image: ogImageUrl,
       inLanguage: 'en-GB', author: { '@type': 'Organization', ...studio() }, publisher: { '@type': 'Organization', ...studio() },
     },
     {

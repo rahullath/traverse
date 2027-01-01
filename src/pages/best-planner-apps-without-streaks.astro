@@ -1,0 +1,233 @@
+---
+// A round-up that includes our own app, so it says so first, sorts by need
+// instead of ranking, and sends people elsewhere when that's the better fit.
+// Facts come from each app's own site or store page on the date shown:
+// recheck them before changing CHECKED.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import StartButton from '../components/site/StartButton.astro';
+import AppScreens from '../components/site/AppScreens.astro';
+import { canonicalUrl } from '../lib/site';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+
+const CHECKED = '1 January 2027';
+const PUBLISHED = '2027-01-01';
+
+const apps = [
+  {
+    id: 'traverse', name: 'traverse', url: canonicalUrl('/', Astro.url), best: 'Getting started and out of the door on a hard day',
+    streaks: 'None', cost: 'Free, nothing locked', on: 'Any browser, phone or computer',
+    heading: 'traverse: best for getting started on a hard day',
+    what: 'This one is ours. You name what’s fixed today, like a class or a shift. It works backwards and shows the next few steps, when to start and when to leave. Each step can be done, made smaller or skipped.',
+    pick: 'you know what you need to do and still can’t start, or a planner has made you feel worse before.',
+    skip: 'you want a colourful timeline, habit charts, or an AI that writes your plan. It has none of those.',
+  },
+  {
+    id: 'soft-focus', name: 'Soft Focus', url: 'https://apps.apple.com/app/id6815162003', best: 'Matching tasks to your energy',
+    streaks: 'None', cost: 'Free, with a paid Pro version', on: 'iPhone',
+    heading: 'Soft Focus: best for matching tasks to your energy',
+    what: 'You say whether your energy is low, middling or high, and it shows the tasks that fit. Unfinished tasks are “still waiting”, not late. It’s the closest to traverse in spirit.',
+    pick: 'you have an iPhone and want a gentle to-do list.',
+    skip: 'you’re on Android or a computer, or the hard part is leaving on time more than choosing a task.',
+  },
+  {
+    id: 'tiimo', name: 'Tiimo', url: 'https://www.tiimoapp.com/', best: 'Seeing the whole day',
+    streaks: 'Yes, with trophies', cost: 'Free basic version; Pro is a subscription', on: 'iPhone, iPad, Apple Watch, Android; web with Pro',
+    heading: 'Tiimo: best visual planner for ADHD and autism',
+    what: 'A colour-coded timeline with icons, a focus timer and AI planning, designed with neurodivergent people. It won Apple’s iPhone App of the Year in 2025.',
+    pick: 'seeing the day laid out calms you, and you’re happy to set it up.',
+    skip: 'planning the whole day is itself the thing you can’t face.',
+  },
+  {
+    id: 'structured', name: 'Structured', url: 'https://structured.app/', best: 'A simple timeline',
+    streaks: 'None that we found', cost: 'Free; repeating tasks and calendars need Pro', on: 'iPhone, iPad, Mac, Android, web',
+    heading: 'Structured: best for a simple daily timeline',
+    what: 'Your tasks and events in one vertical timeline. It’s quick to use and tidy. Pro can be paid monthly, yearly or once.',
+    pick: 'you like time blocking and your days mostly go to plan.',
+    skip: 'moving a pile of unfinished blocks makes you want to close the app.',
+  },
+  {
+    id: 'finch', name: 'Finch', url: 'https://finchcare.com/', best: 'Encouragement and self-care',
+    streaks: 'Yes, and you can pause or repair them', cost: 'Free; Finch Plus is a subscription', on: 'iPhone, iPad, Android',
+    heading: 'Finch: best for gentle encouragement',
+    what: 'You look after a small bird by looking after yourself: goals, breathing, journaling and mood check-ins. It’s warm, and a lot of people love it.',
+    pick: 'rewards and company keep you going.',
+    skip: 'a pet waiting for you would feel like one more thing to let down.',
+  },
+  {
+    id: 'goblin-tools', name: 'goblin.tools', url: 'https://goblin.tools/', best: 'Breaking down one scary task',
+    streaks: 'None that we found', cost: 'Free on the web; cheap mobile apps, optional Pro', on: 'Web, iPhone, Android',
+    heading: 'goblin.tools: best for breaking down one task',
+    what: 'Type “clean the kitchen” and Magic ToDo splits it into small steps, using AI. It also guesses how long things take and checks the tone of a message.',
+    pick: 'one task is the wall.',
+    skip: 'you need something that knows when you have to leave.',
+  },
+  {
+    id: 'focusmate', name: 'Focusmate', url: 'https://www.focusmate.com/', best: 'Body doubling',
+    streaks: 'Yes, weekly (added in 2018)', cost: 'Free for 3 sessions a week; Plus from $8 a month', on: 'Any browser',
+    heading: 'Focusmate: best for body doubling',
+    what: 'You book 25, 50 or 75 minutes on video with someone else who’s working too. You each say what you’ll do, then do it.',
+    pick: 'you get things done when someone else is there.',
+    skip: 'being on camera with a stranger costs more than it gives. Calling a friend works too.',
+  },
+  {
+    id: 'loop', name: 'Loop Habit Tracker', url: 'https://loophabits.org', best: 'Tracking habits, if you want to',
+    streaks: 'Yes, plus a score that bends', cost: 'Free and open source', on: 'Android',
+    heading: 'Loop Habit Tracker: best if you do want to track',
+    what: 'Honest charts with no ads. A few missed days lower the habit score without wiping it.',
+    pick: 'numbers help you, and you want to own your data.',
+    skip: 'any score turns into a verdict on you.',
+  },
+];
+
+const needs = [
+  ['I can’t get out of bed', 'traverse', '“Can’t get going?” starts with sitting up.'],
+  ['I lose track of time and leave late', 'traverse', 'It works back from when you need to be there.'],
+  ['My energy changes every day', 'soft-focus', 'or traverse, where every step can have a smaller version.'],
+  ['I need to see my whole day', 'tiimo', 'or Structured, if you want it simpler.'],
+  ['One task feels impossible', 'goblin-tools', 'It turns it into small steps.'],
+  ['I can’t work alone', 'focusmate', 'or call a friend. traverse writes the message for you.'],
+  ['I want to feel looked after', 'finch', 'if a pet and rewards suit you.'],
+];
+const byId = (id: string) => apps.find((a) => a.id === id)!;
+
+// Shown on the page and given to search engines word for word.
+const faqs = [
+  { q: 'What is the best planner app without streaks?', a: 'For getting started and leaving on time, we’d pick traverse, which is ours: it’s free, runs in any browser and counts nothing. If you have an iPhone and want a gentle to-do list, look at Soft Focus. If you want a visual timeline, look at Structured.' },
+  { q: 'Is there a free planner app for depression?', a: 'Yes. traverse is free with nothing locked, and goblin.tools is free on the web. Neither treats depression. They help with the practical part, like getting up, eating or starting one task. If you’ve felt low most of the day for more than two weeks, see a doctor.' },
+  { q: 'Why do streaks stop working for some people with ADHD?', a: 'A streak asks for the same effort every day, and energy and focus don’t come in equal amounts. When it breaks, the reason to come back can go with it. Some people do enjoy streaks, and that’s fine too.' },
+  { q: 'What’s a good planner app for autistic adults?', a: 'It depends on what’s hard. Tiimo is designed with neurodivergent people and shows the whole day. traverse keeps your steps in the same order, lets fixed things repeat on the days you choose, and changes nothing without asking.' },
+  { q: 'Which planner apps don’t use AI?', a: 'traverse has no AI in it, and Loop Habit Tracker doesn’t advertise any. Tiimo, Structured, goblin.tools and Soft Focus all offer AI features.' },
+  { q: 'Is there a planner app that works without signing up?', a: 'You can use goblin.tools without an account. traverse lets you start as a guest with no email, and you can add a login later if you want to keep your plan on another device.' },
+];
+
+const title = 'Best planner apps without streaks for ADHD and depression';
+const description = '8 planner apps compared for ADHD, depression, autism and burnout: which use streaks, what they cost, and which to pick when starting is the hard part.';
+const here = canonicalUrl(Astro.url.pathname, Astro.url);
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'ItemList', name: title, itemListOrder: 'https://schema.org/ItemListUnordered', numberOfItems: apps.length,
+      itemListElement: apps.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name, url: `${here}#${a.id}` })) },
+    { '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  ],
+});
+---
+
+<Layout title={title} description={description} article published={PUBLISHED}>
+  <Fragment slot="head">
+    <meta name="keywords" content="planner app without streaks, best planner app for ADHD, planner app for depression, daily planner for autistic adults, burnout planner, executive dysfunction app, free ADHD planner, body doubling app, gentle planner, Tiimo alternative, Finch alternative, Structured alternative" />
+    <script type="application/ld+json" is:inline set:html={ld} />
+  </Fragment>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/compare">compared</a>
+          <a href="/no-streaks">why no streaks</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <article class="tv-article">
+        <div class="tv-label">planner apps · checked {CHECKED}</div>
+        <h1 class="tv-display tv-landing__title">The best planner apps without streaks, <em>for days that don’t go to plan.</em></h1>
+        <p class="tv-prose">If you have ADHD, depression, autism or burnout, you’ve probably downloaded a planner, loved it for a week, and then avoided it because of everything you hadn’t done. Here are eight worth knowing, and who each one suits.</p>
+        <p class="tv-prose"><strong>We make traverse, one of the apps on this list.</strong> So we’ve sorted them by what you need instead of giving out scores, and said when another app is the better choice. Nobody paid to be here.</p>
+
+        <section class="tv-card tv-card--quote" aria-labelledby="short-answer">
+          <h2 class="tv-label" id="short-answer" style="margin: 0 0 8px">the short answer</h2>
+          <p class="tv-prose">If starting is the hard part, use <strong>traverse</strong>: a free planner with no streaks, scores, ads or AI, which shows the next few steps and when to leave. For a visual timeline, choose <strong>Tiimo</strong> or <strong>Structured</strong>. To break down one task, use <strong>goblin.tools</strong>. For company while you work, try <strong>Focusmate</strong>.</p>
+        </section>
+
+        <StartButton signedIn={!!user} label="Try traverse" />
+
+        <h2 class="tv-display tv-article__h">Which planner app should you pick?</h2>
+        <ul class="tv-prose tv-article__list">
+          {needs.map(([need, id, why]) => (
+            <li><strong>{need}:</strong> <a class="tv-inline-link" href={`#${id}`}>{byId(id).name}</a>. {why.charAt(0).toUpperCase() + why.slice(1)}</li>
+          ))}
+        </ul>
+
+        <h2 class="tv-display tv-article__h">8 planner apps compared</h2>
+        <table class="tv-apps">
+          <caption class="tv-ui-s">Streaks, cost and devices, from each app’s own pages on {CHECKED}.</caption>
+          <thead><tr><th scope="col">App</th><th scope="col">Best for</th><th scope="col">Streaks</th><th scope="col">Cost</th><th scope="col">Works on</th></tr></thead>
+          <tbody>
+            {apps.map((a) => (
+              <tr>
+                <th scope="row"><a class="tv-inline-link" href={`#${a.id}`}>{a.name}</a></th>
+                <td data-label="best for">{a.best}</td>
+                <td data-label="streaks">{a.streaks}</td>
+                <td data-label="cost">{a.cost}</td>
+                <td data-label="works on">{a.on}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2 class="tv-display tv-article__h">What traverse leaves out, and why</h2>
+        <p class="tv-prose">Most planners compete on how much they have. On a bad day, each extra feature is something else to set up, keep up with or fall behind on. So traverse goes without:</p>
+        <ul class="tv-prose tv-article__list">
+          <li><strong>Streaks, points and badges.</strong> You can’t break what isn’t counted.</li>
+          <li><strong>An overdue list.</strong> Yesterday isn’t on the screen. Come back after a month and it opens on today.</li>
+          <li><strong>Telling you off.</strong> When time is short, it offers smaller versions and asks what to drop.</li>
+          <li><strong>A plan for every hour.</strong> Free time stays free.</li>
+          <li><strong>AI.</strong> The steps are the ones you chose, in your order.</li>
+          <li><strong>A paid version.</strong> It’s free and open source, and runs on donations.</li>
+          <li><strong>Ads and tracking.</strong> Nobody is watching how often you open it.</li>
+        </ul>
+        <AppScreens screens={[
+          { src: '/screens/next-step.webp', width: 780, height: 944, alt: 'traverse, a free daily planner without streaks: a lecture at 14:00, when to start, and the next steps, each with done, smaller and skip.', caption: 'The next few steps, and when to start.' },
+          { src: '/screens/cant-get-going.webp', width: 780, height: 886, alt: 'traverse’s Can’t get going screen for low-energy days: Sit up. Both feet on the floor. A Done button, and a link about therapy.', caption: 'For the days when getting up is the task.' },
+        ]} />
+
+        <h2 class="tv-display tv-article__h">The apps, one by one</h2>
+        {apps.map((a) => (
+          <section class="tv-apps__one" id={a.id}>
+            <h3 class="tv-display tv-apps__name">{a.heading}</h3>
+            <p class="tv-prose">{a.what}</p>
+            <p class="tv-prose"><strong>Pick it if</strong> {a.pick}</p>
+            <p class="tv-prose"><strong>Skip it if</strong> {a.skip}</p>
+            {a.id !== 'traverse' && <p class="tv-ui-s" style="margin: 0"><a class="tv-inline-link" href={a.url} target="_blank" rel="noopener noreferrer">{a.name}’s own page</a></p>}
+          </section>
+        ))}
+
+        <h2 class="tv-display tv-article__h">Do streaks help or hurt?</h2>
+        <p class="tv-prose">Both, depending on whether yours is intact. Across seven studies, <a class="tv-inline-link" href="https://udel.edu/udaily/2024/march/power-of-streaks-motivation-jackie-silverman" target="_blank" rel="noopener noreferrer">researchers found</a> people were more likely to carry on with something when shown an unbroken streak than a broken one. Those studies weren’t about ADHD or depression. But if your energy comes and goes, you’ll be looking at the broken one more often. We’ve written more about <a class="tv-inline-link" href="/no-streaks">why traverse has no streaks</a>.</p>
+
+        <h2 class="tv-display tv-article__h">How to choose a planner you’ll still use next month</h2>
+        <h3 class="tv-display tv-apps__name">Test it on a bad day</h3>
+        <p class="tv-prose">Anything works on a good Monday. Open it when you’re tired and see whether it asks for more than you have.</p>
+        <h3 class="tv-display tv-apps__name">Skip two days on purpose</h3>
+        <p class="tv-prose">Then open it again. If the first thing you see is what you didn’t do, you’ll probably stop opening it.</p>
+        <h3 class="tv-display tv-apps__name">Check what’s behind the paywall</h3>
+        <p class="tv-prose">Look for the one feature you need, like repeating tasks, before you spend an evening setting it up.</p>
+
+        <h2 class="tv-display tv-article__h">Questions people ask</h2>
+        {faqs.map((f) => (
+          <section class="tv-apps__one">
+            <h3 class="tv-display tv-apps__name">{f.q}</h3>
+            <p class="tv-prose">{f.a}</p>
+          </section>
+        ))}
+
+        <h2 class="tv-display tv-article__h">How we made this list</h2>
+        <p class="tv-prose">We read each app’s own website, help pages or store listing on {CHECKED}. We haven’t used them all for months, so treat this as a guide to what each one offers, not a long-term test. Prices and features change, so check before you pay. If we’ve got something wrong, <a class="tv-inline-link" href="/feedback">tell us</a> and we’ll fix it.</p>
+        <p class="tv-prose">No app here is a treatment. There’s more on the hard days themselves in our pages on <a class="tv-inline-link" href="/depression">depression</a>, <a class="tv-inline-link" href="/burnout">burnout</a>, <a class="tv-inline-link" href="/autism">autism</a> and <a class="tv-inline-link" href="/adhd">ADHD</a>.</p>
+      </article>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Try traverse'}</span><span class="tv-btn__hint">free · nothing to keep up</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

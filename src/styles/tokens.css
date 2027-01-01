@@ -804,6 +804,22 @@ body .tv-tour__next:focus-visible, body .tv-tour__back:focus-visible, body .tv-t
 .tv-screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; align-items: start; margin: 6px 0; }
 .tv-screens__one { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .tv-screens__one img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-strong); }
+.tv-apps { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+.tv-apps caption { text-align: left; color: var(--ink-soft); padding-bottom: 8px; }
+.tv-apps th, .tv-apps td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-top: 1px solid var(--rule); font-weight: 400; }
+.tv-apps thead th { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.tv-apps tbody th { font-weight: 600; }
+/* On a phone each app is its own small card, so nothing scrolls sideways. */
+@media (max-width: 640px) {
+  .tv-apps, .tv-apps caption, .tv-apps tbody, .tv-apps tr { display: block; }
+  .tv-apps thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tv-apps tr { border-top: 1px solid var(--rule-strong); padding: 10px 0; }
+  .tv-apps tbody th { display: block; border: 0; padding: 0 0 4px; font-size: 16px; }
+  .tv-apps td { display: grid; grid-template-columns: 76px 1fr; gap: 10px; border: 0; padding: 3px 0; }
+  .tv-apps td::before { content: attr(data-label); font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding-top: 3px; }
+}
+.tv-apps__one { display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 16px; }
+.tv-apps__name { font-size: 17px; margin: 6px 0 0; }
 .tv-article__list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 body .tv-app .tv-public-foot__badges > * { min-height: 0; min-width: 0; }
 body .tv-app .tv-public-foot__links { gap: 0 16px; }
