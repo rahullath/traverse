@@ -18,6 +18,7 @@
   <img alt="No tracking" src="https://img.shields.io/badge/no-tracking-1f1a14">
   <img alt="No streaks" src="https://img.shields.io/badge/no-streaks-1f1a14">
   <a href="https://github.com/rahullath/traverse/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/rahullath/traverse/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.bestpractices.dev/projects/19147"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/19147/badge"></a>
 </p>
 
 <p align="center">
