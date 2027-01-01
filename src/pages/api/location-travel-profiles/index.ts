@@ -29,7 +29,8 @@ export const GET: APIRoute = async ({ cookies }) => {
     .order("label", { ascending: true });
 
   if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("location-travel-profiles: load failed:", error.message);
+    return new Response(JSON.stringify({ error: "Couldn't load your places." }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
@@ -84,7 +85,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     .single();
 
   if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("location-travel-profiles: save failed:", error.message);
+    return new Response(JSON.stringify({ error: "Couldn't save that place." }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

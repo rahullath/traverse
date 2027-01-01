@@ -50,7 +50,6 @@ export const GET: APIRoute = async ({ cookies }) => {
     return new Response(
       JSON.stringify({
         error: "Failed to fetch calendar sources",
-        details: error instanceof Error ? error.message : "Unknown error",
       }),
       {
         status: 500,
@@ -131,7 +130,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return new Response(
       JSON.stringify({
         error: "Failed to create calendar source",
-        details: error instanceof Error ? error.message : "Unknown error",
       }),
       {
         status: 500,
@@ -188,7 +186,6 @@ export const PUT: APIRoute = async ({ request, url, cookies }) => {
     return new Response(
       JSON.stringify({
         error: "Failed to update calendar source",
-        details: error instanceof Error ? error.message : "Unknown error",
       }),
       {
         status: 500,
@@ -248,7 +245,6 @@ export const DELETE: APIRoute = async ({ request, url, cookies }) => {
     return new Response(
       JSON.stringify({
         error: "Failed to delete calendar source",
-        details: error instanceof Error ? error.message : "Unknown error",
       }),
       {
         status: 500,

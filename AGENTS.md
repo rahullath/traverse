@@ -154,6 +154,7 @@ Vitest with jsdom environment. Setup file at `src/test/setup.ts`. Tests are orga
 
 - All protected API routes must call `serverAuth.requireAuth()` and derive `user_id` from the returned user object
 - All Supabase queries on user data must filter by `user_id`
+- Error answers are written for people; the real error text is only logged on the server (`src/test/unit/error-leaks.test.ts`)
 - RLS is enabled — but application-level scoping is still required as defense-in-depth
 - The onboarding gate in middleware must not be bypassed in new routes unless explicitly exempt
 

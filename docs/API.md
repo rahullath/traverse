@@ -16,7 +16,8 @@ explained in [`.env.example`](../.env.example).
   sent in a request is ignored.
 - **Dates** are `YYYY-MM-DD`, the day on the user's device. Times are ISO
   8601, except a usual week's wall-clock `HH:MM`.
-- **Errors** have an `error` field, and often `message` or `details`.
+- **Errors** have an `error` field, and often `message` or `details`. They never
+  carry internal error text: that goes to the server's log.
 
 | Status | Meaning |
 | --- | --- |
