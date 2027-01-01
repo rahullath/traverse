@@ -17,7 +17,7 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
   article
 >
   <div class="tv-app" data-theme="daylight">
-    <main class="tv-page tv-landing tv-fade">
+    <main id="main" tabindex="-1" class="tv-page tv-landing tv-fade">
       <header class="tv-landing__nav">
         <a href="/" class="tv-label tv-landing__brand">traverse</a>
         <nav class="tv-landing__links">

@@ -216,7 +216,7 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
   if (status === "success") {
     return (
       <div className="tv-app">
-        <div className="tv-page tv-fade" data-screen-label="Auth · Success">
+        <main id="main" tabIndex={-1} className="tv-page tv-fade" data-screen-label="Auth · Success">
           <header className="tv-head">
             <div className="tv-head__date">traverse · account</div>
           </header>
@@ -239,14 +239,14 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
               {mode === "signup" ? "On to three quick questions." : "Taking you to today."}
             </Prose>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
     <div className="tv-app">
-      <div className="tv-page tv-fade" data-screen-label={`Auth · ${reset ? "Reset" : mode}`}>
+      <main id="main" tabIndex={-1} className="tv-page tv-fade" data-screen-label={`Auth · ${reset ? "Reset" : mode}`}>
         <header className="tv-head">
           <div className="tv-head__date">traverse · account</div>
         </header>
@@ -407,7 +407,7 @@ function AuthScreenInner({ redirectTo, providers = [] }: AuthScreenInnerProps) {
             <GuestStart onStart={() => { handled.current = true; }} onReady={() => goOn("/onboarding")} />
           </React.Fragment>
         )}
-      </div>
+      </main>
     </div>
   );
 }

@@ -686,6 +686,9 @@ body .tv-app [role="dialog"] {
 /* — Public pages (landing, about): one calm column, same paper and ink — */
 .tv-landing { max-width: 620px; margin: 0 auto; padding-top: var(--space-5); gap: var(--space-6, 40px); }
 .tv-landing a { color: inherit; text-decoration: none; }
+/* Links inside text keep their underline: colour alone isn't enough. */
+.tv-landing a.tv-inline-link, .tv-landing .tv-prose a:not(.tv-btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tv-landing .tv-btn__hint { flex-shrink: 1; white-space: normal; text-align: right; }
 .tv-landing__nav { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
 .tv-landing__brand { color: var(--ink) !important; font-size: 12px; flex-shrink: 0; }
 .tv-landing__links { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 14px; row-gap: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }

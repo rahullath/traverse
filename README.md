@@ -151,6 +151,8 @@ Prefer not to use GitHub? [Send feedback](https://traverse.weltschmerz.app/feedb
 without an account. Know someone who'd get it?
 [Share traverse](https://traverse.weltschmerz.app/share).
 
+How traverse handles accessibility, and the gaps we know about: [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
 ## Licence
 
 The code is under the [GNU AGPL-3.0](LICENSE). You can use, study, change

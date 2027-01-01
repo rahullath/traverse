@@ -82,7 +82,7 @@ export function ResetPasswordScreen() {
   if (status === "success") {
     return (
       <div className="tv-app">
-        <div className="tv-page tv-fade" data-screen-label="Reset · Success">
+        <main id="main" tabIndex={-1} className="tv-page tv-fade" data-screen-label="Reset · Success">
           <header className="tv-head">
             <div className="tv-head__date">traverse · account</div>
           </header>
@@ -101,14 +101,14 @@ export function ResetPasswordScreen() {
             <Display style={{ fontSize: 26, textAlign: "center" }}>You're set.</Display>
             <Prose style={{ textAlign: "center" }}>Taking you to sign in.</Prose>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
     <div className="tv-app">
-      <div className="tv-page tv-fade" data-screen-label="Reset · Update">
+      <main id="main" tabIndex={-1} className="tv-page tv-fade" data-screen-label="Reset · Update">
         <header className="tv-head">
           <div className="tv-head__date">traverse · account</div>
         </header>
@@ -144,7 +144,7 @@ export function ResetPasswordScreen() {
         <p className="tv-foot-note">
           This link only works once. If it's expired, go back to sign in and request a new one.
         </p>
-      </div>
+      </main>
     </div>
   );
 }
