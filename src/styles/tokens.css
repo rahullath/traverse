@@ -796,6 +796,9 @@ body .tv-tour__next:focus, body .tv-tour__back:focus, body .tv-tour__skip:focus 
 .tv-article { display: flex; flex-direction: column; gap: var(--space-3, 14px); }
 .tv-article__h { font-size: 21px; margin: var(--space-3, 14px) 0 0; }
 .tv-article .tv-prose { margin: 0; }
+.tv-screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; align-items: start; margin: 6px 0; }
+.tv-screens__one { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.tv-screens__one img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-strong); }
 .tv-article__list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 body .tv-app .tv-public-foot__badges > * { min-height: 0; min-width: 0; }
 body .tv-app .tv-public-foot__links { gap: 0 16px; }

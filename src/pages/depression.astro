@@ -3,6 +3,7 @@
 // is told as one person's story.
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
+import AppScreens from '../components/site/AppScreens.astro';
 import { createServerClient } from '../lib/supabase/server';
 
 const supabase = createServerClient(Astro.cookies);
@@ -30,6 +31,12 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
         <h1 class="tv-display tv-landing__title">Awake for hours, <em>and still under the blanket.</em></h1>
         <p class="tv-prose">You’re hungry. You’re starting to feel filthy. None of it is enough to get you out of the blanket. So you wait, and the longer you wait the more the day feels ruined, until what’s left of it goes on trying to save it. Some people call it bedrotting. It isn’t rest, and it isn’t laziness.</p>
 
+        <div class="tv-actions">
+          <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+            <span>{user ? 'Open today' : 'Start with one step'}</span><span class="tv-btn__hint">free · no ads, no tracking</span>
+          </a>
+        </div>
+
         <h2 class="tv-display tv-article__h">Why “just get up” doesn’t work</h2>
         <p class="tv-prose">“You’re wasting your day.” “Do something productive.” You already know. Knowing was never the missing part, and neither is wanting to. Low energy, no enjoyment in things and trouble concentrating are <a class="tv-inline-link" href="https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/" target="_blank" rel="noopener noreferrer">symptoms of depression</a>. Being told off adds shame to a body that’s already heavy.</p>
 
@@ -50,6 +57,10 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
         <p class="tv-prose">For some people depression isn’t an episode that ends. It’s there most of the time and it takes upkeep, even on good days. Needing that upkeep isn’t failing at getting better. It does mean a plan has to work on your worst day, not only your best.</p>
 
         <h2 class="tv-display tv-article__h">How traverse helps</h2>
+        <AppScreens screens={[
+          { src: '/screens/cant-get-going.webp', width: 780, height: 886, alt: 'traverse, Can’t get going: Sit up. Both feet on the floor. A Done button, and a link about therapy.', caption: 'Can’t get going? It starts with sitting up.' },
+          { src: '/screens/make-tomorrow-easier.webp', width: 780, height: 734, alt: 'traverse in the evening: Tomorrow’s already a bit easier, that’s enough. Just rinse is done; clothes out for tomorrow is optional.', caption: 'In the evening: one small thing, and that’s enough.' },
+        ]} />
         <ul class="tv-prose tv-article__list">
           <li><strong>It shows one next step,</strong> with a smaller version for bad days. The small one counts.</li>
           <li><strong>“Can’t get going?”</strong> starts with sitting up, and nothing else.</li>
