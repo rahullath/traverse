@@ -33,7 +33,7 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
 
         <div class="tv-actions">
           <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
-            <span>{user ? 'Open today' : 'Start with one step'}</span><span class="tv-btn__hint">free · no ads, no tracking</span>
+            <span>{user ? 'Open today' : 'Start with one step'}</span><span class="tv-btn__hint">free · no ads</span>
           </a>
         </div>
 
