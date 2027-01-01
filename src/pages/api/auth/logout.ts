@@ -39,7 +39,7 @@ export const POST: APIRoute = async ({ cookies, redirect, request }) => {
     console.error("Logout error:", error);
     return new Response(
       JSON.stringify({
-        error: error.message,
+        error: "Couldn't sign out. Try again in a moment.",
       }),
       {
         status: 500,

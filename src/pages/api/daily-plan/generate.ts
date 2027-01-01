@@ -454,8 +454,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     return new Response(
       JSON.stringify({
-        error: "Failed to generate plan",
-        details: errorMessage || "Unknown error",
+        error: "Couldn't build your day. Try again in a moment.",
       }),
       {
         status: 500,

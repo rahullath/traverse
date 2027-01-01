@@ -228,10 +228,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
 
     if (upsertError) {
+      console.error("Complete onboarding: save failed:", upsertError.message);
       return new Response(
         JSON.stringify({
           success: false,
-          error: `Failed to persist onboarding completion: ${upsertError.message}`,
+          error: "Couldn't save your answers. Try again in a moment.",
         }),
         {
           status: 500,
@@ -300,7 +301,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || "Unknown error occurred",
+        error: "Couldn't save your answers. Try again in a moment.",
       }),
       {
         status: 500,

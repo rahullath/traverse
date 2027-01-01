@@ -66,6 +66,10 @@ export function createErrorResponse(
   };
 }
 
+// What people see. The real message is logged, never sent: it can name tables,
+// columns or services.
+const GENERIC_ERROR = "Something went wrong. Try again in a moment.";
+
 /**
  * Handle API endpoint errors with consistent logging and response format
  */
@@ -94,7 +98,7 @@ export function handleApiError(
       error.message.includes("does not exist")
     ) {
       return {
-        response: createErrorResponse(error.message, 404, context),
+        response: createErrorResponse("Not found", 404, context),
         status: 404,
       };
     }
@@ -106,7 +110,7 @@ export function handleApiError(
       error.message.includes("must be")
     ) {
       return {
-        response: createErrorResponse(error.message, 400, context),
+        response: createErrorResponse("Something in the request isn't valid", 400, context),
         status: 400,
       };
     }
@@ -124,7 +128,7 @@ export function handleApiError(
 
     // Generic error
     return {
-      response: createErrorResponse(error, 500, context),
+      response: createErrorResponse(GENERIC_ERROR, 500, context),
       status: 500,
     };
   }
@@ -134,7 +138,7 @@ export function handleApiError(
     const err = new Error(error);
     logError(err, context);
     return {
-      response: createErrorResponse(err, 500, context),
+      response: createErrorResponse(GENERIC_ERROR, 500, context),
       status: 500,
     };
   }
@@ -143,7 +147,7 @@ export function handleApiError(
   const unknownError = new Error("An unknown error occurred");
   logError(unknownError, { ...context, originalError: error });
   return {
-    response: createErrorResponse(unknownError, 500, context),
+    response: createErrorResponse(GENERIC_ERROR, 500, context),
     status: 500,
   };
 }

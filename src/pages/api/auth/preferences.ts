@@ -100,7 +100,7 @@ export const GET: APIRoute = async ({ cookies }) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || "Failed to get preferences",
+        error: "Failed to get preferences",
       }),
       {
         status: 500,
@@ -260,7 +260,7 @@ export const PUT: APIRoute = async ({ request, cookies }) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || "Failed to update preferences",
+        error: "Failed to update preferences",
       }),
       {
         status: 500,
@@ -332,7 +332,7 @@ export const DELETE: APIRoute = async ({ cookies }) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || "Failed to reset preferences",
+        error: "Failed to reset preferences",
       }),
       {
         status: 500,

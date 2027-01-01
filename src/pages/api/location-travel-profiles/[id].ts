@@ -65,7 +65,8 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
     .single();
 
   if (error) {
-    return response(500, { error: error.message });
+    console.error("location-travel-profiles: update failed:", error.message);
+    return response(500, { error: "Couldn't save that place." });
   }
 
   return response(200, { profile: data });
@@ -90,7 +91,8 @@ export const DELETE: APIRoute = async ({ params, cookies }) => {
     .eq("user_id", user.id);
 
   if (error) {
-    return response(500, { error: error.message });
+    console.error("location-travel-profiles: delete failed:", error.message);
+    return response(500, { error: "Couldn't remove that place." });
   }
 
   return response(200, { success: true });

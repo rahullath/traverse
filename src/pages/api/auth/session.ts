@@ -37,7 +37,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return new Response(
         JSON.stringify({
           error: "Failed to set session",
-          details: error.message,
         }),
         {
           status: 500,

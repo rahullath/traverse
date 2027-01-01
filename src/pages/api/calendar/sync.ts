@@ -46,7 +46,6 @@ export const POST: APIRoute = async ({ url, cookies }) => {
     return json(
       {
         error: "Failed to sync calendars",
-        details: error instanceof Error ? error.message : "Unknown error",
       },
       500,
     );
