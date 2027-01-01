@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { guestsOn, startGuest } from "../../lib/auth/guest";
 
 /**
@@ -11,12 +11,24 @@ export function GuestStart({ onStart, onReady }: { onStart: () => void; onReady:
   const [name, setName] = useState("");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const asked = useRef(false);
 
   useEffect(() => {
     let live = true;
-    guestsOn().then((v) => { if (live) setOn(v); });
+    guestsOn().then((v) => {
+      if (!live) return;
+      // Came from a "no email needed" button: open the form they were promised.
+      asked.current = v && new URLSearchParams(window.location.search).get("guest") === "1";
+      if (asked.current) setOpen(true);
+      setOn(v);
+    });
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    if (on && asked.current) form.current?.scrollIntoView?.({ block: "center" });
+  }, [on]);
 
   if (!on) return null;
 
@@ -40,7 +52,7 @@ export function GuestStart({ onStart, onReady }: { onStart: () => void; onReady:
   }
 
   return (
-    <form className="tv-form" onSubmit={start} aria-label="try without an account">
+    <form ref={form} className="tv-form" onSubmit={start} aria-label="try without an account">
       <label className="tv-field" htmlFor="f-guest-name">
         <span className="tv-field__label">a name, if you like</span>
         <input id="f-guest-name" className="tv-field__input" value={name} maxLength={60} placeholder="Optional" autoComplete="off" onChange={(e) => setName(e.target.value)} />

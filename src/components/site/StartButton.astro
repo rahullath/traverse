@@ -1,0 +1,15 @@
+---
+// The early way in on public pages. With guest accounts on it goes straight to
+// the guest form and says no email is needed; otherwise it says neither.
+import { guestsOnCached } from '../../lib/auth/guest';
+export interface Props { signedIn: boolean; label: string }
+const { signedIn, label } = Astro.props;
+const guests = !signedIn && (await guestsOnCached());
+const href = signedIn ? '/today' : guests ? '/login?guest=1' : '/login';
+---
+
+<div class="tv-actions">
+  <a class="tv-btn tv-btn--primary" href={href}>
+    <span>{signedIn ? 'Open today' : label}</span><span class="tv-btn__hint">{guests ? 'free · no email needed' : 'free · no ads'}</span>
+  </a>
+</div>

@@ -87,7 +87,7 @@ Settings holds only things that visibly change something: theme, your rhythm, me
 
 ### Guests
 
-"Try it without an account" at the bottom of sign-in (`GuestStart.tsx`, `src/lib/auth/guest.ts`) uses Supabase anonymous sign-in: a real private account with no email, so RLS and saving work unchanged. It only shows when anonymous sign-ins are on in Supabase. A guest adds a login in Settings › account (`GuestAccount.tsx`; same user id, nothing moves; Google needs "manual linking" on in Supabase). Guests have no "Sign out" (there'd be no way back in), and Today mentions adding a login once. `user.email` is empty for guests: never assume it.
+"Try it without an account" at the bottom of sign-in (`GuestStart.tsx`, `src/lib/auth/guest.ts`) uses Supabase anonymous sign-in: a real private account with no email, so RLS and saving work unchanged. It only shows when anonymous sign-ins are on in Supabase. `StartButton.astro` on public pages follows the same setting: on, it says "no email needed" and opens the guest form (`/login?guest=1`). A guest adds a login in Settings › account (`GuestAccount.tsx`; same user id, nothing moves; Google needs "manual linking" on in Supabase). Guests have no "Sign out" (there'd be no way back in), and Today mentions adding a login once. `user.email` is empty for guests: never assume it.
 
 ### Offline
 

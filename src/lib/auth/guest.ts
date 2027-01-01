@@ -24,6 +24,18 @@ export async function guestsOn(
   }
 }
 
+let known: { on: boolean; at: number } | null = null;
+
+/** The same answer for public pages: kept ten minutes, and never holds a page up. */
+export async function guestsOnCached(now = Date.now()): Promise<boolean> {
+  if (known && now - known.at < 10 * 60_000) return known.on;
+  const on = await guestsOn((url, init) =>
+    fetch(url, { ...init, signal: AbortSignal.timeout(1000) }),
+  );
+  known = { on, at: now };
+  return on;
+}
+
 /** Starts a guest account. Returns what went wrong, or null. */
 export async function startGuest(name?: string): Promise<string | null> {
   const full_name = name?.trim().slice(0, 60);

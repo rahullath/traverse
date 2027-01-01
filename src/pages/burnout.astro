@@ -3,6 +3,7 @@
 // is told as one person's story.
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
+import StartButton from '../components/site/StartButton.astro';
 import AppScreens from '../components/site/AppScreens.astro';
 import { createServerClient } from '../lib/supabase/server';
 
@@ -31,11 +32,7 @@ const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { 
         <h1 class="tv-display tv-landing__title">Not lazy. <em>Out of fuel.</em></h1>
         <p class="tv-prose">It usually isn’t one big thing. A few things don’t go well, then a few more, and the energy you were using to hold it together runs out. Things you could do last month, like replying, cooking or being around people, stop being possible.</p>
 
-        <div class="tv-actions">
-          <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
-            <span>{user ? 'Open today' : 'Try a smaller day'}</span><span class="tv-btn__hint">free · no ads</span>
-          </a>
-        </div>
+        <StartButton signedIn={!!user} label="Try a smaller day" />
 
         <h2 class="tv-display tv-article__h">Burnout or depression?</h2>
         <p class="tv-prose">They overlap, and you can have both. This is how people often describe the difference. It isn’t a test.</p>
