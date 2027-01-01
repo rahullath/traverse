@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.4.0](https://github.com/rahullath/traverse/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+
+### New
+
+* app pictures and an early start button on the depression and burnout pages ([c0b4c41](https://github.com/rahullath/traverse/commit/c0b4c410f2cb8dfcb69d9bbdd053b9abe561694f))
+* autism and ADHD pages ([96399ff](https://github.com/rahullath/traverse/commit/96399ff4c7f86cab81ee430d5f9a8c9c635b35f5))
+* clearer calendar page, Google verification ready ([#23](https://github.com/rahullath/traverse/issues/23)) ([112e867](https://github.com/rahullath/traverse/commit/112e8673c0f1b835c2bc51ce46291ef0289545ff))
+* easier to find and edit your chain ([#27](https://github.com/rahullath/traverse/issues/27)) ([10cfad2](https://github.com/rahullath/traverse/commit/10cfad2ac1fb22f93d86f8e72834025cb734da83))
+* link to other Weltschmerz projects, use the new address ([f58bef1](https://github.com/rahullath/traverse/commit/f58bef1e6ffaf4d5cd4fd09b7c344e6383631380))
+* make tomorrow easier, do it with someone, and therapy that's easier to find ([a7d625c](https://github.com/rahullath/traverse/commit/a7d625c3ee80f3f11a56cebe90283946e7868f7d))
+* pages for depression and burnout ([7704316](https://github.com/rahullath/traverse/commit/7704316025f267c398acf35e62621ddf3ad427b4))
+* planner apps without streaks, compared by need ([7cc643c](https://github.com/rahullath/traverse/commit/7cc643c9b3d67cce8ed8aed7c060011b24289bbf))
+* repeat anchors on any days, steadier tour, sign out of one device only ([796fe5a](https://github.com/rahullath/traverse/commit/796fe5aaa46de8594cfcaddacf61105b69378ab0))
+* start buttons go straight to the guest form when guest accounts are on ([017ebfe](https://github.com/rahullath/traverse/commit/017ebfe28a3b394dae469255999e3bb5843250e5))
+* Today opens offline, and traverse can be tried without an account ([#25](https://github.com/rahullath/traverse/issues/25)) ([1ba14a8](https://github.com/rahullath/traverse/commit/1ba14a8df1d8c49c6787c2a10e3d5d276a1098fa))
+* traverse's own icon instead of framework leftovers ([#18](https://github.com/rahullath/traverse/issues/18)) ([5c2656c](https://github.com/rahullath/traverse/commit/5c2656c6e493a5cee9f76025607ce6e400d35dc2))
+
+
+### Fixed
+
+* anchors can be longer than 3 hours, up to 12 ([#26](https://github.com/rahullath/traverse/issues/26)) ([fc9fb7c](https://github.com/rahullath/traverse/commit/fc9fb7c95a769d1ea25d5db84b098b4d81295e07))
+* clearer search titles, article data and one canonical address ([7a8eb76](https://github.com/rahullath/traverse/commit/7a8eb7698aafa22730cb2a81339d578fb430c195))
+* **db:** legacy finance and wallet functions can't be called by anyone ([#24](https://github.com/rahullath/traverse/issues/24)) ([769244e](https://github.com/rahullath/traverse/commit/769244e3266cf1063d47ecc125cfe26c6d0b420d))
+* every button does something, one-screen chain builder, privacy page ([#22](https://github.com/rahullath/traverse/issues/22)) ([b16af06](https://github.com/rahullath/traverse/commit/b16af06d84d343c89ef4b64697b7b04ff44e5c23))
+* feedback reaches Slack ([#20](https://github.com/rahullath/traverse/issues/20)) ([2474f1a](https://github.com/rahullath/traverse/commit/2474f1ac13fc30a8f0bb95a67ed9334f6246f920))
+* keep the early start button on one line on phones ([5d501a0](https://github.com/rahullath/traverse/commit/5d501a08a240c30565613880d538215309461fbf))
+* lead with hard days, not one diagnosis ([68286e7](https://github.com/rahullath/traverse/commit/68286e756b6b0bcbea30158513c82ad2ab51afc0))
+* move to Astro 7, with no known security problems left in the packages ([#33](https://github.com/rahullath/traverse/issues/33)) ([c9aa351](https://github.com/rahullath/traverse/commit/c9aa35166a40019ad52d6798749c09375fc65964))
+* safer dependencies, type checks, CodeQL and API docs ([#32](https://github.com/rahullath/traverse/issues/32)) ([728f770](https://github.com/rahullath/traverse/commit/728f770e81fbbba319f433fcedfebb3731aa1108))
+* sign-up says to check your email instead of failing ([#21](https://github.com/rahullath/traverse/issues/21)) ([f36687b](https://github.com/rahullath/traverse/commit/f36687b6a1d189afa04fc666616231d080df10cb))
+* Today keeps the spare time chosen on Plan, and Plan says the day is saved ([e082242](https://github.com/rahullath/traverse/commit/e0822421aa23f811782ce16e32721f5ba7618fa0))
+
 ## [1.3.0](https://github.com/rahullath/traverse/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 
