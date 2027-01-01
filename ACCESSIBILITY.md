@@ -12,7 +12,7 @@ traverse is for days when starting anything is hard, so it has to be easy to use
 
 **Easier to see**
 
-- Two themes: paper (light) and Lamp (dark), in Settings.
+- Two themes, Daylight and Lamp (a warm dark), in Settings.
 - You can zoom in. Nothing blocks it.
 - If your device asks for less motion, animations are switched off.
 
@@ -26,12 +26,12 @@ traverse is for days when starting anything is hard, so it has to be easy to use
 
 On 1 January 2027 we checked the live site:
 
-| Check | Where | Result |
-| --- | --- | --- |
-| Automated scan (axe-core, WCAG 2.0 to 2.2, A and AA) | 15 public pages, paper theme, phone and computer sizes | No problems found |
-| The same scan | 15 public pages, Lamp theme, phone size | Link and contrast problems, listed below |
-| Tab key: is focus visible? | Home, sign-in, feedback | Yes, at every stop |
-| Very narrow screen (320 px) | Home, sign-in, feedback, ADHD, compare | Fits, except home |
+| Check                                                | Where                                                     | Result                                   |
+| ---------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
+| Automated scan (axe-core, WCAG 2.0 to 2.2, A and AA) | 15 public pages, Daylight theme, phone and computer sizes | No problems found                        |
+| The same scan                                        | 15 public pages, Lamp theme, phone size                   | Link and contrast problems, listed below |
+| Tab key: is focus visible?                           | Home, sign-in, feedback                                   | Yes, at every stop                       |
+| Very narrow screen (320 px)                          | Home, sign-in, feedback, ADHD, compare                    | Fits, except home                        |
 
 Automated scans find only some problems. They can't tell whether something is easy to use.
 
