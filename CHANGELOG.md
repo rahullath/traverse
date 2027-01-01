@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/rahullath/traverse/compare/v1.4.0...v1.4.1) (2027-01-01)
+
+
+### Fixed
+
+* error answers never carry internal error text ([#34](https://github.com/rahullath/traverse/issues/34)) ([f3539ea](https://github.com/rahullath/traverse/commit/f3539eadce48bb5952960df421a36f952140be16))
+
 ## [1.4.0](https://github.com/rahullath/traverse/compare/v1.3.0...v1.4.0) (2027-01-01)
 
 
