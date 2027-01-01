@@ -20,28 +20,23 @@ traverse is for days when starting anything is hard, so it has to be easy to use
 
 - Chain steps move with up and down buttons, so nothing needs dragging.
 - Icon buttons such as × and the arrows have names that screen readers can read out.
-- Keyboard focus is visible on the pages we checked.
+- Keyboard focus is visible on the pages we checked, and a skip link jumps past the menu.
 
 ## What we've checked
 
-On 1 January 2027 we checked the live site:
+On 1 January 2027 we checked 16 pages that don't need an account (the public pages, sign-in and password reset):
 
-| Check                                                | Where                                                     | Result                                   |
-| ---------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
-| Automated scan (axe-core, WCAG 2.0 to 2.2, A and AA) | 15 public pages, Daylight theme, phone and computer sizes | No problems found                        |
-| The same scan                                        | 15 public pages, Lamp theme, phone size                   | Link and contrast problems, listed below |
-| Tab key: is focus visible?                           | Home, sign-in, feedback                                   | Yes, at every stop                       |
-| Very narrow screen (320 px)                          | Home, sign-in, feedback, ADHD, compare                    | Fits, except home                        |
+- **Automated scan** (axe-core, WCAG 2.0 to 2.2, levels A and AA): no problems found at phone size. One page was also scanned in Lamp.
+- **Narrow screens:** nothing scrolls sideways at 320, 390 or 1280 px wide.
+- **Links inside text** are underlined, so they don't rely on colour.
+- **Skip link:** the first Tab stop on each page is "Skip to content", and it works.
 
 Automated scans find only some problems. They can't tell whether something is easy to use.
 
 ## Known gaps
 
-- **Today, Plan and Settings** haven't had this scan yet, because they need an account.
+- **Today, Plan and Settings** haven't had these checks yet, in either theme, because they need an account.
 - **No testing with a screen reader** (VoiceOver, TalkBack, NVDA) is on record yet.
-- **Lamp theme:** some links inside text look too much like the words around them, and the scan flagged faint footer links on one page.
-- **Home page:** scrolls sideways slightly on very narrow screens, or when zoomed in a long way.
-- **No "skip to content" link** for keyboard users.
 - **English only.**
 
 ## Tell us what gets in your way

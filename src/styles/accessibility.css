@@ -87,22 +87,30 @@
   outline-offset: 2px;
 }
 
-/* Skip links */
+/* Skip link: the first Tab stop on every page, unseen until it has focus.
+   It sits outside .tv-app, so the border keeps it visible in Lamp too. */
 .skip-link {
-  position: absolute;
-  top: -40px;
-  left: 6px;
-  background: #3b82f6;
-  color: white;
-  padding: 8px;
-  text-decoration: none;
-  border-radius: 4px;
+  position: fixed;
+  top: 8px;
+  left: 8px;
   z-index: 1000;
-  transition: top 0.3s;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  font-family: var(--sans);
+  font-size: 15px;
+  text-decoration: none;
+  transform: translateY(-200%);
 }
 
 .skip-link:focus {
-  top: 6px;
+  transform: none;
+}
+
+/* Where the skip link lands. It isn't a control, so it gets no ring. */
+#main:focus {
+  outline: none;
 }
 
 /* Reduced motion preferences */

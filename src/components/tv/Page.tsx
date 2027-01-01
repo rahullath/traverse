@@ -30,7 +30,7 @@ export function Page({ children, header, motion = true, theme, density, active, 
       {active && <ReportProblem />}
       <div className="tv-content">
         {header && header}
-        <main className={`tv-page${motion ? ' tv-fade' : ''}`} data-wide={wide ? 'true' : undefined}>
+        <main id="main" tabIndex={-1} className={`tv-page${motion ? ' tv-fade' : ''}`} data-wide={wide ? 'true' : undefined}>
           {children}
         </main>
       </div>
