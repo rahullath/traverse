@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/rahullath/traverse/compare/v1.4.1...v1.4.2) (2027-01-01)
+
+
+### Fixed
+
+* skip link, underlined links and an accessibility statement ([#39](https://github.com/rahullath/traverse/issues/39)) ([2dc3a7f](https://github.com/rahullath/traverse/commit/2dc3a7fe2016e8ba13793b039c295402b433e2fc))
+
 ## [1.4.1](https://github.com/rahullath/traverse/compare/v1.4.0...v1.4.1) (2027-01-01)
 
 
