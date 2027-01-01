@@ -1,6 +1,6 @@
 // The site's public address. Never hard-code a domain anywhere else.
 //
-// Set PUBLIC_SITE_URL (e.g. https://traverse.vercel.app) to pin the canonical
+// Set PUBLIC_SITE_URL (e.g. https://traverse.weltschmerz.app) to pin the canonical
 // address; without it we use whatever origin served the request, so a new
 // domain works the moment it's attached in Vercel.
 
@@ -37,8 +37,15 @@ export function trademarksUrl(): string {
 export function studio(): { name: string; url: string } {
   const env = import.meta.env as Record<string, string | undefined>;
   const url = env.PUBLIC_STUDIO_URL?.trim();
-  return { name: "Weltschmerz", url: url && /^https:\/\//.test(url) ? url : "https://weltschmerz-site.vercel.app/" };
+  return { name: "Weltschmerz", url: url && /^https:\/\//.test(url) ? url : "https://weltschmerz.app/" };
 }
+
+/** Other projects from the same studio, for the public footer. */
+export const SIBLING_PROJECTS: readonly { name: string; url: string }[] = [
+  { name: "unemployed", url: "https://unemployed.weltschmerz.app/" },
+  { name: "commonplate", url: "https://commonplate.weltschmerz.app/" },
+  { name: "UK wealth model", url: "https://wealth.weltschmerz.app/" },
+];
 
 /** The maker's own links, from env, for About and the footer. Unset ones are left out. */
 export function makerLinks(): { name: string; url: string }[] {

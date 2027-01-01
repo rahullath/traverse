@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="https://dysfunction.vercel.app"><strong>Use it free</strong></a> ·
-  <a href="https://dysfunction.vercel.app/clinical">The research behind it</a> ·
-  <a href="https://dysfunction.vercel.app/compare">How it compares</a> ·
+  <a href="https://traverse.weltschmerz.app"><strong>Use it free</strong></a> ·
+  <a href="https://traverse.weltschmerz.app/clinical">The research behind it</a> ·
+  <a href="https://traverse.weltschmerz.app/compare">How it compares</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -94,10 +94,10 @@ streaks, scores, badges, ads or analytics, and it never says "late",
 
 ## Use it
 
-Free at **[dysfunction.vercel.app](https://dysfunction.vercel.app)**, on any
+Free at **[traverse.weltschmerz.app](https://traverse.weltschmerz.app)**, on any
 phone or computer. Add it to your home screen to use it like an app. Not
-sure yet? Read [the reasoning](https://dysfunction.vercel.app/clinical) or
-[why there are no streaks](https://dysfunction.vercel.app/no-streaks).
+sure yet? Read [the reasoning](https://traverse.weltschmerz.app/clinical) or
+[why there are no streaks](https://traverse.weltschmerz.app/no-streaks).
 
 ## FAQ
 
@@ -145,9 +145,9 @@ Bug reports, ideas and help lines for your country are all welcome. Start
 with [CONTRIBUTING.md](CONTRIBUTING.md). Adding a country takes one small
 file: [docs/REGIONS.md](docs/REGIONS.md).
 
-Prefer not to use GitHub? [Send feedback](https://dysfunction.vercel.app/feedback)
+Prefer not to use GitHub? [Send feedback](https://traverse.weltschmerz.app/feedback)
 without an account. Know someone who'd get it?
-[Share traverse](https://dysfunction.vercel.app/share).
+[Share traverse](https://traverse.weltschmerz.app/share).
 
 ## Licence
 

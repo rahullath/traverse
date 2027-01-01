@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Send feedback without a GitHub account
-    url: https://dysfunction.vercel.app/feedback
+    url: https://traverse.weltschmerz.app/feedback
     about: Ideas, problems or kind words, straight to the maker.
   - name: Report a security problem privately
     url: https://github.com/rahullath/traverse/security/advisories/new

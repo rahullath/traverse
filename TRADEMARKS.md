@@ -25,4 +25,4 @@ they're using.
   by any health service named in it.
 - Collect, sell or share people's data under the traverse name.
 
-Questions: open an issue or use the [feedback page](https://dysfunction.vercel.app/feedback).
+Questions: open an issue or use the [feedback page](https://traverse.weltschmerz.app/feedback).

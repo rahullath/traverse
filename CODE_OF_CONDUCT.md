@@ -13,6 +13,6 @@ meet on a bad day.
 - Don't give medical advice. Point to real services instead.
 
 If someone breaks this, or you're not sure, contact the maintainer
-privately through the [feedback page](https://dysfunction.vercel.app/feedback)
+privately through the [feedback page](https://traverse.weltschmerz.app/feedback)
 or a GitHub private report. Reports are kept confidential. The maintainer
 may edit or remove comments, and block people who keep causing harm.
