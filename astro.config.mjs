@@ -1,11 +1,13 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import tailwind from "@astrojs/tailwind";
 import vercel from "@astrojs/vercel";
 
 export default defineConfig({
-  integrations: [react(), tailwind()],
+  integrations: [react()],
   output: "server",
+  // Keep the space between text and a link on the next line. Astro 7's default
+  // ("jsx") drops it: "read the" + "code" becomes "read thecode".
+  compressHTML: true,
   // Nav links start loading on touch/press, before the click lands. Only links
   // marked data-astro-prefetch, so nothing is fetched the user didn't reach for.
   prefetch: { prefetchAll: false, defaultStrategy: "tap" },
