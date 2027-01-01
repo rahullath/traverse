@@ -25,6 +25,8 @@ How it works:
 - [The reasoning](${u("/clinical")}): the clinical ideas behind each feature
 - [Compared with other apps](${u("/compare")}): habit trackers, visual planners, to-do lists and where each fits
 - [Why no streaks](${u("/no-streaks")}): why traverse doesn't count or reward
+- [Depression](${u("/depression")}): when you can't get out of bed, what can help you start, and when to ask for help
+- [Burnout](${u("/burnout")}): burnout, autistic burnout and depression, and planning a day with little energy
 - [Support](${u("/support")}): how it's funded
 - [Share](${u("/share")}): send it to someone
 - [Feedback](${u("/feedback")}): tell the maker what to change, no account needed
