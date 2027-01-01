@@ -14,7 +14,7 @@ export const gb: Region = {
   ],
   therapy: {
     name: 'NHS Talking Therapies',
-    what: 'Free NHS therapy for low mood and anxiety. You can refer yourself, no GP needed.',
+    what: 'Free NHS therapy for low mood and anxiety in England. Most adults can refer themselves, no GP or diagnosis needed. Elsewhere in the UK, ask your GP.',
     action: 'Find your local service',
     href: 'https://www.nhs.uk/service-search/mental-health/find-an-nhs-talking-therapies-service',
   },
@@ -22,5 +22,5 @@ export const gb: Region = {
     { label: 'NHS Every Mind Matters', href: 'https://www.nhs.uk/every-mind-matters/' },
     { label: 'NHS on ADHD', href: 'https://www.nhs.uk/conditions/attention-deficit-hyperactivity-disorder-adhd/' },
   ],
-  checked: [{ source: 'https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', on: '2026-12' }],
+  checked: [{ source: 'https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', on: '2026-12' }, { source: 'https://www.nhs.uk/nhs-services/mental-health-services/find-nhs-talking-therapies-for-anxiety-and-depression/', on: '2027-01' }],
 };

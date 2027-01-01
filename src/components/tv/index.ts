@@ -21,4 +21,4 @@ export { ROUTES }       from './nav';
 
 export type { BlockState } from './Block';
 export type { RouteKey, NavRoute } from './nav';
-export { HelpCard, HelpQuiet } from './HelpNow';
+export { HelpCard, HelpQuiet, TherapyCard, TherapyQuiet } from './HelpNow';

@@ -2,12 +2,12 @@ import React from "react";
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import { REGION_KEY } from "@/lib/regions";
-import { HelpCard, HelpQuiet } from "@/components/tv";
+import { HelpCard, HelpQuiet, TherapyCard, TherapyQuiet } from "@/components/tv";
 
 describe("crisis signposting", () => {
   beforeEach(() => localStorage.setItem(REGION_KEY, "gb"));
 
-  it("Settings lists the urgent lines with working links, and Talking Therapies self-referral", () => {
+  it("Settings lists the urgent lines with working links", () => {
     render(<HelpCard />);
     const card = within(screen.getByRole("region", { name: "if it's more than a hard day" }));
     const link = (name: RegExp) => card.getByRole("link", { name }).getAttribute("href");
@@ -15,9 +15,6 @@ describe("crisis signposting", () => {
     expect(link(/Call 116 123/)).toBe("tel:116123");
     expect(link(/Text SHOUT to 85258/)).toBe("sms:85258?&body=SHOUT");
     expect(link(/999/)).toBe("tel:999");
-    expect(link(/Find your local service/)).toBe(
-      "https://www.nhs.uk/service-search/mental-health/find-an-nhs-talking-therapies-service",
-    );
     expect(card.getByText(/option 2/)).toBeTruthy();
     expect(card.getByText(/isn’t a crisis service/)).toBeTruthy();
   });
@@ -44,5 +41,28 @@ describe("crisis signposting", () => {
     localStorage.setItem(REGION_KEY, "xx");
     render(<HelpCard />);
     expect(screen.getByRole("link", { name: /Find one near you/ }).getAttribute("href")).toBe("https://findahelpline.com");
+  });
+
+  it("therapy has its own place, away from the crisis lines", () => {
+    render(<TherapyCard />);
+    expect(screen.getByRole("link", { name: /Find your local service/ }).getAttribute("href")).toBe(
+      "https://www.nhs.uk/service-search/mental-health/find-an-nhs-talking-therapies-service",
+    );
+    fireEvent.change(screen.getByLabelText("which country's therapy to show"), { target: { value: "us" } });
+    expect(screen.getByRole("link", { name: /Call 1-800-662-4357/ }).getAttribute("href")).toBe("tel:18006624357");
+    fireEvent.change(screen.getByLabelText("which country's therapy to show"), { target: { value: "xx" } });
+    expect(screen.getByText(/doctor or local clinic/)).toBeTruthy();
+  });
+
+  it("changing the country in one card changes the other", () => {
+    render(<><TherapyCard /><HelpCard /></>);
+    fireEvent.change(screen.getByLabelText("which country's therapy to show"), { target: { value: "us" } });
+    expect(screen.getByRole("link", { name: /^Call 988/ })).toBeTruthy();
+  });
+
+  it("beside 'can't get going' therapy is one closed line", () => {
+    const { container } = render(<TherapyQuiet />);
+    expect(container.querySelector("details")!.open).toBe(false);
+    expect(screen.getByText("Thinking about therapy?")).toBeTruthy();
   });
 });

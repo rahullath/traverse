@@ -14,6 +14,8 @@ How it works:
 - Today shows the next step and the one time that matters (start by, leave by). When time is short it offers small versions and asks what to drop; it never cuts things silently.
 - Free time stays free: one suggestion at a time (eat, step outside, a park while it's light, a friend), or nothing.
 - Evenings: a bedtime from the sleep the person needs and when they must be up. Never "late" or "missed".
+- Make tomorrow easier: up to three small things in the evening, each with a smaller version. They clear overnight; nothing undone is mentioned.
+- Do it with someone: a ready-written message asking a friend to stay on a call (body doubling).
 - Meds reminders at the person's own times, with no counting.
 - Free, open source (GNU AGPL-3.0) and donation-funded; nothing is locked. Source code: ${sourceUrl()}
 

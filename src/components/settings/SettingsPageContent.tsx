@@ -3,7 +3,7 @@ import { weatherOn, setWeatherOn, searchTown, type Town } from '@/lib/now/weathe
 import { loadPlace, savePlace } from '@/lib/now/local-store';
 import { giveLinks } from '@/lib/donate';
 import { sourceUrl, licenceUrl } from '@/lib/site';
-import { Page, Setting, Seg, Card, Button, HelpCard, resetTour } from '@/components/tv';
+import { Page, Setting, Seg, Card, Button, HelpCard, TherapyCard, resetTour } from '@/components/tv';
 import { SLEEP_CHOICES, hoursBefore, type Rhythm } from '@/lib/rhythm';
 import { forgetDay } from '@/lib/pwa/forget';
 import { GuestAccount } from './GuestAccount';
@@ -311,6 +311,7 @@ export default function SettingsPageContent({ email, guest = null, theme: initTh
           control={<Button variant="quiet" className="tv-inline-btn" onClick={() => { window.location.href = '/share'; }}>Share</Button>} />
       </section>
 
+      <TherapyCard />
       <HelpCard />
 
       <Card variant="quote" style={{ marginTop: 16 }}>

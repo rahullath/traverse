@@ -115,6 +115,8 @@ Never hard-code a domain. Use `siteOrigin()` / `siteUrl()` from `src/lib/site.ts
 
 ### Countries
 
+The evening list (`src/lib/now/evening.ts`, `EveningCard`) is device-only: up to three things, each with a small version. What was done clears at 5am, and undone things are never mentioned. Past bedtime it offers only small versions and says bed comes first. "Do it with someone" (`WithSomeone`) writes a message to a friend and never names the task in it.
+
 Help lines live in `src/lib/regions/`, one file per country (`Region`: emergency line, urgent help, optional therapy and info links, and `checked` sources). The device guesses the country from its time zone; Settings and "can't get going" let the user change it (`traverse.region`, device-only). Anywhere without a file gets Find A Helpline and "call your local emergency number", never a guessed number. The public footer reads the host's `x-vercel-ip-country` header for that page only. Adding a country: `docs/REGIONS.md`.
 
 ### Abuse limits

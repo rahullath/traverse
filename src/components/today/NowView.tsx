@@ -9,7 +9,7 @@ import type { Intention, LateView, NowResult, ResetAnswer, StepView, StoredInten
 import { fmtDuration, UNSTICK_STEPS, inputFromTimeBlocks, fmtHours, type Tonight, type WakeTarget } from '@/lib/now';
 import type { TimeBlock } from '@/types/daily-plan';
 import { formatTime, type TimeFormat } from '@/lib/copy/time';
-import { Seg, HelpQuiet } from '@/components/tv';
+import { Seg, HelpQuiet, TherapyQuiet } from '@/components/tv';
 
 // ─── Step rows ────────────────────────────────────────────────────────────────
 
@@ -711,6 +711,7 @@ export function Unstick({
           <span>I’m already up, just give me one thing</span><span className="tv-btn__hint">→</span>
         </button>
       </div>
+      <TherapyQuiet />
       <HelpQuiet />
     </section>
   );

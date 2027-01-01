@@ -48,6 +48,9 @@ import {
 } from '@/lib/now';
 import type { RoutineStep } from '@/lib/chains/routine';
 import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
+import { nightKey } from '@/lib/now/evening';
+import { EveningCard } from './EveningCard';
+import { WithSomeone } from './WithSomeone';
 import { dosesNow, dosesTonight, doseKey, type Dose } from '@/lib/meds';
 import { planFromUsualWeek } from '@/lib/anchors/auto-plan';
 import { dayKindFor, parseDayKinds, type DayKind } from '@/lib/anchors/usual-week';
@@ -666,6 +669,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     await handleTriage('skip_anchor', anchor);
   };
 
+  // Past bedtime, sleep comes before anything on the evening list.
+  const eveningLate = !!night && !['later', 'wind-down', 'still-enough'].includes(night.n.phase);
+
   const v = voice;
   const showNow = !!now && (mode === 'timeline' || mode === 'no-plan');
   // "I'm up": before the wake time, or on a morning where nothing is marked yet.
@@ -734,6 +740,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
           </section>
           <MedsNote doses={medsDue} onTaken={onTaken} />
           {night && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
+          {night && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
           {tomorrow && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
           {tomorrow === null && (
             <div className="tv-actions">
@@ -816,6 +823,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
               </Button>
             </div>
           )}
+          {(stuck || (canGetStuck && !now.askChain)) && <WithSomeone />}
           {!stuck && (
             <IntentionsEditor
               intentions={intentions}
@@ -828,6 +836,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       )}
 
       {!ended && night && showNow && !stuck && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
+      {!ended && night && showNow && !stuck && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
       {!ended && evening && tomorrow && showNow && !stuck && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
 
       {!ended && mode === 'no-plan' && (

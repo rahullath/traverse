@@ -5,11 +5,22 @@
 import React, { useEffect, useState } from 'react';
 import { REGIONS, ANYWHERE, deviceRegion, chooseRegion, regionByCode, type Region } from '@/lib/regions';
 
+const REGION_CHANGED = 'traverse:region';
+
 function useRegion(): [Region | null, (code: string) => void] {
   // Decided after mount: the server doesn't know where the device is.
   const [region, setRegion] = useState<Region | null>(null);
-  useEffect(() => { setRegion(deviceRegion()); }, []);
-  const change = (code: string) => { chooseRegion(code); setRegion(regionByCode(code) ?? ANYWHERE); };
+  useEffect(() => {
+    setRegion(deviceRegion());
+    // Settings shows this twice (therapy, urgent help): keep them the same.
+    const follow = (e: Event) => setRegion(regionByCode((e as CustomEvent<string>).detail) ?? ANYWHERE);
+    window.addEventListener(REGION_CHANGED, follow);
+    return () => window.removeEventListener(REGION_CHANGED, follow);
+  }, []);
+  const change = (code: string) => {
+    chooseRegion(code);
+    window.dispatchEvent(new CustomEvent(REGION_CHANGED, { detail: code }));
+  };
   return [region, change];
 }
 
@@ -33,22 +44,50 @@ function Lines({ region }: { region: Region }) {
   );
 }
 
+/** Non-urgent: how to start talking to someone regularly, where you are. */
 function Therapy({ region }: { region: Region }) {
   const t = region.therapy;
-  if (!t) return null;
+  if (!t) {
+    return <p className="tv-prose" style={{ margin: 0 }}>A doctor or local clinic is the usual first step. “I’d like to talk to someone about how I’ve been feeling” is enough to say.</p>;
+  }
   return (
     <p className="tv-prose" style={{ margin: 0 }}>
       <strong>{t.name}.</strong> {t.what}{' '}
-      <a href={t.href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>{t.action}</a>.
+      <a href={t.href} {...(t.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} style={{ color: 'var(--accent)' }}>{t.action}</a>.
     </p>
   );
 }
 
-function Where({ region, onChange }: { region: Region; onChange: (code: string) => void }) {
+/** Settings: its own card, so it isn't only found next to the crisis lines. */
+export function TherapyCard() {
+  const [region, change] = useRegion();
+  return (
+    <section id="therapy" className="tv-card" aria-label="talking to someone" style={{ marginTop: 16 }}>
+      <div className="tv-label">talking to someone</div>
+      <p className="tv-prose" style={{ margin: '0 0 8px' }}>
+        Therapy isn’t only for a crisis. If most days are like this, it can help alongside traverse, and you don’t need a diagnosis to ask.
+      </p>
+      {region && <><Therapy region={region} /><Where region={region} onChange={change} label="therapy in" /></>}
+    </section>
+  );
+}
+
+/** Beside "can't get going": one quiet line, opens on tap. */
+export function TherapyQuiet() {
+  const [region] = useRegion();
+  return (
+    <details className="tv-now-help">
+      <summary className="tv-ui-s" style={{ cursor: 'pointer' }}>Thinking about therapy?</summary>
+      {region && <div style={{ paddingTop: 8 }}><Therapy region={region} /></div>}
+    </details>
+  );
+}
+
+function Where({ region, onChange, label = 'help for' }: { region: Region; onChange: (code: string) => void; label?: string }) {
   return (
     <label className="tv-ui-s" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-      <span>help for</span>
-      <select aria-label="which country's help to show" value={region.code} onChange={e => onChange(e.target.value)}
+      <span>{label}</span>
+      <select aria-label={label === 'help for' ? "which country's help to show" : "which country's therapy to show"} value={region.code} onChange={e => onChange(e.target.value)}
         style={{ font: 'inherit', background: 'transparent', color: 'var(--ink)', border: '1px solid var(--rule)', padding: '2px 4px' }}>
         {REGIONS.map(r => <option key={r.code} value={r.code}>{r.name}</option>)}
         <option value={ANYWHERE.code}>{ANYWHERE.name}</option>
@@ -69,11 +108,6 @@ export function HelpCard() {
       {region && (
         <>
           <Lines region={region} />
-          {region.therapy && (
-            <div style={{ borderTop: '1px solid var(--rule)', marginTop: 12, paddingTop: 12 }}>
-              <Therapy region={region} />
-            </div>
-          )}
           <Where region={region} onChange={change} />
         </>
       )}
@@ -90,7 +124,6 @@ export function HelpQuiet() {
       {region && (
         <div style={{ paddingTop: 8 }}>
           <Lines region={region} />
-          {region.therapy && <div style={{ marginTop: 12 }}><Therapy region={region} /></div>}
           <Where region={region} onChange={change} />
         </div>
       )}

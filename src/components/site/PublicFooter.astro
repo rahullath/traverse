@@ -38,6 +38,7 @@ const line = region.urgent[0];
   </nav>
   <p class="tv-public-foot__help">
     Not an app problem? {region.info?.length ? <>{region.info.map(l => (<><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>, </>))}in a crisis</> : 'In a crisis'} <a href={line.href} {...(line.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{line.name}</a> ({line.action.toLowerCase()}). {region.emergency.text}
+    {region.therapy && <><br />Thinking about therapy? <a href={region.therapy.href} {...(region.therapy.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{region.therapy.name}</a>.</>}
   </p>
   <p class="tv-public-foot__maker">
     Made by <a href={made.url} target="_blank" rel="noopener noreferrer">{made.name}</a>, one person.{maker.map((l) => (<>{' · '}<a href={l.url} target="_blank" rel="noopener noreferrer me">{l.name}</a></>))}

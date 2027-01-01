@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChainEditor } from './ChainEditor';
-import { Page, Button, Card, TimingStrip, ErrorFallback, Seg, HelpQuiet } from '@/components/tv';
+import { Page, Button, Card, TimingStrip, ErrorFallback, Seg, HelpQuiet, TherapyQuiet } from '@/components/tv';
 import { suggestAnchorType, defaultLateOk, LATE_OK_CHOICES } from '@/lib/anchors/suggest-type';
 import type { AnchorType } from '@/lib/anchors/types';
 import { ErrorBoundary } from '@/components/daily-plan/ErrorBoundary';
@@ -1133,6 +1133,7 @@ function EmptyRefuse({ onSuggest, onGentleStart }: { onSuggest: () => void; onGe
         <Button hint="home chain" onClick={onGentleStart}>A gentle start, no anchor</Button>
         <Button variant="quiet" hint="switch" onClick={onSuggest}>Show me a zeitgeber instead</Button>
       </div>
+      <TherapyQuiet />
       <HelpQuiet />
       <p className="tv-foot-note">The app stores nothing about this. There is no streak to break.</p>
     </>

@@ -10,5 +10,11 @@ export const au: Region = {
     { name: 'Lifeline by text', what: 'If talking is too much: text a crisis supporter.', action: 'Text 0477 13 11 14', href: 'sms:0477131114' },
   ],
   info: [{ label: 'healthdirect', href: 'https://www.healthdirect.gov.au/mental-health' }],
-  checked: [{ source: 'https://www.lifeline.org.au/articles/general/contacting-lifeline', on: '2026-12' }],
+  therapy: {
+    name: 'Medicare Mental Health Centres',
+    what: 'Free, with no referral or appointment needed. Or call 1800 595 212, weekdays 8.30am to 5pm.',
+    action: 'Find your nearest centre',
+    href: 'https://www.medicarementalhealth.gov.au/medicare-mental-health-centres',
+  },
+  checked: [{ source: 'https://www.lifeline.org.au/articles/general/contacting-lifeline', on: '2026-12' }, { source: 'https://www.medicarementalhealth.gov.au/medicare-mental-health-centres', on: '2027-01' }],
 };
