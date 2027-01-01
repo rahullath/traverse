@@ -45,7 +45,7 @@
     "jsdom": "^31.3.0",
     "postcss": "^8.5.23",
     "prettier": "^3.10.3",
-    "supabase": "^2.39.2",
+    "supabase": "^3.8.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
