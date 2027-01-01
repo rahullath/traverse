@@ -1,0 +1,84 @@
+---
+// Plain words first, then sources. Nothing here diagnoses anyone, and nothing
+// is told as one person's story.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import StartButton from '../components/site/StartButton.astro';
+import AppScreens from '../components/site/AppScreens.astro';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+---
+
+<Layout
+  title="Autism and starting things: inertia, routine and changed plans"
+  description="Wanting to start and not being able to. What autistic inertia is, why a changed plan can cost the whole day, what may help, and where to ask about an assessment."
+  article
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/compare">compared</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <article class="tv-article">
+        <div class="tv-label">autism</div>
+        <h1 class="tv-display tv-landing__title">You want to move. <em>Nothing moves.</em></h1>
+        <p class="tv-prose">You know what you need to do. You may even want to do it. You’re still in the same chair an hour later, and the harder you push the more stuck it gets. Then somebody moves the plan by half an hour, and the whole day has to be built again from the start.</p>
+
+        <StartButton signedIn={!!user} label="Try one step at a time" />
+
+        <h2 class="tv-display tv-article__h">It has a name</h2>
+        <p class="tv-prose">Many autistic people call it inertia: trouble starting, stopping or switching, even when you want to. In a <a class="tv-inline-link" href="https://www.frontiersin.org/articles/10.3389/fpsyg.2021.631596/full" target="_blank" rel="noopener noreferrer">2021 study led by an autistic researcher</a>, 32 autistic adults described it as something outside their conscious control. It was a small study and there isn’t much research yet. It’s still a better description than “lazy”.</p>
+        <p class="tv-prose">It works in the other direction too. Once you’re deep in something, stopping to eat or leave can be as hard as starting was.</p>
+
+        <h2 class="tv-display tv-article__h">When the plan changes</h2>
+        <p class="tv-prose">A routine isn’t fussiness. Knowing what comes next can help you <a class="tv-inline-link" href="https://www.autism.org.uk/advice-and-guidance/about-autism/preference-for-order-predictability-or-routine" target="_blank" rel="noopener noreferrer">plan, organise and stay calm</a>. So a cancelled class or a friend running late isn’t a small thing. The time is free now, but the day you’d prepared for is gone.</p>
+
+        <h2 class="tv-display tv-article__h">What can help</h2>
+        <ul class="tv-prose tv-article__list">
+          <li><strong>Keep the order the same.</strong> When the steps don’t change, there’s less to decide each morning.</li>
+          <li><strong>Let something outside you start it.</strong> A friend calling, a kettle boiling, an alarm with one instruction. In the same study, a prompt from outside often got people moving.</li>
+          <li><strong>Make the first step physical and tiny.</strong> “Get ready” has twenty steps hidden in it. “Stand up” has one.</li>
+          <li><strong>Put a gap between things.</strong> Time to stop one thing before the next begins. Ten minutes of nothing counts as part of the plan.</li>
+          <li><strong>Decide the backup early.</strong> “If it’s cancelled, I’ll go to the library.” It’s easier to choose before the change than during it.</li>
+          <li><strong>Turn down the input.</strong> Headphones, softer light, clothes that don’t scratch. Getting ready is harder when everything is loud.</li>
+        </ul>
+        <p class="tv-prose">If you’ve been running on empty for months, or losing skills you normally have, read about <a class="tv-inline-link" href="/burnout">autistic burnout</a>.</p>
+
+        <h2 class="tv-display tv-article__h">How traverse helps</h2>
+        <AppScreens screens={[
+          { src: '/screens/usual-week.webp', width: 780, height: 566, alt: 'traverse, your usual week: Work at 09:30 every weekday, and a call with Sam at 11:00 every Sunday, no rush.', caption: 'Your usual week: the fixed things come back by themselves.' },
+          { src: '/screens/next-step.webp', width: 780, height: 944, alt: 'traverse on a day with a lecture at 14:00: when to start, and the next steps, each with done, smaller and skip.', caption: 'The same steps in your order, one after another.' },
+        ]} />
+        <ul class="tv-prose tv-article__list">
+          <li><strong>Your order, every time.</strong> You choose the steps between bed and the door, and they stay in that order.</li>
+          <li><strong>The week fills itself in.</strong> Set something to repeat on the days you choose, and it’s already there.</li>
+          <li><strong>Changes are one tap.</strong> Mark something as not happening today and the rest of the week stays as it was.</li>
+          <li><strong>Nothing is cut without asking.</strong> When time is short it offers smaller versions and asks what to drop.</li>
+          <li><strong>Quiet by design.</strong> Plain words, no streaks, no confetti.</li>
+        </ul>
+        <p class="tv-prose">You don’t need a diagnosis to use it, and it doesn’t try to make you seem less autistic.</p>
+
+        <h2 class="tv-display tv-article__h">If you’re wondering whether you’re autistic</h2>
+        <p class="tv-prose">The NHS has a plain list of <a class="tv-inline-link" href="https://www.nhs.uk/conditions/autism/signs-in-adults/" target="_blank" rel="noopener noreferrer">signs in adults</a>, and says to see a GP if you think you might be. <a class="tv-inline-link" href="https://www.nhs.uk/conditions/autism/assessments/" target="_blank" rel="noopener noreferrer">An assessment</a> can take months or longer. In England you can ask about Right to Choose, which may mean a shorter wait, and there may be support while you’re waiting. At work, if you’re disabled, you can ask for <a class="tv-inline-link" href="https://www.gov.uk/reasonable-adjustments-for-disabled-workers" target="_blank" rel="noopener noreferrer">reasonable adjustments</a>.</p>
+        <p class="tv-prose">Low mood and exhaustion can sit alongside autism and deserve help of their own. The <a class="tv-inline-link" href="/depression">depression page</a> may be useful too.</p>
+        <p class="tv-prose"><strong>If you’re thinking about hurting yourself, please talk to someone now.</strong> In the UK, call 111 and choose option 2 (England), or Samaritans on <a class="tv-inline-link" href="tel:116123">116 123</a>, free at any hour. Anywhere else, <a class="tv-inline-link" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">find a helpline near you</a>.</p>
+      </article>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Try traverse'}</span><span class="tv-btn__hint">free · your own order</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

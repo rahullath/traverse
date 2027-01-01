@@ -54,6 +54,8 @@ export class RouteClassifier {
     "/no-streaks",
     "/depression",
     "/burnout",
+    "/autism",
+    "/adhd",
     "/llms.txt",
     "/share",
     "/feedback",

@@ -1,0 +1,83 @@
+---
+// Plain words first, then sources. Nothing here diagnoses anyone, and nothing
+// is told as one person's story.
+import Layout from '../layouts/Layout.astro';
+import PublicFooter from '../components/site/PublicFooter.astro';
+import StartButton from '../components/site/StartButton.astro';
+import AppScreens from '../components/site/AppScreens.astro';
+import { createServerClient } from '../lib/supabase/server';
+
+const supabase = createServerClient(Astro.cookies);
+const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+---
+
+<Layout
+  title="ADHD and starting things: time, getting ready and leaving on time"
+  description="You know what to do and still can’t start, then it’s suddenly time to leave. Why ADHD can make time slippery, what may help, and how to plan around one fixed thing."
+  article
+>
+  <div class="tv-app" data-theme="daylight">
+    <main class="tv-page tv-landing tv-fade">
+      <header class="tv-landing__nav">
+        <a href="/" class="tv-label tv-landing__brand">traverse</a>
+        <nav class="tv-landing__links">
+          <a href="/compare">compared</a>
+          <a href="/clinical">the reasoning</a>
+          <a href={user ? '/today' : '/login'}>{user ? 'today →' : 'sign in'}</a>
+        </nav>
+      </header>
+
+      <article class="tv-article">
+        <div class="tv-label">adhd</div>
+        <h1 class="tv-display tv-landing__title">There was loads of time. <em>Then there wasn’t.</em></h1>
+        <p class="tv-prose">You have somewhere to be at two. At eleven that’s ages away. You sit down for a minute, look something up, and now it’s twenty past one, you haven’t showered and you can’t find your keys. You did care. You were thinking about it all morning.</p>
+
+        <StartButton signedIn={!!user} label="See when to start" />
+
+        <h2 class="tv-display tv-article__h">Why it isn’t about trying harder</h2>
+        <p class="tv-prose">Organising your time, finishing tasks and keeping track of your things are on the NHS list of <a class="tv-inline-link" href="https://www.nhs.uk/conditions/adhd-adults/" target="_blank" rel="noopener noreferrer">ADHD symptoms in adults</a>. Knowing what to do and being able to start it are separate things, and only one of them gets better with a lecture.</p>
+        <p class="tv-prose">Time can be slippery as well. Taken together, studies find that people with ADHD <a class="tv-inline-link" href="https://pubmed.ncbi.nlm.nih.gov/38145491/" target="_blank" rel="noopener noreferrer">judge time less accurately</a> on average. In adults <a class="tv-inline-link" href="https://pubmed.ncbi.nlm.nih.gov/36833791/" target="_blank" rel="noopener noreferrer">the results are mixed</a>, so it won’t be true of everyone.</p>
+
+        <h2 class="tv-display tv-article__h">What can help</h2>
+        <ul class="tv-prose tv-article__list">
+          <li><strong>Work backwards from the fixed thing.</strong> “Class at two” is hard to act on at eleven. “Shower at twenty past twelve” isn’t.</li>
+          <li><strong>Count the hidden steps.</strong> Keys, shoes, finding your bag, the lift. Leaving takes longer than the journey.</li>
+          <li><strong>See one step, not the list.</strong> A list of fourteen things is fourteen chances to start the wrong one.</li>
+          <li><strong>Borrow someone.</strong> Having another person there while you work is called body doubling. Research is young: in <a class="tv-inline-link" href="https://arxiv.org/abs/2509.12153" target="_blank" rel="noopener noreferrer">one lab study of 18 adults</a>, people worked better with company than alone. A friend on a video call costs nothing to try.</li>
+          <li><strong>Put it where you’ll trip over it.</strong> Meds by the kettle, bag against the door.</li>
+          <li><strong>Drop the perfect version.</strong> A rinse instead of a shower still gets you out of the door.</li>
+        </ul>
+
+        <h2 class="tv-display tv-article__h">Why most planners stop working</h2>
+        <p class="tv-prose">They’re good for a week. Then you miss a day, the streak goes back to zero and opening the app feels like being told off. That isn’t you failing at the planner. It’s <a class="tv-inline-link" href="/no-streaks">why traverse has no streaks</a>.</p>
+
+        <h2 class="tv-display tv-article__h">How traverse helps</h2>
+        <AppScreens screens={[
+          { src: '/screens/next-step.webp', width: 780, height: 944, alt: 'traverse on a day with a lecture at 14:00: when to start, and the next steps, each with done, smaller and skip.', caption: 'A lecture at two becomes a time to start, and a first step.' },
+          { src: '/screens/cant-get-going.webp', width: 780, height: 886, alt: 'traverse, Can’t get going: Sit up. Both feet on the floor. A Done button, and a link about therapy.', caption: 'Stuck? It starts with your body, not your list.' },
+        ]} />
+        <ul class="tv-prose tv-article__list">
+          <li><strong>It does the time maths.</strong> Tell it what’s fixed and how you get there. It says when to start and when to leave.</li>
+          <li><strong>The next few steps, not the whole day.</strong> Each one can be done, made smaller or skipped.</li>
+          <li><strong>Running short is a question, not an alarm.</strong> It offers smaller versions and asks what to drop.</li>
+          <li><strong>“Do it with someone”</strong> writes the message to a friend for you.</li>
+          <li><strong>You can forget about it for a month.</strong> Nothing has piled up when you come back.</li>
+        </ul>
+        <p class="tv-prose">It won’t treat ADHD, and it won’t suit everyone. If you want a colourful timeline of the whole day, <a class="tv-inline-link" href="/compare">other apps do that better</a>.</p>
+
+        <h2 class="tv-display tv-article__h">If you’re wondering whether it’s ADHD</h2>
+        <p class="tv-prose">The NHS says to <a class="tv-inline-link" href="https://www.nhs.uk/conditions/adhd-adults/" target="_blank" rel="noopener noreferrer">see a GP</a> if it’s affecting your work, studies or relationships. Waits can be months or years. In England you can ask about Right to Choose, which may mean a shorter one. Not everyone needs or wants medicine, and you can ask for changes at work or university, like written instructions or a quieter desk.</p>
+        <p class="tv-prose">ADHD often comes with other things. If you feel flat most days, read <a class="tv-inline-link" href="/depression">the depression page</a>. If you’re exhausted from holding it together, read <a class="tv-inline-link" href="/burnout">the burnout page</a>. If changes of plan are the hardest part, <a class="tv-inline-link" href="/autism">the autism page</a> may fit too.</p>
+        <p class="tv-prose"><strong>If you’re thinking about hurting yourself, please talk to someone now.</strong> In the UK, call 111 and choose option 2 (England), or Samaritans on <a class="tv-inline-link" href="tel:116123">116 123</a>, free at any hour. Anywhere else, <a class="tv-inline-link" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">find a helpline near you</a>.</p>
+      </article>
+
+      <div class="tv-actions">
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+          <span>{user ? 'Open today' : 'Try traverse'}</span><span class="tv-btn__hint">free · one step at a time</span>
+        </a>
+      </div>
+
+      <PublicFooter />
+    </main>
+  </div>
+</Layout>

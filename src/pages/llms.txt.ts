@@ -27,6 +27,8 @@ How it works:
 - [Why no streaks](${u("/no-streaks")}): why traverse doesn't count or reward
 - [Depression](${u("/depression")}): when you can't get out of bed, what can help you start, and when to ask for help
 - [Burnout](${u("/burnout")}): burnout, autistic burnout and depression, and planning a day with little energy
+- [Autism](${u("/autism")}): autistic inertia, routine and changed plans, and where to ask about an assessment
+- [ADHD](${u("/adhd")}): starting, losing track of time and leaving on time, and where to ask about an assessment
 - [Support](${u("/support")}): how it's funded
 - [Share](${u("/share")}): send it to someone
 - [Feedback](${u("/feedback")}): tell the maker what to change, no account needed
