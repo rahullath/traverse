@@ -19,7 +19,7 @@ describe("Mirror UI User Flows", () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.resetAllMocks();
   });
 
   describe("E2E: Triage Flow", () => {

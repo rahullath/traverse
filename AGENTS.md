@@ -29,6 +29,8 @@ traverse is an executive-function support app built for people who struggle with
 
 Astro runs in full SSR mode (`output: 'server'`). Pages are `.astro` files that can embed React components with `client:load` or `client:idle` directives. API routes live under `src/pages/api/` as Astro API routes exporting `GET`/`POST`/etc.
 
+Keep `compressHTML: true` in `astro.config.mjs`: Astro 7's default drops the space between text and a link on the next line. Tailwind 3 runs through `postcss.config.mjs`. `overrides` in `package.json` pins patched versions of nested packages; remove one once its parent asks for a safe version itself.
+
 ### Path Aliases
 
 Configured in `tsconfig.json` and `vitest.config.ts`:
