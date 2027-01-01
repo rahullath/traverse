@@ -277,11 +277,16 @@ export function NowCard({
         <>
           Start the chain by <strong>{t(anchor.startBy)}</strong>
           {travel ? <> to leave by <strong>{t(anchor.leaveBy)}</strong></> : null}. Or start now. It doesn’t have to wait.
+          {anchor.spareMinutes > 0 && <> There’s {anchor.spareMinutes} min spare in that.</>}
         </>
       );
     } else if (slack >= 0) {
       display = travel ? <>Leave by {t(anchor.leaveBy)}.</> : <>Start by {t(anchor.startBy)}.</>;
       prose = <>Start the chain by <strong>{t(anchor.startBy)}</strong>, {slack === 0 ? 'that’s now' : `${slack} min from now`}.</>;
+    } else if (slack + anchor.spareMinutes >= 0) {
+      const last = new Date(anchor.startBy.getTime() + anchor.spareMinutes * 60_000);
+      display = <>Start by {t(last)}.</>;
+      prose = <>You’re using the spare time, which is what it’s for. Starting by <strong>{t(last)}</strong> still gets you {travel ? 'out' : 'there'} on time.</>;
     } else {
       display = travel ? <>Leave by {t(anchor.leaveBy)}.</> : <>{anchor.title} at {t(anchor.start)}.</>;
       prose = <>A few minutes behind, still fine until <strong>{t(anchor.latestLeave)}</strong>.</>;

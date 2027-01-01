@@ -11,6 +11,7 @@
 
 import type { TimeBlock } from '@/types/daily-plan';
 import type { Anchor, AnchorKind, Step, Tier } from './types';
+import { MARGIN_BY_ENERGY } from '@/lib/chains/margin';
 
 const KINDS: AnchorKind[] = ['class', 'seminar', 'workshop', 'appointment', 'other'];
 const isKind = (v: unknown): v is AnchorKind => KINDS.includes(v as AnchorKind);
@@ -67,6 +68,17 @@ function matchesKeystone(name: string, keystone?: string | null): boolean {
   return k.length > 0 && norm(name).includes(k);
 }
 
+/**
+ * Minutes between the end of the chain and leaving (or the anchor starting):
+ * the margin the first chain keeps in case things take longer.
+ */
+export function spareBeforeLeaving(blocks: TimeBlock[], leave: Date): number {
+  const chainEnd = blocks
+    .filter(b => b.activityType !== 'travel' && b.metadata?.role?.type !== 'anchor' && +new Date(b.endTime) <= +leave)
+    .reduce((latest, b) => Math.max(latest, +new Date(b.endTime)), 0);
+  return chainEnd ? Math.max(0, Math.round((+leave - chainEnd) / 60_000)) : 0;
+}
+
 export function inputFromTimeBlocks(
   blocks: TimeBlock[],
   options: FromBlocksOptions = {},
@@ -100,6 +112,13 @@ export function inputFromTimeBlocks(
       ...(isKind(b.metadata?.anchor_type) ? { kind: b.metadata!.anchor_type as AnchorKind } : {}),
       ...(b.metadata?.anchor_soft === true ? { soft: true } : {}),
     });
+  }
+  // The chain runs once, before the first anchor, and keeps the spare time the
+  // user asked for on Plan. Read it from the plan, so both screens agree.
+  const first = anchors[0];
+  if (first) {
+    const leave = new Date(first.start.getTime() - first.travelMinutes * 60_000);
+    first.spareMinutes = Math.min(MARGIN_BY_ENERGY.low, spareBeforeLeaving(sorted.filter(isStepBlock), leave));
   }
   const anchorIds = new Set(anchors.map(a => a.id));
 

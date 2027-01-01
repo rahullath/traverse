@@ -1,3 +1,4 @@
+import { spareBeforeLeaving } from '@/lib/now/from-time-blocks';
 import React, { useState, useEffect } from 'react';
 import { ChainEditor } from './ChainEditor';
 import { Page, Button, Card, TimingStrip, ErrorFallback, Seg, HelpQuiet, TherapyQuiet } from '@/components/tv';
@@ -850,17 +851,6 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   );
 }
 
-/**
- * Minutes between the end of the chain and leaving (or the anchor starting):
- * the margin the first chain keeps in case things take longer.
- */
-export function spareBeforeLeaving(blocks: TimeBlock[], leave: Date): number {
-  const chainEnd = blocks
-    .filter(b => b.activityType !== 'travel' && b.metadata?.role?.type !== 'anchor' && +new Date(b.endTime) <= +leave)
-    .reduce((latest, b) => Math.max(latest, +new Date(b.endTime)), 0);
-  return chainEnd ? Math.max(0, Math.round((+leave - chainEnd) / 60_000)) : 0;
-}
-
 /** Calls and video meetings need no travel: offer that first. */
 export function looksOnline(title: string): boolean {
   return /\b(teams|zoom|meet|google meet|call|online|webinar|video|phone|skype|facetime|virtual)\b/i.test(title);
@@ -1036,7 +1026,7 @@ export function PlanResult({ anchors, day, wake, sleep, onWake, onSleep, onChang
       </div>
 
       <p className="tv-foot-note">
-        Screenshot this. The app does not need to remember it for you, and won't unless you sign in.
+        Saved. It’ll be here when you come back. A screenshot works too, if you’d rather not open the app.
       </p>
     </div>
   );

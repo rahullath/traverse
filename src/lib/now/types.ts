@@ -49,6 +49,8 @@ export interface Anchor {
   travelMinutes: number;
   /** How late is still acceptable. 0 = strict. */
   maxLateMinutes: number;
+  /** Spare time the user asked for between the chain and leaving. */
+  spareMinutes?: number;
   /** True for an anchor the user chose from their intentions today. */
   soft?: boolean;
   /** What kind of thing it is: decides what helps when you can't be on time. */
@@ -182,8 +184,10 @@ export interface AnchorView {
   end: Date;
   /** Leave by this to arrive on time. Equals start when there's no travel. */
   leaveBy: Date;
-  /** Start the remaining prep by this to leave on time. */
+  /** Start the remaining prep by this to leave on time, spare time included. */
   startBy: Date;
+  /** Spare time inside startBy. Starting this much later still works. */
+  spareMinutes: number;
   /** Latest acceptable departure (uses max-late). */
   latestLeave: Date;
   travelMinutes: number;

@@ -99,13 +99,16 @@ function prepFor(anchor: Anchor, steps: Step[], isFirst: boolean): Step[] {
 
 function anchorView(anchor: Anchor, prep: Step[]): AnchorView {
   const leaveBy = addMinutes(anchor.start, -anchor.travelMinutes);
+  // Spare time is for the chain. Once that's done, only leaving is left.
+  const spareMinutes = prep.some(s => !s.anchorId) ? anchor.spareMinutes ?? 0 : 0;
   return {
     id: anchor.id,
     title: anchor.title,
     start: anchor.start,
     end: anchor.end,
     leaveBy,
-    startBy: addMinutes(leaveBy, -sum(prep)),
+    startBy: addMinutes(leaveBy, -sum(prep) - spareMinutes),
+    spareMinutes,
     latestLeave: addMinutes(anchor.start, anchor.maxLateMinutes - anchor.travelMinutes),
     travelMinutes: anchor.travelMinutes,
     soft: !!anchor.soft,
