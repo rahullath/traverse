@@ -53,7 +53,7 @@ describe("PlanPage", () => {
     expect(+new Date(a.end_time) - +new Date(a.start_time)).toBe(8 * 3600_000);
   });
 
-  it("ticking every <weekday> while adding saves it to the usual week", async () => {
+  it("choosing every <weekday> while adding saves it to the usual week", async () => {
     at(18, 40);
     const posts: any[] = [];
     vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
@@ -71,7 +71,7 @@ describe("PlanPage", () => {
     const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][tomorrow.getDay()];
     fireEvent.change(screen.getByLabelText("anchor name"), { target: { value: "Swim" } });
     fireEvent.change(screen.getByLabelText("anchor time"), { target: { value: "09:00" } });
-    fireEvent.click(screen.getByLabelText(`every ${day}`));
+    fireEvent.change(screen.getByLabelText("repeats"), { target: { value: "this" } });
     fireEvent.click(screen.getByText("Add this anchor"));
     expect(screen.getByRole("list", { name: "anchors for tomorrow" }).textContent).toMatch(new RegExp(`every ${day.slice(0, 3)}`));
     fireEvent.click(screen.getByText("Continue with this anchor"));

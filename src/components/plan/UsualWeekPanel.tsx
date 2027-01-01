@@ -3,6 +3,7 @@ import {
   repeatLabel, WEEKDAY_SHORT, WEEKDAY_NAMES, DAY_KINDS, defaultKind,
   type UsualAnchor, type DayKind,
 } from '@/lib/anchors/usual-week';
+import { DayToggles, WEEK_ORDER } from './RepeatPicker';
 
 const KIND_LABEL: Record<DayKind, string> = { work: 'workday', off: 'off day', rest: 'rest day' };
 export const KIND_HINT: Record<DayKind, string> = {
@@ -10,8 +11,6 @@ export const KIND_HINT: Record<DayKind, string> = {
   off: 'up at your usual time, one or two easy reasons to go out',
   rest: 'only the basics: eat, step outside, meds, sleep',
 };
-/** Monday first: how most weeks are thought of. */
-const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const post = (body: unknown) =>
   fetch('/api/usual-week', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -55,7 +54,7 @@ export function UsualWeekPanel({ usual, kinds, onUsual, onKinds }: {
   return (
     <details className="tv-explain tv-usual" data-tour-target="usual-week">
       <summary>Your usual week{usual.length ? ` · ${usual.length} repeating` : ''}</summary>
-      <p>Tick “every …” when you add an anchor and it comes back each week, already planned.</p>
+      <p>Choose how often an anchor repeats when you add it, and it comes back on those days, already planned.</p>
 
       {usual.length > 0 && (
         <ul className="tv-usual__list" aria-label="repeating anchors">
@@ -65,21 +64,9 @@ export function UsualWeekPanel({ usual, kinds, onUsual, onKinds }: {
                 <span className="tv-serif">{u.title}</span>
                 <span className="tv-ui-s">{u.start_time} · {repeatLabel(u.weekdays)}{u.soft ? ' · no rush' : ''}</span>
               </div>
-              <div className="tv-usual__days" role="group" aria-label={`${u.title}: which days`}>
-                {ORDER.map(wd => (
-                  <button
-                    key={wd}
-                    type="button"
-                    aria-pressed={u.weekdays.includes(wd)}
-                    aria-label={`${WEEKDAY_NAMES[wd]}`}
-                    className={`tv-usual__day${u.weekdays.includes(wd) ? ' is-on' : ''}`}
-                    onClick={() => toggleDay(u, wd)}
-                  >
-                    {WEEKDAY_SHORT[wd].slice(0, 2)}
-                  </button>
-                ))}
+              <DayToggles days={u.weekdays} label={`${u.title}: which days`} onToggle={wd => toggleDay(u, wd)}>
                 <button type="button" className="tv-link-btn" onClick={() => stop(u)}>stop repeating</button>
-              </div>
+              </DayToggles>
             </li>
           ))}
         </ul>
@@ -88,7 +75,7 @@ export function UsualWeekPanel({ usual, kinds, onUsual, onKinds }: {
       <div className="tv-label" style={{ marginTop: 12 }}>what kind of day</div>
       <p>Off days offer a reason or two to go out. Rest days ask for nothing but the basics. Tap the date on Today to change one day.</p>
       <ul className="tv-usual__kinds" aria-label="kind of day by weekday">
-        {ORDER.map(wd => {
+        {WEEK_ORDER.map(wd => {
           const k = kinds[wd] ?? defaultKind(wd);
           return (
             <li key={wd}>

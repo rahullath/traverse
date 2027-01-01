@@ -27,7 +27,7 @@ describe('the tour', () => {
   it('resumes an unfinished tour on the page its step belongs to', () => {
     expect(startingStep('plan', '', { step: 3 })).toBe(3);
     expect(startingStep('today', '', { step: 3 })).toBeNull();
-    expect(startingStep('plan', '?tour=4', { done: true })).toBe(4);
+    expect(startingStep('settings', '?tour=4', { done: true })).toBe(4);
     expect(startingStep('today', '?tour', { done: true })).toBe(0);
     expect(startingStep('today', '?tour=99', null)).toBe(0);
   });
@@ -42,7 +42,7 @@ describe('the tour', () => {
   it('lights up the real thing, moves on within a page, and keeps progress', () => {
     render(<Page active="today"><p>day</p></Page>);
     document.querySelector('main')!.append(sized('now'));
-    expect(screen.getByText('tour · 1 of 9')).toBeTruthy();
+    expect(screen.getByText(`1 of ${TOUR_STEPS.length}`)).toBeTruthy();
     expect(screen.getByText('What now', { selector: '.tv-tour__title' })).toBeTruthy();
     fireEvent.click(screen.getByText('Next'));
     expect(screen.getByText('Can’t get going?', { selector: '.tv-tour__title' })).toBeTruthy();
@@ -51,10 +51,22 @@ describe('the tour', () => {
     expect(screen.getByText('What now', { selector: '.tv-tour__title' })).toBeTruthy();
   });
 
-  it('when the thing isn’t on screen, shows a centred card instead of breaking', () => {
+  it('when the thing isn’t on screen, still shows the card, with nothing lit', () => {
     render(<Page active="today"><p>day</p></Page>);
-    expect(document.querySelector('.tv-tour-layer')!.getAttribute('data-place')).toBe('middle');
+    expect(dialog()).toBeTruthy();
     expect(document.querySelector('.tv-tour-ring')).toBeNull();
+  });
+
+  it('never points at the same thing twice in a row', () => {
+    const t = TOUR_STEPS.map(s => s.targets[0]);
+    expect(new Set(t).size).toBe(t.length);
+  });
+
+  it('gives the page its own padding back when it ends', () => {
+    render(<Page active="today"><p>day</p></Page>);
+    expect(document.body.style.paddingBottom).not.toBe('');
+    fireEvent.click(screen.getByText('Skip'));
+    expect(document.body.style.paddingBottom).toBe('');
   });
 
   it('Next on the last step of a page goes to the next page', () => {
@@ -71,7 +83,7 @@ describe('the tour', () => {
 
   it('one tap skips all of it, and it stays skipped', () => {
     const { unmount } = render(<Page active="today"><p>x</p></Page>);
-    fireEvent.click(screen.getByText('Skip the tour'));
+    fireEvent.click(screen.getByText('Skip'));
     expect(dialog()).toBeNull();
     expect(localStorage.getItem(TOUR_KEY)).toBe('done');
     unmount();

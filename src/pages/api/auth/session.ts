@@ -81,7 +81,7 @@ export const DELETE: APIRoute = async ({ cookies }) => {
     const supabase = createServerClient(cookies);
 
     // Sign out on server side
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
 
     if (error) {
       console.error("❌ Failed to clear server session:", error);

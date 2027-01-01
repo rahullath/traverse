@@ -200,7 +200,7 @@ class AuthenticationService {
    */
   async signOut(): Promise<boolean> {
     try {
-      const { error } = await this.client.auth.signOut();
+      const { error } = await this.client.auth.signOut({ scope: "local" });
 
       if (error) {
         console.error("Error signing out:", error);

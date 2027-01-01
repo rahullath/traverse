@@ -12,10 +12,11 @@ import type { DailyPlan, EnergyState, TimeBlock } from '@/types/daily-plan';
 import { MARGIN_BY_ENERGY } from '@/lib/chains/margin';
 import { CHAIN_FRESH_MINUTES } from '@/lib/now';
 import {
-  anchorsForDay, cancelledOn, weekdayOf, localHHMM, repeatLabel, WEEKDAY_NAMES,
+  anchorsForDay, cancelledOn, weekdayOf, localHHMM, repeatLabel,
   type UsualAnchor, type DayChange, type DayKind,
 } from '@/lib/anchors/usual-week';
 import { UsualWeekPanel } from './UsualWeekPanel';
+import { RepeatPicker } from './RepeatPicker';
 
 type Anchorless = 'choice' | 'suggest' | 'refuse';
 
@@ -124,8 +125,8 @@ interface PlannedAnchor extends AnchorChoice {
   edited?: boolean;
   /** For a usual anchor that was changed: this day only, or from now on. */
   scope?: 'today' | 'every';
-  /** A new anchor the user wants every week on this weekday. */
-  repeat?: boolean;
+  /** The weekdays a new anchor comes back on. Empty or missing: just this once. */
+  repeat?: number[];
 }
 
 const lateLabel = (m: number) => (m === 0 ? 'be on time' : `${m} min late is ok`);
@@ -180,28 +181,21 @@ function durationLabel(d: number): string {
 /**
  * One quiet line under each anchor: how long, how late is fine, whether it
  * repeats. The controls stay folded until "change" is tapped. A new anchor
- * keeps one small tick box: every <weekday>.
+ * can be set to come back: one weekday, weekdays, weekends, every day, or a pick.
  */
-function AnchorSummary({ a, usual, weekdayName, open, onToggle, onRepeat }: {
+function AnchorSummary({ a, usual, open, onToggle }: {
   a: PlannedAnchor;
   usual: UsualAnchor[];
-  weekdayName: string;
   open: boolean;
   onToggle: () => void;
-  onRepeat: (v: boolean) => void;
 }) {
   const u = a.usualId ? usual.find(x => x.id === a.usualId) : undefined;
   const bits = [durationLabel(minutesOf(a)), a.soft ? 'no rush' : lateLabel(a.lateOk)];
   if (u) bits.push(repeatLabel(u.weekdays));
-  else if (a.repeat) bits.push(`every ${weekdayName.slice(0, 3)}`);
+  else if (a.repeat?.length) bits.push(repeatLabel(a.repeat));
   return (
     <span className="tv-ui-s tv-plan-anchors__summary">
       <span>{bits.join(' · ')}</span>
-      {open && !u && (
-        <label className="tv-plan-anchors__repeat">
-          <input type="checkbox" checked={!!a.repeat} onChange={e => onRepeat(e.target.checked)} /> every {weekdayName}
-        </label>
-      )}
       <button type="button" className="tv-link-btn" aria-expanded={open} aria-label={`change ${a.title}`} onClick={onToggle}>
         {open ? 'done' : 'change'}
       </button>
@@ -266,7 +260,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const [customTime, setCustomTime] = useState(() => (defaultDay() === 'tomorrow' ? '10:00' : minutesFromNow(120)));
   const [anchorError, setAnchorError] = useState<string | null>(null);
   const [customDuration, setCustomDuration] = useState(60);
-  const [customRepeat, setCustomRepeat] = useState(false);
+  const [customRepeat, setCustomRepeat] = useState<number[]>([]);
 
   const [wake, setWake] = useState(() => (defaultDay() === 'tomorrow'
     ? (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : '07:00')
@@ -293,7 +287,6 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
 
   const dayLabel = day === 'today' ? 'today' : 'tomorrow';
   const weekday = weekdayOf(dayParam(day));
-  const weekdayName = WEEKDAY_NAMES[weekday];
 
   // Open on the day as it stands: what was planned, else the usual week.
   useEffect(() => {
@@ -371,6 +364,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const pickDay = (d: PlanDay) => {
     if (d === day) return;
     setDay(d);
+    setCustomRepeat([]);
     // Anchors belong to a day: switching days starts the list over.
     setAnchors([]);
     setNotToday([]);
@@ -429,7 +423,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const setAnchorType = (key: string, t: AnchorType) => edit(key, a => ({ type: t, lateOk: a.lateSet ? a.lateOk : defaultLateOk(t) }));
   const setLateOk = (key: string, m: number) => edit(key, a => (m === SOFT ? { soft: true, lateSet: true } : { soft: false, lateOk: m, lateSet: true }));
   const setScope = (key: string, scope: 'today' | 'every') => setAnchors(list => list.map(a => (a.key === key ? { ...a, scope } : a)));
-  const setRepeat = (key: string, repeat: boolean) => setAnchors(list => list.map(a => (a.key === key ? { ...a, repeat } : a)));
+  const setRepeat = (key: string, repeat: number[]) => setAnchors(list => list.map(a => (a.key === key ? { ...a, repeat } : a)));
 
   const addCustom = () => {
     if (!customTitle.trim()) { setAnchorError('Give it a name first. Anything works.'); return; }
@@ -440,9 +434,9 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     }
     setAnchorError(null);
     const end = new Date(start.getTime() + customDuration * 60000);
-    addAnchor({ title: customTitle.trim(), startISO: start.toISOString(), endISO: end.toISOString(), type: suggestAnchorType(customTitle) }, customRepeat ? { repeat: true } : {});
+    addAnchor({ title: customTitle.trim(), startISO: start.toISOString(), endISO: end.toISOString(), type: suggestAnchorType(customTitle) }, customRepeat.length ? { repeat: customRepeat } : {});
     setCustomTitle('');
-    setCustomRepeat(false);
+    setCustomRepeat([]);
   };
 
   const next = () => setStep(s => Math.min(s + 1, 3));
@@ -509,8 +503,8 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     let failed = false;
     try {
       for (const a of anchors) {
-        if (!a.usualId && a.repeat) {
-          const r = await post({ action: 'save', anchor: asUsual(a, [weekday]) });
+        if (!a.usualId && a.repeat?.length) {
+          const r = await post({ action: 'save', anchor: asUsual(a, a.repeat) });
           if (r.ok) ids.set(a.key, (await r.json()).anchor.id); else failed = true;
         } else if (a.usualId && a.edited) {
           const u = usual.find(x => x.id === a.usualId);
@@ -680,9 +674,15 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
                   <span className="tv-mono tv-plan-anchors__time">{formatTime(a.startISO, timeFormat)}</span>
                   <span className="tv-plan-anchors__body">
                     <span className="tv-serif tv-plan-anchors__title">{a.title}</span>
-                    <AnchorSummary a={a} usual={usual} weekdayName={weekdayName} open={openRow === a.key} onToggle={() => setOpenRow(k => (k === a.key ? null : a.key))} onRepeat={v => setRepeat(a.key, v)} />
+                    <AnchorSummary a={a} usual={usual} open={openRow === a.key} onToggle={() => setOpenRow(k => (k === a.key ? null : a.key))} />
                     {openRow === a.key && (
                       <AnchorDetails a={a} onType={t => setAnchorType(a.key, t)} onLate={m => setLateOk(a.key, m)} onTime={v => setAnchorTime(a.key, v)} onLength={v => setAnchorLength(a.key, v)} />
+                    )}
+                    {openRow === a.key && !a.usualId && (
+                      <span className="tv-repeat-row">
+                        <span className="tv-ui-s">repeats</span>
+                        <RepeatPicker value={a.repeat ?? []} weekday={weekday} label={`${a.title}: repeats`} onChange={v => setRepeat(a.key, v)} />
+                      </span>
                     )}
                     {a.usualId && a.edited && <ScopeChoice a={a} usual={usual} onScope={v => setScope(a.key, v)} />}
                   </span>
@@ -732,9 +732,10 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
                 {DURATIONS.map(d => <option key={d} value={d}>{durationLabel(d)}</option>)}
               </select>
             </div>
-            <label className="tv-ui-s tv-plan-anchors__repeat" style={{ marginTop: 10 }}>
-              <input type="checkbox" checked={customRepeat} onChange={e => setCustomRepeat(e.target.checked)} /> every {weekdayName}
-            </label>
+            <div className="tv-repeat-row">
+              <span className="tv-ui-s">repeats</span>
+              <RepeatPicker value={customRepeat} weekday={weekday} label="repeats" onChange={setCustomRepeat} />
+            </div>
             <div className="tv-actions">
               {anchorError && <p className="tv-prose" role="alert" style={{ margin: '8px 0 0', fontSize: 15 }}>{anchorError}</p>}
               <Button hint="+" onClick={addCustom}>Add this anchor</Button>

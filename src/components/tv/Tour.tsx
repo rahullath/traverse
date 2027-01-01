@@ -21,21 +21,17 @@ export interface TourStep {
 
 export const TOUR_STEPS: TourStep[] = [
   { page: 'today', href: '/today', targets: ['now'], title: 'What now',
-    text: 'This is the whole idea: the next thing to do, and the one time that matters. Free time stays free.' },
+    text: 'The next thing to do, and the one time that matters. That’s the whole idea.' },
   { page: 'today', href: '/today', targets: ['unstick'], title: 'Can’t get going?',
-    text: 'Stuck? Tap this. It starts with your body (sit up, some water, another room) before anything else.' },
+    text: 'Tap this when you’re stuck. It starts with your body: sit up, some water, another room.' },
   { page: 'plan', href: '/plan', targets: ['add-anchor'], title: 'Anchors',
-    text: 'An anchor is something that happens whether you’re ready or not: a lecture, a shift, the GP, a call. Add the day’s here.' },
-  { page: 'plan', href: '/plan', targets: ['anchor-details', 'add-anchor'], title: 'Working back from it',
-    text: 'Each anchor knows how you get there and how late is fine. traverse works back from it to tell you when to start and when to leave. Tick “every …” when adding one and it comes back each week.' },
+    text: 'An anchor is something that happens whether you’re ready or not: a lecture, a shift, the GP. traverse works back from it to tell you when to start. It can repeat on the days you choose.' },
   { page: 'plan', href: '/plan', targets: ['chain'], title: 'Your chain',
-    text: 'The few things between bed and the door, in your order. The keystone is the one that makes the rest happen. Tap “edit” here to change it any time.' },
-  { page: 'plan', href: '/plan', targets: ['chain-small-set', 'chain-small', 'chain'], title: 'Small versions',
-    text: 'Short on time, Today offers the small version of a step (a quick wash instead of a shower) before dropping anything.' },
+    text: 'The few things between bed and the door. The keystone gets the rest going. On short days, Today offers smaller versions before dropping anything.' },
   { page: 'settings', href: '/settings', targets: ['rhythm'], title: 'Your rhythm',
-    text: 'When you usually wake and how much sleep you need. It sets the morning and tonight’s suggested bedtime.' },
-  { page: 'settings', href: '/settings', targets: ['meds'], title: 'Meds, weather, calendars',
-    text: 'Meds at your own times, a line about the weather when you leave, calendars that bring anchors in. All optional.' },
+    text: 'When you usually wake and how much sleep you need. Today uses it to suggest a bedtime.' },
+  { page: 'settings', href: '/settings', targets: ['meds'], title: 'Extras',
+    text: 'Meds, weather and calendars. All optional.' },
   { page: 'settings', href: '/settings', targets: ['tell-us'], title: 'That’s it',
     text: 'Tell us what’s wrong, pass traverse on, or see this tour again from here.' },
 ];
@@ -94,12 +90,16 @@ function findTarget(names: string[]): HTMLElement | null {
   return null;
 }
 
+/** Space around the lit thing, and between it, the card and the screen's edge. */
+const PAD = 10;
+const GAP = 16;
+
 interface Box { top: number; left: number; width: number; height: number }
 
 export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
   const [step, setStep] = useState<number | null>(null);
   const [box, setBox] = useState<Box | null>(null);
-  // The card's own height: the lit thing is scrolled into the room left beside it.
+  // The card: the lit thing is scrolled into the room above it.
   const cardRef = useRef<HTMLElement | null>(null);
 
   // Decide after mount: the server never knows, so nothing flashes.
@@ -117,82 +117,90 @@ export function Tour({ page, theme }: { page: RouteKey; theme?: string }) {
     window.location.href = `${s.href}?tour=${next}`;
   }, [page]);
 
-  // Find the thing being explained, bring it into view, and keep measuring:
-  // pages load in pieces and people scroll.
+  // Find the thing being explained, bring it into the room above the card,
+  // and keep measuring: pages load in pieces and people scroll.
   useLayoutEffect(() => {
     if (step == null) { setBox(null); return; }
-    let scrolled = false;
-    const started = Date.now();
+    // Pages load in pieces and push things down, so keep putting it in place
+    // for a moment after it first appears, unless the person scrolls.
+    let settleUntil = 0;
+    let theirs = false;
+    const taken = () => { theirs = true; };
     const measure = () => {
+      // The card is always at the bottom; what's above it is where things show.
+      const floor = (cardRef.current?.getBoundingClientRect().top || window.innerHeight) - GAP;
       const el = findTarget(TOUR_STEPS[step].targets);
       if (!el) { setBox(b => (b ? null : b)); return; }
-      // Pages load in pieces, so keep bringing it into view for the first
-      // moments while it's still off screen; after that, people scroll.
-      const r1 = el.getBoundingClientRect();
-      const offscreen = r1.bottom < 0 || r1.top > window.innerHeight;
-      if (!scrolled || (offscreen && Date.now() - started < 2500)) {
-        scrolled = true;
-        // Put its top just under where the card sits, so the card never covers
-        // the start of what it's explaining. Short things are simply centred.
-        const cardH = cardRef.current?.offsetHeight ?? 320;
-        const r0 = el.getBoundingClientRect();
-        const room = window.innerHeight - cardH - 48;
-        if (r0.height > room / 1.2 && typeof window.scrollBy === 'function') window.scrollBy({ top: r0.top - (cardH + 32), behavior: 'smooth' });
-        else el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      const r0 = el.getBoundingClientRect();
+      if (!settleUntil) settleUntil = Date.now() + 2000;
+      if (!theirs && Date.now() < settleUntil) {
+        const by = r0.top - Math.max(GAP + PAD, (floor - r0.height) / 2);
+        if (Math.abs(by) > 2) window.scrollBy?.({ top: by, behavior: 'instant' as ScrollBehavior });
       }
+      // Light only what's in view, so the outline always has four sides.
       const r = el.getBoundingClientRect();
-      const pad = 6;
-      setBox(b => {
-        const n = { top: r.top - pad, left: r.left - pad, width: r.width + pad * 2, height: r.height + pad * 2 };
-        return b && Math.abs(b.top - n.top) < 1 && Math.abs(b.left - n.left) < 1 && Math.abs(b.height - n.height) < 1 && Math.abs(b.width - n.width) < 1 ? b : n;
-      });
+      const top = Math.max(GAP, r.top - PAD);
+      const left = Math.max(GAP / 2, r.left - PAD);
+      const n = {
+        top, left,
+        width: Math.min(document.documentElement.clientWidth || window.innerWidth, r.right + PAD + GAP / 2) - GAP / 2 - left,
+        height: Math.min(floor, r.bottom + PAD) - top,
+      };
+      if (n.height < 24) { setBox(b => (b ? null : b)); return; }
+      setBox(b => (b && Math.abs(b.top - n.top) < 1 && Math.abs(b.left - n.left) < 1 && Math.abs(b.height - n.height) < 1 && Math.abs(b.width - n.width) < 1 ? b : n));
     };
+    // Room to scroll the last things on a page clear of the card.
+    const pad = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = `${(cardRef.current?.offsetHeight ?? 220) + 48}px`;
     measure();
-    const t = window.setInterval(measure, 250);
+    cardRef.current?.focus({ preventScroll: true });
+    const t = window.setInterval(measure, 100);
+    window.addEventListener('wheel', taken, { passive: true });
+    window.addEventListener('touchmove', taken, { passive: true });
     window.addEventListener('scroll', measure, true);
     window.addEventListener('resize', measure);
-    return () => { window.clearInterval(t); window.removeEventListener('scroll', measure, true); window.removeEventListener('resize', measure); };
+    return () => {
+      document.body.style.paddingBottom = pad;
+      window.clearInterval(t);
+      window.removeEventListener('wheel', taken);
+      window.removeEventListener('touchmove', taken);
+      window.removeEventListener('scroll', measure, true);
+      window.removeEventListener('resize', measure);
+    };
   }, [step]);
 
   useEffect(() => {
     if (step == null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') end(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') end();
+      else if (e.key === 'ArrowRight' && step < TOUR_STEPS.length - 1) go(step + 1);
+      else if (e.key === 'ArrowLeft' && step > 0) go(step - 1);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, end]);
+  }, [step, end, go]);
 
   if (step == null) return null;
   const s = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
-  // The card sits away from what it points at: below it when the thing is
-  // high on the screen, above it otherwise; centred when nothing is lit.
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-  const cardH = cardRef.current?.offsetHeight ?? 320;
-  const place = !box
-    ? 'middle'
-    : box.top >= cardH + 24
-      ? 'top'
-      : box.top + box.height <= vh - cardH - 24
-        ? 'bottom'
-        : box.top + box.height / 2 < vh / 2 ? 'bottom' : 'top';
 
   return createPortal(
-    <div className="tv-tour-layer" data-theme={theme} data-place={place}>
+    <div className="tv-tour-layer" data-theme={theme}>
       {box
         ? <div className="tv-tour-ring" aria-hidden="true" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />
         : <div className="tv-tour-scrim" aria-hidden="true" />}
       <div className="tv-tour-block" aria-hidden="true" />
-      <aside ref={cardRef} className="tv-tour" role="dialog" aria-modal="true" aria-label="a quick tour">
-        <div className="tv-label">tour · {step + 1} of {TOUR_STEPS.length}</div>
+      <aside ref={cardRef} tabIndex={-1} className="tv-tour" role="dialog" aria-modal="true" aria-label="a quick tour">
+        <div className="tv-label">{step + 1} of {TOUR_STEPS.length}</div>
         <p className="tv-tour__title">{s.title}</p>
         <p className="tv-tour__text">{s.text}</p>
         <div className="tv-tour__actions">
-          <button className="tv-tour__skip" onClick={end}>{last ? 'Close' : 'Skip the tour'}</button>
+          <button className="tv-tour__skip" onClick={end}>{last ? 'Close' : 'Skip'}</button>
           <span className="tv-tour__nav">
             {step > 0 && <button className="tv-tour__back" onClick={() => go(step - 1)}>Back</button>}
             {last
-              ? <button className="tv-tour__next" autoFocus onClick={() => { store('done'); window.location.href = '/plan'; }}>Add your first anchor</button>
-              : <button className="tv-tour__next" autoFocus onClick={() => go(step + 1)}>Next</button>}
+              ? <button className="tv-tour__next" onClick={() => { store('done'); window.location.href = '/plan'; }}>Add your first anchor</button>
+              : <button className="tv-tour__next" onClick={() => go(step + 1)}>Next</button>}
           </span>
         </div>
       </aside>

@@ -8,8 +8,8 @@ export const POST: APIRoute = async ({ cookies, redirect, request }) => {
   try {
     const serverAuth = createServerAuth(cookies);
 
-    // Sign out from Supabase
-    const { error } = await serverAuth.supabase.auth.signOut();
+    // This device only: Supabase's default signs out every device.
+    const { error } = await serverAuth.supabase.auth.signOut({ scope: "local" });
 
     if (error) {
       console.error("Logout error:", error);
