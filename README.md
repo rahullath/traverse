@@ -1,7 +1,7 @@
 <h1 align="center">traverse</h1>
 
 <p align="center">
-  <strong>A free ADHD and executive function app for getting started.</strong><br>
+  <strong>A free app for days when starting is hard.</strong><br>
   What now? One step at a time.
 </p>
 
@@ -25,7 +25,7 @@
 </p>
 
 traverse is a free, open-source web app for people who know what they need
-to do but can't start it: **ADHD, autism, depression, burnout**, or plain
+to do but can't start it: **depression, burnout, autism, ADHD**, or plain
 overwhelm. It helps with **task initiation, time blindness, morning
 routines and leaving the house on time**. You tell it what's fixed today
 (a lecture, a shift, an appointment). It works back from there and shows one
@@ -76,11 +76,11 @@ streaks, scores, badges, ads or analytics, and it never says "late",
 
 ## Who it's for
 
-- Adults and students with **ADHD** who struggle to start, switch tasks or
-  judge time.
-- Autistic people who find transitions and unplanned days hard.
 - Anyone with **depression or burnout** for whom getting out of bed and out
   of the door is the whole battle.
+- Autistic people who find transitions and unplanned days hard.
+- Adults and students with **ADHD** who struggle to start, switch tasks or
+  judge time.
 - Anyone who's tried planners, timers and habit trackers and felt worse.
 
 ## Privacy

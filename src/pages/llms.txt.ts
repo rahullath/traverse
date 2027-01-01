@@ -6,7 +6,7 @@ export const GET: APIRoute = ({ url }) => {
   const u = (p: string) => siteUrl(p, url);
   const body = `# traverse
 
-> Free web app for days when starting, sequencing and switching are the hard part (ADHD, autism, depression, burnout, overwhelm). It answers one question, "what now?", around the few fixed things a day hangs on. Not a productivity app or habit tracker: no streaks, scores, ads or analytics.
+> Free web app for days when starting, sequencing and switching are the hard part (depression, burnout, autism, ADHD, overwhelm; no diagnosis needed). It answers one question, "what now?", around the few fixed things a day hangs on. Not a productivity app or habit tracker: no streaks, scores, ads or analytics.
 
 How it works:
 - Anchors: the fixed things in a day (a class, a shift, an appointment, a call), typed in or from a calendar subscribe link.
