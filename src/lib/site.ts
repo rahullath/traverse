@@ -16,6 +16,16 @@ export function siteUrl(path: string, requestUrl?: URL): string {
   return `${siteOrigin(requestUrl)}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+// Earlier addresses of this deployment that still answer. Search engines are
+// told the real home, so the two copies don't compete. A fork never matches.
+const RETIRED_HOSTS: Record<string, string> = { "dysfunction.vercel.app": "https://traverse.weltschmerz.app" };
+
+/** The address search engines should keep for a page. */
+export function canonicalUrl(path: string, requestUrl?: URL): string {
+  const moved = requestUrl && !import.meta.env.PUBLIC_SITE_URL ? RETIRED_HOSTS[requestUrl.hostname] : undefined;
+  return moved ? `${moved}${path.startsWith("/") ? path : `/${path}`}` : siteUrl(path, requestUrl);
+}
+
 /** Public pages worth indexing. */
 export const PUBLIC_PAGES = ["/", "/about", "/clinical", "/compare", "/no-streaks", "/support", "/share", "/feedback", "/privacy", "/login"] as const;
 

@@ -11,6 +11,6 @@ if (user) return Astro.redirect('/today');
 const providers = enabledProviders(import.meta.env.PUBLIC_OAUTH_PROVIDERS);
 ---
 
-<Layout title="traverse: sign in">
+<Layout title="Sign in to traverse">
   <AuthScreen client:load redirectTo="/today" providers={providers} />
 </Layout>
