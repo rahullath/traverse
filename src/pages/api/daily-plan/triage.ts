@@ -44,6 +44,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
 
+    if (typeof anchor_id !== "string") {
+      return new Response(
+        JSON.stringify({
+          error: "ValidationError",
+          message: "anchor_id must be a string",
+        }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
     // Validate mode
     const validModes: TriageMode[] = [
       "protect_keystone",

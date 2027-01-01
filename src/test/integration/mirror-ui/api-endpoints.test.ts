@@ -44,7 +44,7 @@ describe("Mirror UI API Endpoints", () => {
       const mockPlan: Partial<DailyPlan> = {
         id: "plan-123",
         userId: "user-123",
-        date: "2024-01-15",
+        planDate: new Date("2024-01-15"),
         wakeTime: new Date("2024-01-15T07:00:00Z"),
         sleepTime: new Date("2024-01-15T23:00:00Z"),
       };
@@ -263,22 +263,22 @@ describe("Mirror UI API Endpoints", () => {
           id: "prep",
           metadata: {
             anchor_id: "anchor-1",
-            commitment_envelope: { envelope_type: "prep" },
+            commitment_envelope: { envelope_id: "envelope-1", envelope_type: "prep" },
           },
         },
         {
           id: "travel",
           metadata: {
             anchor_id: "anchor-1",
-            commitment_envelope: { envelope_type: "travel_there" },
+            commitment_envelope: { envelope_id: "envelope-1", envelope_type: "travel_there" },
           },
         },
         {
           id: "anchor",
           metadata: {
-            role: { type: "anchor" },
+            role: { type: "anchor", required: true },
             anchor_id: "anchor-1",
-            commitment_envelope: { envelope_type: "anchor" },
+            commitment_envelope: { envelope_id: "envelope-1", envelope_type: "anchor" },
           },
         },
       ];
@@ -369,7 +369,7 @@ describe("Mirror UI API Endpoints", () => {
           id: "anchor",
           activityName: "Anchor",
           metadata: {
-            role: { type: "anchor" },
+            role: { type: "anchor", required: true },
             anchor_id: "anchor-1",
           },
         },
@@ -613,7 +613,7 @@ describe("Mirror UI API Endpoints", () => {
         {
           id: "anchor-1",
           metadata: {
-            role: { type: "anchor" },
+            role: { type: "anchor", required: true },
             anchor_id: "anchor-1",
           },
         },

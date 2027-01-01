@@ -49,7 +49,7 @@ describe('plan builder: anchors + chains only', () => {
     });
     const rows = chainBlocksForPlan(chains, 'p', gen);
     expect(rows.map(r => r.activity_name)).toEqual(expect.arrayContaining(['Feed cat', 'Shower']));
-    expect(rows.every(r => !['anchor', 'travel_there', 'travel_back'].includes(r.metadata?.commitment_envelope?.envelope_type))).toBe(true);
+    expect(rows.every(r => !['anchor', 'travel_there', 'travel_back'].includes(r.metadata?.commitment_envelope?.envelope_type ?? ''))).toBe(true);
     expect(rows.every(r => new Date(r.end_time) > new Date(r.start_time))).toBe(true);
   });
 

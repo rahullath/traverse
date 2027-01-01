@@ -63,13 +63,13 @@ describe("Recalculation Integration Tests", () => {
       const existingPlan: Partial<DailyPlan> = {
         id: "plan-1",
         userId: "user-123",
-        date: "2024-01-15",
+        planDate: new Date("2024-01-15"),
       };
 
       const newPlan: Partial<DailyPlan> = {
         id: "plan-2",
         userId: "user-123",
-        date: "2024-01-15",
+        planDate: new Date("2024-01-15"),
       };
 
       // Should delete old plan before inserting new
@@ -141,7 +141,7 @@ describe("Recalculation Integration Tests", () => {
     it("should preserve existing plan on timeout", async () => {
       const existingPlan: Partial<DailyPlan> = {
         id: "plan-1",
-        date: "2024-01-15",
+        planDate: new Date("2024-01-15"),
       };
 
       const timedOut = true;

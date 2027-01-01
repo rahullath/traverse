@@ -222,7 +222,6 @@ describe("Database Operations Integration Tests", () => {
         startTime: new Date("2024-01-15T10:30:00Z"),
         endTime: new Date("2024-01-15T10:45:00Z"),
         planId: "plan-1",
-        userId: "user-123",
       };
 
       // Simulate database insert
@@ -361,10 +360,10 @@ describe("Database Operations Integration Tests", () => {
 
       // Update metadata
       if (block.metadata) {
-        block.metadata.visibility = "hidden";
+        block.metadata.skipReason = "not today";
       }
 
-      expect(block.metadata?.visibility).toBe("hidden");
+      expect(block.metadata?.skipReason).toBe("not today");
     });
 
     it("should preserve existing metadata when updating", async () => {
@@ -378,12 +377,12 @@ describe("Database Operations Integration Tests", () => {
 
       // Add new field without removing existing
       if (block.metadata) {
-        block.metadata.visibility = "visible";
+        block.metadata.chain_id = "chain-1";
       }
 
       expect(block.metadata?.role?.type).toBe("anchor");
       expect(block.metadata?.anchor_id).toBe("anchor-1");
-      expect(block.metadata?.visibility).toBe("visible");
+      expect(block.metadata?.chain_id).toBe("chain-1");
     });
   });
 });
