@@ -4,7 +4,7 @@ import { loadPlace, savePlace } from '@/lib/now/local-store';
 import { giveLinks } from '@/lib/donate';
 import { sourceUrl, licenceUrl } from '@/lib/site';
 import { Page, Setting, Seg, Card, Button, HelpCard, TherapyCard, resetTour } from '@/components/tv';
-import { SLEEP_CHOICES, hoursBefore, type Rhythm } from '@/lib/rhythm';
+import { DEFAULT_WAKE, SLEEP_CHOICES, hoursBefore, rememberOldWake, type Rhythm } from '@/lib/rhythm';
 import { forgetDay } from '@/lib/pwa/forget';
 import { GuestAccount } from './GuestAccount';
 import { DOSE_PRESETS, MAX_DOSES, newDoseId, type Dose } from '@/lib/meds';
@@ -176,12 +176,13 @@ function save(patch: Record<string, unknown>) {
   }).catch(() => {});
 }
 
-export default function SettingsPageContent({ email, guest = null, theme: initTheme, motion: initMotion, density: initDensity, voice: initVoice, timeFormat: initTimeFormat, anchorless: initAnchorless, rhythm: initRhythm = { wake: '08:00', hours: 8 }, rhythmSaved = false, meds: initMeds = [] }: Props) {
+export default function SettingsPageContent({ email, guest = null, theme: initTheme, motion: initMotion, density: initDensity, voice: initVoice, timeFormat: initTimeFormat, anchorless: initAnchorless, rhythm: initRhythm = { wake: DEFAULT_WAKE, hours: 8 }, rhythmSaved = false, meds: initMeds = [] }: Props) {
   const [meds, setMeds] = useState<Dose[]>(initMeds);
   const saveMeds = (next: Dose[]) => { setMeds(next); save({ meds: next }); };
   const [rhythm, setRhythm] = useState<Rhythm>(initRhythm);
   const [rhythmIsSaved, setRhythmIsSaved] = useState(rhythmSaved);
   const saveRhythm = (next: Rhythm) => {
+    if (next.wake !== rhythm.wake) rememberOldWake(rhythm.wake);
     setRhythm(next);
     setRhythmIsSaved(true);
     save({ rhythm: next });

@@ -14,6 +14,8 @@ export interface Rhythm {
 
 export const SLEEP_CHOICES = [7, 7.5, 8, 8.5, 9] as const;
 export const DEFAULT_SLEEP_HOURS = 8;
+/** Until the user picks one. Settings, Plan and the automatic plan all use this. */
+export const DEFAULT_WAKE = '08:00';
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -51,4 +53,52 @@ export function rhythmDefaults(prefs: Record<string, unknown>): {
   const pick = (k: string) =>
     typeof phase1[k] === 'string' ? (phase1[k] as string) : typeof prefs[k] === 'string' ? (prefs[k] as string) : undefined;
   return { wake: pick('wake_window_start'), sleep: pick('sleep_window_end'), set: false };
+}
+
+// A day that's already planned keeps the wake time it was planned with. When
+// the usual time is changed in Settings, days planned with the old one should
+// follow it; a wake time picked by hand for that day should not. So the device
+// remembers, for today and tomorrow, which usual times were replaced.
+
+const OLD_WAKES_KEY = 'traverse.old-wakes';
+
+const dateKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function readOldWakes(): Record<string, string[]> {
+  try {
+    const v = JSON.parse(localStorage.getItem(OLD_WAKES_KEY) ?? '{}');
+    return v && typeof v === 'object' ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeOldWakes(v: Record<string, string[]>) {
+  try { localStorage.setItem(OLD_WAKES_KEY, JSON.stringify(v)); } catch { /* full or blocked: fine */ }
+}
+
+/** The usual wake time was changed away from `old`. */
+export function rememberOldWake(old: string, now = new Date()) {
+  const next = new Date(now);
+  next.setDate(next.getDate() + 1);
+  const all = readOldWakes();
+  writeOldWakes(Object.fromEntries(
+    [dateKey(now), dateKey(next)].map(k => [k, [...new Set([...(Array.isArray(all[k]) ? all[k] : []), old])]]),
+  ));
+}
+
+/** The day was just planned again: its wake time is the one to trust. */
+export function forgetOldWakes(date: string) {
+  const { [date]: _, ...rest } = readOldWakes();
+  writeOldWakes(rest);
+}
+
+/** A plan's wake time, or null when it's only the usual time from before Settings changed. */
+export function currentPlanWake(iso: string | null | undefined): string | null {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return null;
+  const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const old = readOldWakes()[dateKey(d)];
+  return Array.isArray(old) && old.includes(hhmm) ? null : iso!;
 }

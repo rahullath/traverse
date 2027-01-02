@@ -85,10 +85,17 @@ export interface WakeTarget {
   needBy?: Date;
 }
 
-export function wakeTarget(opts: { needBy?: Date | null; title?: string; planned?: Date | null; usual?: Date | null }): WakeTarget | null {
+/**
+ * `needBy` includes the chain's spare time; `latest` is when it stops fitting.
+ * Spare time is there to be used, so it never drags the wake time earlier.
+ */
+export function wakeTarget(opts: { needBy?: Date | null; latest?: Date | null; title?: string; planned?: Date | null; usual?: Date | null }): WakeTarget | null {
   const base = opts.planned ?? opts.usual ?? null;
   const source = opts.planned ? 'plan' : 'usual';
   const need = opts.needBy ?? null;
+  if (need && base && need < base && opts.latest && base <= opts.latest) {
+    return { at: base, mode: 'room', source, title: opts.title, needBy: opts.latest };
+  }
   if (need && (!base || need < base)) {
     return { at: need, mode: base ? 'earlier' : 'needs', title: opts.title, needBy: need };
   }

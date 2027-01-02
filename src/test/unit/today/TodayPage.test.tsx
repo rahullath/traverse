@@ -114,6 +114,26 @@ describe("TodayPage actions", () => {
     expect(card.querySelector("h1")!.textContent).not.toMatch(/Free/);
   });
 
+  it("\"finishing something first\" holds to the time you pick, then to the step", async () => {
+    mirror = mirrorFor(240);
+    const { unmount } = render(<TodayPage voice="plain" />);
+    const card = async () => screen.findByRole("region", { name: "what now" });
+    fireEvent.click(await screen.findByText("finishing something first"));
+    fireEvent.click(screen.getByText("20 min"));
+    await waitFor(async () => expect((await card()).querySelector("h1")!.textContent).toMatch(/^Finish up by \d\d:\d\d\.$/));
+    expect(screen.queryByText("finishing something first")).toBeNull();
+
+    // The time has come: the step, once, with no offer to put it off again.
+    const doc = JSON.parse(localStorage.getItem("traverse.today")!);
+    doc.finish.by = new Date(Date.now() - 1000).toISOString();
+    localStorage.setItem("traverse.today", JSON.stringify(doc));
+    unmount();
+    render(<TodayPage voice="plain" />);
+    await waitFor(async () => expect((await card()).querySelector("h1")!.textContent).toMatch(/^Time for /));
+    expect(screen.queryByText("finishing something first")).toBeNull();
+    expect((await card()).textContent).not.toMatch(/late|missed|should/i);
+  });
+
   it("when short, asks what to skip and only skips what the user ticks", async () => {
     render(<TodayPage voice="plain" />);
     fireEvent.click(await screen.findByText("Choose what to skip →"));
