@@ -11,6 +11,15 @@ import type { EnergyState, Intention, ResetAnswer, Suggestion, TimeOfDay } from 
 const MIN = 60_000;
 const MAX_SUGGESTIONS = 5;
 
+/**
+ * How many things are shown before "something else" stops. Going round the
+ * list again is its own trap: after this it offers the smallest bit of the
+ * first one, or to leave it.
+ */
+export const CHOICES_BEFORE_SMALLER = 3;
+/** Minutes suggestions stay away after "leave it for now", or a small bit done. */
+export const REST_MINUTES = 60;
+
 interface Context {
   now: Date;
   /** Minutes of room: nothing longer is suggested. */
@@ -89,6 +98,7 @@ function basics(ctx: Context): Scored[] {
     id: 'basic:eat',
     title: 'Eat something',
     firstStep: 'Go to the kitchen and get one thing out.',
+    tiny: 'Eat one thing that needs no cooking. A biscuit counts.',
     minutes: 15,
     reason: meal ? `around ${meal === 'breakfast' ? 'breakfast' : meal === 'lunch' ? 'lunchtime' : 'dinnertime'}` : '',
     score: meal ? 3 : 0.5,
@@ -102,6 +112,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:outside',
       title: 'Step outside',
       firstStep: 'Shoes on. Just to the end of the street.',
+      tiny: 'Open the front door and stand there for a minute.',
       minutes: 10,
       reason: ctx.badOut ? 'even a doorstep counts in this weather' : lightLeft !== null ? `about ${fmtMinutes(Math.floor(lightLeft / 5) * 5)} of light left` : '',
       score: ctx.badOut ? 0.4 : 1 + (fading ? 1.5 : 0) + (low ? 1 : 0),
@@ -119,6 +130,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:rubbish',
       title: 'Take the rubbish out',
       firstStep: 'Tie up the bag and carry it to the bin.',
+      tiny: 'Tie up the bag. It can wait by the door.',
       minutes: 5,
       reason: 'you said the space feels messy',
       score: 4.5,
@@ -127,6 +139,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:room',
       title: 'Ten-minute reset',
       firstStep: 'Get a bag. Rubbish goes in first, then dishes to the sink.',
+      tiny: 'Put one piece of rubbish in the bin.',
       minutes: 10,
       reason: 'just the room you’re in',
       score: 4.2,
@@ -136,6 +149,7 @@ function basics(ctx: Context): Scored[] {
     id: 'basic:surface',
     title: 'Clear your desk or table',
     firstStep: 'Or whichever spot you’ll use next. Put five things back where they live.',
+    tiny: 'Put one thing back where it lives.',
     minutes: 10,
     reason: 'small, and you’ll see it every time you sit there',
     score: (messy ? 3.5 : 0.5) + (low ? 0.5 : 0),
@@ -147,6 +161,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:shower',
       title: 'Shower',
       firstStep: 'Turn the water on and let it warm up.',
+      tiny: 'Go and stand in the bathroom. You can decide there.',
       minutes: 20,
       reason: messy ? 'after the reset, so you come out fresh into it' : 'you said you feel grimy',
       score: (messy ? 4 : 4.6) - (low ? 1 : 0),
@@ -155,6 +170,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:face',
       title: 'Wash your face',
       firstStep: 'Cold water, both hands, three splashes.',
+      tiny: 'Wipe your face with something damp.',
       minutes: 3,
       reason: 'if a shower is too much right now',
       score: (messy ? 3.8 : 4.4) + (low ? 0.5 : 0),
@@ -172,6 +188,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:park',
       title: 'Go to a park',
       firstStep: 'Shoes, keys, phone. Head for the nearest bit of green.',
+      tiny: 'Put your shoes on. You can decide at the door.',
       minutes: 60,
       reason: 'while it’s light',
       score: stuck ? 0.3 : low ? 1.2 : 2,
@@ -181,6 +198,7 @@ function basics(ctx: Context): Scored[] {
     id: 'basic:film',
     title: 'Watch a film',
     firstStep: 'Give yourself two minutes to pick one, or put on an old favourite.',
+    tiny: 'Put something on and watch ten minutes.',
     minutes: 110,
     reason: h >= 18 ? 'the evening’s yours' : 'rest counts too',
     // Not a two-hour film started close to bed.
@@ -192,6 +210,7 @@ function basics(ctx: Context): Scored[] {
       id: 'basic:friend',
       title: late ? 'Message a friend' : 'Call or message a friend',
       firstStep: 'Open your messages and pick one person. “Hey, how are you?” is enough.',
+      tiny: 'Send one person one emoji.',
       minutes: 15,
       reason: 'a few minutes with someone',
       score: stuck ? 0.3 : overwhelmed ? 0.8 : 1.7,
@@ -219,6 +238,7 @@ function fromIntentions(intentions: Intention[], ctx: Context): Scored[] {
         intentionId: i.id,
         title: i.title,
         firstStep: i.firstStep?.trim() || defaultFirstStep(i),
+        tiny: i.firstStep?.trim() || defaultFirstStep(i),
         minutes: i.minutes,
         reason: i.timesPerWeek > 1 && left > 0 ? `${left} of ${i.timesPerWeek} left this week` : '',
         score,

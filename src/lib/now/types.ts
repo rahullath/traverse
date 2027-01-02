@@ -160,6 +160,8 @@ export interface Suggestion {
   id: string;
   title: string;
   firstStep: string;
+  /** The least of it: offered when everything on the list gets passed over. */
+  tiny: string;
   minutes: number;
   /** Why this one now, in plain words. May be empty. */
   reason: string;

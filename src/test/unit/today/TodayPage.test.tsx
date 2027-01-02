@@ -229,12 +229,75 @@ describe("TodayPage — open day", () => {
     expect(one.getByText("Tidy one surface")).toBeTruthy();
     expect(one.getByText("Clear the desk.")).toBeTruthy();
     // One at a time; the rest are behind "something else".
-    fireEvent.click(one.getByText("Something else"));
-    expect(one.queryByText("Tidy one surface")).toBeNull();
-    for (let i = 0; i < 5 && !one.queryByText("Tidy one surface"); i++) fireEvent.click(one.getByText("Something else"));
     fireEvent.click(one.getByText("Doing it"));
     expect(await screen.findByText("today · your pick")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("traverse.today")!).chosen.intentionId).toBe("tidy");
+  });
+
+  it("\"something else\" doesn't go round forever: it gets smaller, or leaves it for an hour", async () => {
+    vi.setSystemTime(new Date(2026, 2, 10, 13, 0));
+    localStorage.setItem("traverse.today", JSON.stringify({ v: 1, date: "2026-03-10", reset: {} }));
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("{}", { status: 404 }))));
+    const { unmount } = render(<TodayPage voice="plain" />);
+    const one = async () => within(await screen.findByRole("region", { name: "one thing" }));
+    expect((await one()).getByText("Eat something")).toBeTruthy();
+    for (let i = 0; i < 3; i++) fireEvent.click((await one()).getByText("Something else"));
+    // The first thing again, as its smallest bit. No more browsing.
+    expect((await one()).getByText(/A biscuit counts/)).toBeTruthy();
+    expect(screen.queryByText("Something else")).toBeNull();
+
+    // Doing the bit counts, and doesn't claim the whole thing was done.
+    fireEvent.click((await one()).getByText("Just that bit"));
+    fireEvent.click(await screen.findByText("did that bit"));
+    expect(JSON.parse(localStorage.getItem("traverse.today")!).basics).toBeUndefined();
+    expect(await screen.findByText(/Nothing to pick right now/)).toBeTruthy();
+
+    // It stays quiet after a reload, and comes back when asked.
+    unmount();
+    render(<TodayPage voice="plain" />);
+    expect(await screen.findByText(/Nothing to pick right now/)).toBeTruthy();
+    fireEvent.click(screen.getByText("show me one thing"));
+    for (let i = 0; i < 3; i++) fireEvent.click((await one()).getByText("Something else"));
+    fireEvent.click((await one()).getByText("Leave it for now"));
+    expect(screen.queryByRole("region", { name: "one thing" })).toBeNull();
+  });
+
+  it("leaving it while stuck goes back to Today, not round again", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("{}", { status: 404 }))));
+    localStorage.setItem("traverse.today", JSON.stringify({ v: 1, date: "2026-03-10", reset: {}, stuck: { at: new Date().toISOString(), step: 3 } }));
+    render(<TodayPage voice="plain" />);
+    for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByText("Something else"));
+    fireEvent.click(await screen.findByText("Leave it for now"));
+    expect(await screen.findByText(/Nothing to pick right now/)).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("traverse.today")!).stuck).toBeUndefined();
+  });
+
+  const eveningFetch = (kinds: unknown, usualStatus = 200) => vi.fn((url: string) => {
+    if (url.startsWith("/api/usual-week"))
+      return Promise.resolve(new Response(JSON.stringify({ anchors: [], changes: [], kinds, planned: null }), { status: usualStatus }));
+    if (url === "/api/chain-routine")
+      return Promise.resolve(new Response(JSON.stringify({
+        is_default: false, routine: [{ id: "water", name: "Drink water", minutes: 2, tier: "needed" }],
+      }), { status: 200 }));
+    return Promise.resolve(new Response("{}", { status: 404 }));
+  });
+
+  it("in the evening says how tomorrow starts, even with nothing fixed", async () => {
+    vi.setSystemTime(new Date(2026, 2, 10, 19, 15));
+    vi.stubGlobal("fetch", eveningFetch(undefined));
+    render(<TodayPage voice="plain" />);
+    const card = await screen.findByRole("region", { name: "tomorrow" });
+    await waitFor(() => expect(card.textContent).toMatch(/Nothing fixed\. When you’re up, start with Drink water/));
+    expect(card.textContent).not.toMatch(/late|missed|should/i);
+  });
+
+  it("doesn't claim tomorrow is free when it couldn't check", async () => {
+    vi.setSystemTime(new Date(2026, 2, 10, 19, 15));
+    vi.stubGlobal("fetch", eveningFetch(undefined, 500));
+    render(<TodayPage voice="plain" />);
+    expect(await screen.findByText("Plan tomorrow")).toBeTruthy();
+    await new Promise(r => setTimeout(r, 50));
+    expect(screen.queryByRole("region", { name: "tomorrow" })).toBeNull();
   });
 
   it("chain done, nothing fixed: says so, and \"can't get going\" walks body-first to one thing", async () => {

@@ -6,7 +6,8 @@
 import React, { useMemo, useState } from 'react';
 import type { Dose } from '@/lib/meds';
 import type { Intention, LateView, NowResult, ResetAnswer, StepView, StoredIntention, Suggestion } from '@/lib/now';
-import { fmtDuration, UNSTICK_STEPS, inputFromTimeBlocks, fmtHours, type Tonight, type WakeTarget } from '@/lib/now';
+import { CHOICES_BEFORE_SMALLER, fmtDuration, UNSTICK_STEPS, inputFromTimeBlocks, fmtHours, type Tonight, type WakeTarget } from '@/lib/now';
+import type { DayKind } from '@/lib/anchors/usual-week';
 import type { TimeBlock } from '@/types/daily-plan';
 import { formatTime, type TimeFormat } from '@/lib/copy/time';
 import { Seg, HelpQuiet, TherapyQuiet } from '@/components/tv';
@@ -527,6 +528,8 @@ export function SkipChooser({
 //
 // One suggestion at a time, as its first physical step, with "something else"
 // to move down the list. A menu is another decision; a stuck person needs one.
+// The list doesn't go round: after a few, it offers the smallest bit of the
+// first thing (often the one being avoided), or to leave it for an hour.
 
 export function NextThing({
   result,
@@ -539,7 +542,13 @@ export function NextThing({
   onClearChosen,
   onReset,
   onDoneBasic,
+  resting = false,
+  onRest,
 }: {
+  /** "Leave it for now" was tapped within the hour. */
+  resting?: boolean;
+  /** Keep suggestions away for a while (true), or bring them back. */
+  onRest: (rest: boolean) => void;
   /** Answer today's space/body check (asked here when the engine wants it). */
   onReset?: (a: ResetAnswer) => void;
   /** A basic (eat, step outside…) is done: it rests until it's useful again. */
@@ -555,6 +564,9 @@ export function NextThing({
 }) {
   const [index, setIndex] = useState(0);
   const [going, setGoing] = useState<Suggestion | null>(null);
+  const [smaller, setSmaller] = useState<Suggestion | null>(null);
+  const [tinyGoing, setTinyGoing] = useState<Suggestion | null>(null);
+  const over = () => { setSmaller(null); setTinyGoing(null); setIndex(0); };
   const list = result.suggestions;
   const current = list.length ? list[index % list.length] : null;
 
@@ -588,12 +600,61 @@ export function NextThing({
     );
   }
 
+  if (tinyGoing) {
+    return (
+      <section className="tv-card tv-card--quote" aria-label="going">
+        <div className="tv-label">{tinyGoing.title.toLowerCase()} · just a bit</div>
+        <p className="tv-prose" style={{ margin: 0 }}>
+          <strong>{tinyGoing.tiny}</strong> That’s the whole thing. Carry on only if it feels easy.
+        </p>
+        <div className="tv-now-inline">
+          <button className="tv-close" onClick={() => { onRest(true); over(); }}>did that bit</button>
+          {!tinyGoing.intentionId && onDoneBasic && (
+            <button className="tv-close" onClick={() => { onDoneBasic(tinyGoing.id); onRest(true); over(); }}>did all of it</button>
+          )}
+          <button className="tv-close" onClick={() => setTinyGoing(null)}>back</button>
+        </div>
+      </section>
+    );
+  }
+
   // One question at a time: while Today asks whether getting ready is done,
   // the free time it would offer isn't known yet.
   if (result.askChain && !stuck) return null;
+  if (resting && !stuck) {
+    if (!current) return null;
+    return (
+      <p className="tv-ui-s" style={{ margin: 0 }}>
+        Nothing to pick right now.{' '}
+        <button className="tv-inline-link" onClick={() => onRest(false)}>show me one thing</button>
+      </p>
+    );
+  }
   if (result.askReset && !stuck && onReset) return <ResetCheck onAnswer={onReset} />;
 
   if (!current) return null;
+
+  if (smaller) {
+    return (
+      <section className="tv-now-offers" aria-label="one thing">
+        <div className="tv-label">{smaller.title.toLowerCase()} · just a bit</div>
+        <h2 className="tv-prompt__title" style={{ margin: 0 }}>{smaller.tiny}</h2>
+        <p className="tv-prose" style={{ margin: 0 }}>
+          When nothing on the list feels right, starting is usually the hard part. Only this bit, then stop if you like.
+        </p>
+        <div className="tv-actions">
+          <button className="tv-btn tv-btn--primary" onClick={() => { setTinyGoing(smaller); if (stuck) onDoing({ ...smaller, intentionId: undefined }); }}>
+            <span>Just that bit</span><span className="tv-btn__hint">now</span>
+          </button>
+          <button className="tv-btn tv-btn--quiet" onClick={() => { onRest(true); over(); }}>
+            <span>Leave it for now</span><span className="tv-btn__hint">that’s fine</span>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const last = index + 1 >= Math.min(CHOICES_BEFORE_SMALLER, list.length);
 
   return (
     <section className="tv-now-offers" aria-label="one thing">
@@ -615,11 +676,9 @@ export function NextThing({
         >
           <span>Doing it</span><span className="tv-btn__hint">now</span>
         </button>
-        {list.length > 1 && (
-          <button className="tv-btn tv-btn--quiet" onClick={() => setIndex(i => i + 1)}>
-            <span>Something else</span><span className="tv-btn__hint">{(index % list.length) + 1}/{list.length}</span>
-          </button>
-        )}
+        <button className="tv-btn tv-btn--quiet" onClick={() => (last ? setSmaller(list[0]) : setIndex(i => i + 1))}>
+          <span>{list.length > 1 ? 'Something else' : 'Too much right now'}</span><span className="tv-btn__hint">{last ? 'smaller' : ''}</span>
+        </button>
       </div>
       {!current.intentionId && onDoneBasic && (
         <button className="tv-close" style={{ alignSelf: 'flex-start' }} onClick={() => { onDoneBasic(current.id); setIndex(0); }}>
@@ -943,6 +1002,34 @@ export function needFor(blocks: TimeBlock[]): { by: Date; title: string } | null
     ? new Date(Math.min(...chain))
     : new Date(first.start.getTime() - (first.travelMinutes + 60) * 60_000);
   return { by, title: first.title };
+}
+
+/**
+ * Nothing is fixed tomorrow: say so, and how the morning starts, so the
+ * evening isn't left guessing. Nothing to fill in.
+ */
+export function OpenTomorrowCard({ kind, firstStep, planLink }: {
+  kind: DayKind;
+  /** The first step of the user's own chain, if they have one. */
+  firstStep?: string;
+  /** Leave the link out where there's already a "Plan tomorrow" button. */
+  planLink: boolean;
+}) {
+  return (
+    <section className="tv-card" aria-label="tomorrow">
+      <div className="tv-label">tomorrow</div>
+      <p className="tv-prose" style={{ margin: 0 }}>
+        {kind === 'rest' ? 'A rest day. Nothing to get ready for.'
+          : firstStep ? <>Nothing fixed. When you’re up, start with <strong>{firstStep}</strong>. Today will show the rest, one step at a time.</>
+          : 'Nothing fixed. Today will be here when you’re up.'}
+      </p>
+      {planLink && (
+        <p className="tv-ui-s" style={{ margin: '6px 0 0' }}>
+          <a className="tv-inline-link" href="/plan">Something on? Add it</a>
+        </p>
+      )}
+    </section>
+  );
 }
 
 export function TomorrowCard({ blocks, timeFormat }: { blocks: TimeBlock[]; timeFormat: TimeFormat }) {
