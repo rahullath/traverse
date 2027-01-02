@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { parseFeedback, webhookText } from '@/lib/feedback';
+import { FEEDBACK_CORS, parseFeedback, webhookText } from '@/lib/feedback';
 
 describe('feedback: what may be sent', () => {
   it('a message with a kind and the page it came from', () => {
     const r = parseFeedback({ kind: 'problem', message: '  Plan crashed  ', page: '/plan', contact: '' });
     expect(r).toEqual({ ok: true, value: { kind: 'problem', message: 'Plan crashed', page: '/plan', contact: null } });
+  });
+  it('a message from a sibling project says which one, and carries no cookies', () => {
+    const r = parseFeedback({ kind: 'problem', message: 'A fake job got through', page: '/unemployed/jobs' });
+    expect(r.ok === true && webhookText(r.value, false)).toBe('Problem (/unemployed/jobs)\nA fake job got through');
+    expect(FEEDBACK_CORS['Access-Control-Allow-Origin']).toBe('*');
+    expect(FEEDBACK_CORS).not.toHaveProperty('Access-Control-Allow-Credentials');
   });
   it('nothing written: asks for a few words', () => {
     expect(parseFeedback({ message: '   ' })).toEqual({ ok: false, error: 'Write a few words first.' });

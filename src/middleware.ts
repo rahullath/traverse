@@ -2,6 +2,7 @@ import { defineMiddleware } from "astro:middleware";
 import { createServerAuth } from "./lib/auth/simple-multi-user";
 import { RouteClassifier } from "./lib/utils/route-classifier";
 import { limitFor, hit } from "./lib/net/rate-limit";
+import { FEEDBACK_CORS } from "./lib/feedback";
 
 const REDIRECTS: Record<string, string> = {
   "/dashboard":  "/today",
@@ -91,7 +92,9 @@ const route = defineMiddleware(
 // proxy or service worker keep one and hand it back later.
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
-  if (pathname.startsWith("/api/")) {
+  // Answers, refusals included, must be readable by the site that sent the message.
+  const cors = pathname === "/api/feedback" ? FEEDBACK_CORS : {};
+  if (pathname.startsWith("/api/") && context.request.method !== "OPTIONS") {
     // Every API route is rate limited per address, tighter for the costly
     // ones (see src/lib/net/rate-limit.ts). This keeps one script from
     // scraping or hammering what one person pays for.
@@ -102,7 +105,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (wait > 0) {
       return new Response(JSON.stringify({ error: "TooMany", message: "That's a lot in a row. Try again in a moment." }), {
         status: 429,
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Retry-After": String(Math.ceil(wait / 1000)) },
+        headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", "Retry-After": String(Math.ceil(wait / 1000)) },
       });
     }
   }
@@ -112,6 +115,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (context.url.pathname.startsWith("/api/")) {
     try {
       response.headers.set("Cache-Control", "no-store");
+      for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
     } catch {
       // Redirect responses have immutable headers; nothing to cache there.
     }
