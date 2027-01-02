@@ -4,6 +4,20 @@ export const FEEDBACK_KINDS = ['idea', 'problem', 'kind_words', 'other'] as cons
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 export const MAX_MESSAGE = 2000;
 
+/**
+ * Sibling projects (unemployed's guide, and every self-hosted copy of it on its
+ * own address) send feedback here too, with a page like "/unemployed/jobs".
+ * Any origin may post because anyone may post: nothing can be read back, and
+ * cookies are never accepted cross-origin, so a message from elsewhere is
+ * always anonymous.
+ */
+export const FEEDBACK_CORS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+
 export interface Feedback {
   kind: FeedbackKind;
   message: string;

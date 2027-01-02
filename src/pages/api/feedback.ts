@@ -1,15 +1,19 @@
 import type { APIRoute } from "astro";
 import { createServerAuth } from "../../lib/auth/simple-multi-user";
-import { parseFeedback, webhookText } from "../../lib/feedback";
+import { FEEDBACK_CORS, parseFeedback, webhookText } from "../../lib/feedback";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+/** Browsers ask first when another site posts here. */
+export const OPTIONS: APIRoute = () => new Response(null, { status: 204, headers: FEEDBACK_CORS });
 
 /**
  * POST /api/feedback: anyone can send feedback, signed in or not. Stored in
  * the feedback table (write-only from here) and, if FEEDBACK_WEBHOOK_URL is
  * set, posted to a Discord or Slack channel so it actually gets read.
- * Rate limited in middleware (src/lib/net/rate-limit.ts).
+ * Rate limited in middleware (src/lib/net/rate-limit.ts), which also adds the
+ * headers that let sibling projects post here (FEEDBACK_CORS).
  */
 export const POST: APIRoute = async ({ request, cookies }) => {
   const parsed = parseFeedback(await request.json().catch(() => null));
