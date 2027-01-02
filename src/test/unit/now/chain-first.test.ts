@@ -35,6 +35,12 @@ describe('getting ready comes before free time', () => {
     expect(r.suggestions.length).toBeGreaterThan(0);
   });
 
+  it('a step nobody ticked doesn\'t hide suggestions all day', () => {
+    const steps = chain(['bathroom']);
+    expect(look({ steps }).suggestions).toEqual([]);
+    expect(look({ now: at(13), steps }).suggestions.length).toBeGreaterThan(0);
+  });
+
   it('stuck still gets one small thing', () => {
     expect(look({ stuck: true }).suggestions.length).toBeGreaterThan(0);
   });

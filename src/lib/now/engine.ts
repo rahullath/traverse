@@ -263,9 +263,11 @@ export function whatNow(input: NowInput): NowResult {
     return ready.find(s => s.tier !== 'optional') ?? ready[0] ?? null;
   })();
   const startWith = startStep ? { step: view(startStep), started: ownTouched } : null;
-  // Until it's done, other ideas are noise. Once the user has said it's partly
-  // done, or that they're stuck, they're let back in.
-  const chainFirst = !!startWith && !input.stuck && !input.chainAnswered;
+  // Until it's done, other ideas are noise. But only in the first hours after
+  // waking: a step that was never ticked must not hide them all day. Saying
+  // it's partly done, or being stuck, lets them back in too.
+  const fresh = !!dayStart && minutesBetween(dayStart, now) < CHAIN_FRESH_MINUTES;
+  const chainFirst = !!startWith && fresh && !input.stuck && !input.chainAnswered;
   // Only once the chain is out of the way (it covers the body already).
   const canAskReset = (room: number) =>
     !beforeWake && !input.stuck && !input.reset && !ownOpen && room >= RESET_ROOM;
@@ -284,7 +286,7 @@ export function whatNow(input: NowInput): NowResult {
           basicsDone: input.basicsDone,
           dayKind: input.dayKind,
           notForMe: input.notForMe,
-          inChain: coveredByChain(own, !!dayStart && minutesBetween(dayStart, now) < CHAIN_FRESH_MINUTES),
+          inChain: coveredByChain(own, fresh),
         });
   const day = { chainDone, beforeWake, askChain, startWith };
 

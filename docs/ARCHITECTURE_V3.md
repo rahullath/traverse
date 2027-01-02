@@ -95,7 +95,8 @@ the laundry. A few light properties, asked once a week:
 - **Free time is never filled.** `slackMinutes` is reported, and once the chain is
   out of the way the UI says "Free for 2 h 29 min".
 - **Getting ready comes first.** While the chain is open (`startWith`), the UI leads with its first
-  step instead of the free time, and nothing else is suggested. Steps marked "if there's time",
+  step instead of the free time, and nothing else is suggested for
+  the first three hours after waking. Steps marked "if there's time",
   rest days and the hours before waking don't hold anything up.
 - **Shortfall is a choice.** `suggestedDrops` lists only optional steps, largest first, until the
   gap is covered. Essentials are listed as `locked`. The keystone is never suggested. Nothing is
