@@ -4,26 +4,22 @@
 // address; without it we use whatever origin served the request, so a new
 // domain works the moment it's attached in Vercel.
 
+// Earlier addresses of this deployment that still answer. Pages opened there
+// share, and tell search engines, the real home. Sign-in is the exception: in
+// the browser siteOrigin() stays on the address the person is using. A fork
+// never matches.
+const RETIRED_HOSTS: Record<string, string> = { "dysfunction.vercel.app": "https://traverse.weltschmerz.app" };
+
 export function siteOrigin(requestUrl?: URL): string {
   const pinned = (import.meta.env.PUBLIC_SITE_URL as string | undefined)?.trim();
   if (pinned) return pinned.replace(/\/+$/, "");
-  if (requestUrl) return requestUrl.origin;
+  if (requestUrl) return RETIRED_HOSTS[requestUrl.hostname] ?? requestUrl.origin;
   if (typeof window !== "undefined") return window.location.origin;
   return "http://localhost:4321";
 }
 
 export function siteUrl(path: string, requestUrl?: URL): string {
   return `${siteOrigin(requestUrl)}${path.startsWith("/") ? path : `/${path}`}`;
-}
-
-// Earlier addresses of this deployment that still answer. Search engines are
-// told the real home, so the two copies don't compete. A fork never matches.
-const RETIRED_HOSTS: Record<string, string> = { "dysfunction.vercel.app": "https://traverse.weltschmerz.app" };
-
-/** The address search engines should keep for a page. */
-export function canonicalUrl(path: string, requestUrl?: URL): string {
-  const moved = requestUrl && !import.meta.env.PUBLIC_SITE_URL ? RETIRED_HOSTS[requestUrl.hostname] : undefined;
-  return moved ? `${moved}${path.startsWith("/") ? path : `/${path}`}` : siteUrl(path, requestUrl);
 }
 
 /** Public pages worth indexing. */
