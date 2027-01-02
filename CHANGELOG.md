@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.0](https://github.com/rahullath/traverse/compare/v1.5.1...v1.6.0) (2027-01-02)
+
+
+### New
+
+* accept feedback from unemployed ([2d95201](https://github.com/rahullath/traverse/commit/2d95201f51a95c181699b16272c2e3d3925ef215))
+* finish something first, and one wake time everywhere ([#47](https://github.com/rahullath/traverse/issues/47)) ([627527a](https://github.com/rahullath/traverse/commit/627527ac349bdceba0cb3d6137f602e3295d6200))
+* on my way, and a calmer screen when running late ([#50](https://github.com/rahullath/traverse/issues/50)) ([caa4eae](https://github.com/rahullath/traverse/commit/caa4eae6fd99ce1a9e46a085e5903ae09c365d9c))
+
 ## [1.5.1](https://github.com/rahullath/traverse/compare/v1.5.0...v1.5.1) (2027-01-02)
 
 
