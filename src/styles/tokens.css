@@ -538,6 +538,8 @@
 }
 .tv-banner__title { font-weight: 500; }
 .tv-banner__sub { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 12px; }
+.tv-banner__key { white-space: nowrap; font-family: var(--sans); font-style: normal; font-weight: 500; color: var(--ink); }
+.tv-banner__icon { display: inline-block; vertical-align: -4px; }
 .tv-banner__action {
   font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--accent); background: none; border: 0; cursor: default; white-space: nowrap;
