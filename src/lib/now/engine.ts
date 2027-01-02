@@ -119,7 +119,8 @@ function anchorView(anchor: Anchor, prep: Step[]): AnchorView {
 
 function lateView(now: Date, anchor: Anchor, steps: Step[]): LateView {
   const leaving = sum(steps.filter(s => s.anchorId === anchor.id && isOpen(s)));
-  const arriveAt = addMinutes(now, leaving + anchor.travelMinutes);
+  // To the next whole minute, so the time and "12 min in" always agree.
+  const arriveAt = new Date(Math.ceil(addMinutes(now, leaving + anchor.travelMinutes).getTime() / MIN) * MIN);
   const minutesLate = Math.max(0, Math.ceil(minutesBetween(anchor.start, arriveAt)));
   return {
     anchorId: anchor.id,

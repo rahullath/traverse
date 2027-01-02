@@ -40,6 +40,8 @@ interface TodayDoc {
   restUntil?: string;
   /** "Finishing something first": the time the user picked, and the step after it. */
   finish?: { by: string; step: string };
+  /** "On my way": which anchor, and when they left. */
+  away?: { anchor: string; at: string };
 }
 
 const INTENTIONS_KEY = 'traverse.intentions';
@@ -142,6 +144,7 @@ export function loadToday(now = new Date()): {
   basicsDone: Record<string, Date>;
   restUntil?: Date;
   finish?: { by: Date; step: string };
+  away?: { anchor: string; at: Date };
   upAt?: Date;
   stuck?: { at: Date; step: number };
   ended: boolean;
@@ -156,6 +159,7 @@ export function loadToday(now = new Date()): {
     basicsDone: Object.fromEntries(Object.entries(doc.basics ?? {}).map(([k, v]) => [k, new Date(v)])),
     restUntil: doc.restUntil ? new Date(doc.restUntil) : undefined,
     finish: doc.finish ? { by: new Date(doc.finish.by), step: doc.finish.step } : undefined,
+    away: doc.away ? { anchor: doc.away.anchor, at: new Date(doc.away.at) } : undefined,
     upAt: doc.upAt ? new Date(doc.upAt) : undefined,
     ended: doc.ended === true,
     stuck: doc.stuck ? { at: new Date(doc.stuck.at), step: doc.stuck.step } : undefined,
@@ -207,6 +211,11 @@ export function saveRest(until: Date | null, now = new Date()) {
 /** Finishing something first, until a time the user picked (null: ready now). */
 export function saveFinish(finish: { by: Date; step: string } | null, now = new Date()) {
   write(TODAY_KEY, { ...todayDoc(now), finish: finish ? { by: finish.by.toISOString(), step: finish.step } : undefined });
+}
+
+/** The user has left for an anchor (null: not left yet after all). */
+export function saveAway(away: { anchor: string; at: Date } | null, now = new Date()) {
+  write(TODAY_KEY, { ...todayDoc(now), away: away ? { anchor: away.anchor, at: away.at.toISOString() } : undefined });
 }
 
 export function saveReset(answer: ResetAnswer, now = new Date()) {

@@ -150,6 +150,57 @@ describe("TodayPage actions", () => {
     expect(skipped[0].body.status).toBe("skipped");
   });
 
+  describe("on my way", () => {
+    const withTravel = (start: number, travel: number) => {
+      mirror = mirrorFor(start);
+      (mirror.time_blocks[3].metadata as any).timing_signals = { travel_duration_minutes: travel };
+    };
+    const h1 = async () => (await screen.findByRole("region", { name: "what now" })).querySelector("h1")!.textContent;
+
+    it("running late: one button says you left, and the screen goes quiet", async () => {
+      withTravel(19, 30);
+      mirror.time_blocks.slice(0, 3).forEach((b) => { b.status = "completed"; });
+      const { unmount } = render(<TodayPage voice="plain" />);
+      const before = (await screen.findByRole("group", { name: "going late" })).textContent!.match(/\d\d:\d\d/)![0];
+      fireEvent.click(screen.getByText("On my way"));
+      expect(await h1()).toBe("On your way.");
+      // The same arrival time as before the tap (a minute may tick over in between).
+      const after = screen.getByText(/You’ll get there around/).textContent!.match(/\d\d:\d\d/)![0];
+      const min = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+      expect((min(after) - min(before) + 1440) % 1440).toBeLessThanOrEqual(1);
+      expect(screen.getByText("a message you can send")).toBeTruthy();
+      for (const gone of [/Shrink or skip/, /Not going today/, /this week/, /Can’t get going/, /What can I skip/]) expect(screen.queryByText(gone)).toBeNull();
+
+      // Still on the way after a reload; and a wrong tap can be undone.
+      unmount();
+      render(<TodayPage voice="plain" />);
+      await waitFor(async () => expect(await h1()).toBe("On your way."));
+      fireEvent.click(screen.getByText("not left yet"));
+      expect(await screen.findByText("On my way")).toBeTruthy();
+      expect(calls.filter((c) => c.url.includes("/complete"))).toHaveLength(0);
+    });
+
+    it("nothing left to cut: doesn't offer to cut it, and the time agrees with the minutes", async () => {
+      withTravel(19, 30);
+      mirror.time_blocks.slice(0, 3).forEach((b) => { b.status = "completed"; });
+      render(<TodayPage voice="plain" />);
+      const note = await screen.findByRole("group", { name: "going late" });
+      expect(screen.queryByText(/Shrink or skip/)).toBeNull();
+      const [, hh, mm, late] = note.textContent!.match(/around (\d\d):(\d\d), (\d+) min in/)!;
+      const start = new Date(mirror.time_blocks[3].startTime);
+      const shown = Number(hh) * 60 + Number(mm) - (start.getHours() * 60 + start.getMinutes());
+      expect(Math.abs(((shown + 1440) % 1440) - Number(late))).toBeLessThanOrEqual(1);
+    });
+
+    it("\"go as I am\" from choosing what to skip does the same", async () => {
+      withTravel(45, 20);
+      render(<TodayPage voice="plain" />);
+      fireEvent.click(await screen.findByText(/(Choose what to|Shrink or) skip/));
+      fireEvent.click(screen.getByText("Go as I am"));
+      expect(await h1()).toBe("On your way.");
+    });
+  });
+
   it("'not going today' sends the anchor's activityId to triage", async () => {
     render(<TodayPage voice="plain" />);
     fireEvent.click(await screen.findByText("Choose what to skip →"));

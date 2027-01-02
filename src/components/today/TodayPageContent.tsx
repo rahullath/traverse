@@ -38,6 +38,7 @@ import {
   saveReset,
   saveRest,
   saveFinish,
+  saveAway,
   loadNotForMe,
   saveNotForMe,
   type NotForMe,
@@ -54,7 +55,7 @@ import {
 } from '@/lib/now';
 import { currentPlanWake } from '@/lib/rhythm';
 import type { RoutineStep } from '@/lib/chains/routine';
-import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, OpenTomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
+import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, OpenTomorrowCard, OnWayCard, arrival, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
 import { nightKey } from '@/lib/now/evening';
 import { EveningCard } from './EveningCard';
 import { WithSomeone } from './WithSomeone';
@@ -225,6 +226,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [upAt, setUpAt] = useState<Date | undefined>(undefined);
   // Basics never to suggest (device only).
   const [notForMe, setNotForMe] = useState<NotForMe[]>([]);
+  // "On my way": the anchor they left for, and when.
+  const [away, setAway] = useState<{ anchor: string; at: Date } | undefined>(undefined);
   // "Finishing something first": until when, and what comes after.
   const [finish, setFinish] = useState<{ by: Date; step: string } | undefined>(undefined);
   // "Leave it for now": no suggestions until then.
@@ -301,6 +304,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setUpAt(today.upAt);
     setRestUntil(today.restUntil);
     setFinish(today.finish);
+    setAway(today.away);
     setNotForMe(loadNotForMe());
     setStuck(today.stuck ?? null);
     setPlace(loadPlace());
@@ -594,6 +598,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     // "Already done": the getting-ready part counts as done today. Leaving
     // steps (the exit gate) still belong to their anchor.
     if (chainAnswer === 'done') steps = steps.map(s => (s.anchorId || s.done || s.skipped ? s : { ...s, done: true }));
+    // Out of the door: getting ready is over, and so is the check at the door.
+    if (away) steps = steps.map(s => (s.done || s.skipped || (s.anchorId && s.anchorId !== away.anchor) ? s : { ...s, done: true }));
     // A chosen intention becomes a soft anchor on an otherwise open day, so
     // the chain has something to point at.
     const hasRealAnchorAhead = anchors.some(a => a.end > clock);
@@ -611,7 +617,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       chainAnswered: chainAnswer === 'some', reset, basicsDone,
       dayKind: dayKind ?? undefined, notForMe: notForMe.map(s => s.id),
     });
-  }, [mode, data, todayBlocks, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind, notForMe]);
+  }, [mode, data, todayBlocks, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind, notForMe, away]);
 
   const onSaveIntention = (i: StoredIntention) => { saveIntention(i); setIntentions(loadIntentions()); };
   const onRemoveIntention = (id: string) => { removeIntention(id); setIntentions(loadIntentions()); };
@@ -697,6 +703,13 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     onSmall(smallIds);
     for (const id of ids) await handleSkip(id);
   };
+  const onAway = (anchorId: string | null) => {
+    const next = anchorId ? { anchor: anchorId, at: new Date() } : null;
+    saveAway(next);
+    setAway(next ?? undefined);
+    setClock(new Date());
+    setMode(m => (m === 'skip' ? (data ? 'timeline' : 'no-plan') : m));
+  };
   // The anchor started and the user is there: its leaving steps are done.
   const onThere = (anchorId: string) => {
     const { steps } = inputFromTimeBlocks(data?.time_blocks ?? [], { keystone: data?.keystone });
@@ -715,6 +728,11 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   // Past bedtime, sleep comes before anything on the evening list.
   const eveningLate = !!night && !['later', 'wind-down', 'still-enough'].includes(night.n.phase);
 
+  // On the way (or there early): that's the whole screen.
+  const onWay = now?.anchor && away?.anchor === now.anchor.id &&
+    (now.phase === 'toward-anchor' || clock < arrival(now.anchor, away.at))
+    ? { anchor: now.anchor, at: away.at } : null;
+
   const v = voice;
   const showNow = !!now && (mode === 'timeline' || mode === 'no-plan');
   // "I'm up": before the wake time, or on a morning where nothing is marked yet.
@@ -724,7 +742,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const showUp = !!now && !upAt && now.phase !== 'at-anchor' &&
     (now.beforeWake || (clock.getHours() < 12 && !anythingMarked));
   // Offered whenever there's free time and nothing urgent.
-  const canGetStuck = !!now && !now.beforeWake && now.phase !== 'at-anchor' && !now.shortfall &&
+  const canGetStuck = !!now && !onWay && !now.beforeWake && now.phase !== 'at-anchor' && !now.shortfall &&
     (now.phase === 'open' || (now.slackMinutes ?? 0) > 20);
   // Said once, and only when there's something worth keeping.
   const showGuest = guest && !guestNoted && online && queuedCount === 0 && (!!routine?.length || !!data?.time_blocks?.length);
@@ -824,7 +842,13 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 
       {!ended && showNow && now && !(stuck && stuck.step < UNSTICK_STEPS.length) && (
         <>
-          {!stuck && (
+          {!stuck && onWay && (
+            <>
+              <OnWayCard anchor={onWay.anchor} at={onWay.at} now={clock} timeFormat={timeFormat} onBack={() => onAway(null)} />
+              <MedsNote doses={medsDue} onTaken={onTaken} />
+            </>
+          )}
+          {!stuck && !onWay && (
             <>
               <NowCard
                 result={now}
@@ -841,12 +865,13 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
                 onUp={showUp ? onUp : undefined}
                 finish={finish}
                 onFinish={onFinish}
+                onAway={onAway}
               />
               <WeatherNote text={weatherText} />
               <MedsNote doses={medsDue} onTaken={onTaken} />
             </>
           )}
-          <NextThing
+          {(!onWay || stuck) && <NextThing
             result={now}
             onReset={onReset}
             onDoneBasic={onDoneBasic}
@@ -860,7 +885,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
             onDoing={onDoing}
             onDoneChosen={onDoneChosen}
             onClearChosen={onClearChosen}
-          />
+          />}
           {stuck ? (
             <div className="tv-actions">
               <button className="tv-close" onClick={() => setStuckStep(null)}>back to today</button>
@@ -873,7 +898,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
             </div>
           )}
           {(stuck || (canGetStuck && !now.askChain)) && <WithSomeone />}
-          {!stuck && (
+          {!stuck && !onWay && !now.late && (
             <IntentionsEditor
               intentions={intentions}
               onSave={onSaveIntention}
@@ -910,6 +935,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
           timeFormat={timeFormat}
           onSkip={handleSkipMany}
           onNotGoing={handleNotGoing}
+          onAway={now.anchor && now.anchor.travelMinutes > 0 ? () => onAway(now.anchor!.id) : undefined}
           onClose={() => setMode('timeline')}
         />
       )}
