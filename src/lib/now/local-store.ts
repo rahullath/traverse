@@ -36,6 +36,8 @@ interface TodayDoc {
   reset?: ResetAnswer;
   /** Basics done today: suggestion id → when. */
   basics?: Record<string, string>;
+  /** "Leave it for now": no suggestions until then. */
+  restUntil?: string;
 }
 
 const INTENTIONS_KEY = 'traverse.intentions';
@@ -119,6 +121,7 @@ export function loadToday(now = new Date()): {
   chain?: 'done' | 'some';
   reset?: ResetAnswer;
   basicsDone: Record<string, Date>;
+  restUntil?: Date;
   upAt?: Date;
   stuck?: { at: Date; step: number };
   ended: boolean;
@@ -131,6 +134,7 @@ export function loadToday(now = new Date()): {
     chain: doc.chain,
     reset: doc.reset,
     basicsDone: Object.fromEntries(Object.entries(doc.basics ?? {}).map(([k, v]) => [k, new Date(v)])),
+    restUntil: doc.restUntil ? new Date(doc.restUntil) : undefined,
     upAt: doc.upAt ? new Date(doc.upAt) : undefined,
     ended: doc.ended === true,
     stuck: doc.stuck ? { at: new Date(doc.stuck.at), step: doc.stuck.step } : undefined,
@@ -172,6 +176,11 @@ export function saveChainAnswer(answer: 'done' | 'some', now = new Date()) {
 export function markBasic(id: string, at = new Date(), now = at) {
   const doc = todayDoc(now);
   write(TODAY_KEY, { ...doc, basics: { ...(doc.basics ?? {}), [id]: at.toISOString() } });
+}
+
+/** Keep suggestions away until then (null: bring them back). */
+export function saveRest(until: Date | null, now = new Date()) {
+  write(TODAY_KEY, { ...todayDoc(now), restUntil: until ? until.toISOString() : undefined });
 }
 
 export function saveReset(answer: ResetAnswer, now = new Date()) {

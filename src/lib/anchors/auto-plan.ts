@@ -8,6 +8,8 @@ export interface UsualDay {
   kind: DayKind;
   /** A plan now exists for the day (it was made just now). */
   planned: boolean;
+  /** Something usual is on that day, but planning it didn't work. */
+  failed?: true;
 }
 
 interface Options {
@@ -73,8 +75,8 @@ export async function planFromUsualWeek({ date, wake, sleep, now = new Date(), f
         })),
       }),
     });
-    return { kind, planned: res.ok };
+    return res.ok ? { kind, planned: true } : { kind, planned: false, failed: true };
   } catch {
-    return { kind, planned: false };
+    return { kind, planned: false, failed: true };
   }
 }

@@ -36,6 +36,8 @@ import {
   withSmall,
   saveChainAnswer,
   saveReset,
+  saveRest,
+  REST_MINUTES,
   markBasic,
   tonight,
   sleepHours,
@@ -47,7 +49,7 @@ import {
   type Suggestion,
 } from '@/lib/now';
 import type { RoutineStep } from '@/lib/chains/routine';
-import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
+import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, OpenTomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
 import { nightKey } from '@/lib/now/evening';
 import { EveningCard } from './EveningCard';
 import { WithSomeone } from './WithSomeone';
@@ -205,6 +207,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   // The user's own chain, used on days with no generated plan.
   const [chain, setChain] = useState<Chain | null>(null);
   const routine = chain?.steps ?? null;
+  const firstOfChain = routine?.[0]?.name;
   // Goes up each time the page is looked at again: the chain may have been edited.
   const [looks, setLooks] = useState(0);
   const [marks, setMarks] = useState<{ done: string[]; skipped: string[] }>({ done: [], skipped: [] });
@@ -215,6 +218,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [reset, setReset] = useState<ResetAnswer | undefined>(undefined);
   const [basicsDone, setBasicsDone] = useState<Record<string, Date>>({});
   const [upAt, setUpAt] = useState<Date | undefined>(undefined);
+  // "Leave it for now": no suggestions until then.
+  const [restUntil, setRestUntil] = useState<Date | undefined>(undefined);
   const [stuck, setStuck] = useState<{ at: Date; step: number } | null>(null);
   const [place, setPlace] = useState<{ lat: number; lon: number } | null>(null);
   const [forecast, setForecast] = useState<Hour[]>([]);
@@ -224,6 +229,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   // Tomorrow's plan, if one is made: undefined = not asked yet, null = none.
   const [tomorrow, setTomorrow] = useState<TimeBlock[] | null | undefined>(undefined);
   // The wake time set when tomorrow was planned, if it was.
+  // Nothing planned or usual tomorrow (and we know that): the kind of day it is.
+  const [openTomorrow, setOpenTomorrow] = useState<DayKind | null>(null);
   const [tomorrowWake, setTomorrowWake] = useState<Date | null>(null);
 
   const [onIOS, setOnIOS] = useState(false);
@@ -283,6 +290,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setReset(today.reset);
     setBasicsDone(today.basicsDone);
     setUpAt(today.upAt);
+    setRestUntil(today.restUntil);
     setStuck(today.stuck ?? null);
     setPlace(loadPlace());
     setEnded(today.ended);
@@ -443,6 +451,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       .then(async r => {
         if (r.status !== 404) return r;
         const usual = await planFromUsualWeek({ date, wake: wakeDefault, sleep: sleepDefault, now: new Date() });
+        if (usual && !usual.planned && !usual.failed) setOpenTomorrow(usual.kind);
         return usual?.planned ? mirror() : r;
       })
       .then(r => (r.ok ? r.json() : null))
@@ -599,6 +608,12 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     saveChainAnswer(a);
     setChainAnswer(a);
   };
+  const onRest = (rest: boolean) => {
+    const until = rest ? new Date(Date.now() + REST_MINUTES * 60_000) : null;
+    saveRest(until);
+    setRestUntil(until ?? undefined);
+    if (rest) setStuckStep(null);
+  };
   const onReset = (a: ResetAnswer) => { saveReset(a); setReset(a); };
   const onDoneBasic = (id: string) => {
     const at = new Date();
@@ -742,6 +757,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
           {night && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
           {night && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
           {tomorrow && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
+          {tomorrow === null && openTomorrow && <OpenTomorrowCard kind={openTomorrow} firstStep={firstOfChain} planLink={false} />}
           {tomorrow === null && (
             <div className="tv-actions">
               <Button variant="quiet" hint="→" onClick={() => { window.location.href = '/plan'; }}>Plan tomorrow</Button>
@@ -804,6 +820,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
             result={now}
             onReset={onReset}
             onDoneBasic={onDoneBasic}
+            resting={!!restUntil && clock < restUntil}
+            onRest={onRest}
             chosen={chosenIntention}
             stuck={!!stuck}
             canAddDaylight={!place && typeof navigator !== 'undefined' && 'geolocation' in navigator}
@@ -838,6 +856,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       {!ended && night && showNow && !stuck && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
       {!ended && night && showNow && !stuck && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
       {!ended && evening && tomorrow && showNow && !stuck && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
+      {!ended && evening && tomorrow === null && openTomorrow && showNow && !stuck && (
+        <OpenTomorrowCard kind={openTomorrow} firstStep={firstOfChain} planLink={mode !== 'no-plan'} />
+      )}
 
       {!ended && mode === 'no-plan' && (
         <div className="tv-actions">
