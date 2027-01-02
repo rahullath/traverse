@@ -5,7 +5,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { Dose } from '@/lib/meds';
-import type { Intention, LateView, NowResult, ResetAnswer, StepView, StoredIntention, Suggestion } from '@/lib/now';
+import type { Intention, LateView, NotForMe, NowResult, ResetAnswer, StepView, StoredIntention, Suggestion } from '@/lib/now';
 import { CHOICES_BEFORE_SMALLER, fmtDuration, UNSTICK_STEPS, inputFromTimeBlocks, fmtHours, type Tonight, type WakeTarget } from '@/lib/now';
 import type { DayKind } from '@/lib/anchors/usual-week';
 import type { TimeBlock } from '@/types/daily-plan';
@@ -272,6 +272,18 @@ export function NowCard({
           </button>
         </>
       );
+    } else if (slack > 20 && result.startWith) {
+      // Getting ready first. Leading with hours of free time makes it easy to
+      // put off until the last minute.
+      const { step, started } = result.startWith;
+      display = started ? <>Next: {step.name}.</> : <>Start with {step.name}.</>;
+      prose = (
+        <>
+          {fmtDuration(step.minutes)}. Once you’re ready, you’re free until{' '}
+          {travel ? <>you leave at <strong>{t(anchor.leaveBy)}</strong></> : <>{anchor.title} at <strong>{t(anchor.start)}</strong></>}.
+          {' '}<span className="tv-ui-s">Starting by {t(anchor.startBy)} still works.</span>
+        </>
+      );
     } else if (slack > 20) {
       display = <><em>Free</em> for {fmtDuration(slack)}.</>;
       prose = (
@@ -298,6 +310,10 @@ export function NowCard({
     prose = result.suggestions.length
       ? <>Nothing’s fixed today. If you want the day to move, here’s one thing.</>
       : <>Nothing’s fixed today, and the day’s nearly done. Winding down counts.</>;
+  } else if (result.startWith && !result.suggestions.length) {
+    label = 'open day';
+    display = keystone ? <>Nothing fixed today. <em>{keystone.name} first?</em></> : <>Nothing fixed today.</>;
+    prose = <>No rush. Once you’re ready, the day is yours.</>;
   } else {
     label = 'open day';
     display = keystone ? <>Nothing fixed today. <em>{keystone.name} first?</em></> : <>Nothing fixed today.</>;
@@ -544,7 +560,10 @@ export function NextThing({
   onDoneBasic,
   resting = false,
   onRest,
+  onNotForMe,
 }: {
+  /** Never suggest this one again. */
+  onNotForMe?: (s: Suggestion) => void;
   /** "Leave it for now" was tapped within the hour. */
   resting?: boolean;
   /** Keep suggestions away for a while (true), or bring them back. */
@@ -681,9 +700,10 @@ export function NextThing({
         </button>
       </div>
       {!current.intentionId && onDoneBasic && (
-        <button className="tv-close" style={{ alignSelf: 'flex-start' }} onClick={() => { onDoneBasic(current.id); setIndex(0); }}>
-          already did it
-        </button>
+        <div className="tv-now-inline">
+          <button className="tv-close" onClick={() => { onDoneBasic(current.id); setIndex(0); }}>already did it</button>
+          {onNotForMe && <button className="tv-close" onClick={() => onNotForMe(current)}>not for me</button>}
+        </div>
       )}
       <p className="tv-ui-s" style={{ margin: 0 }}>
         or nothing. free time is allowed to stay free.
@@ -816,7 +836,12 @@ export function IntentionsEditor({
   onSave,
   onRemove,
   startOpen = false,
+  hidden = [],
+  onBringBack,
 }: {
+  /** Suggestions the user said are not for them. */
+  hidden?: NotForMe[];
+  onBringBack?: (s: NotForMe) => void;
   intentions: Intention[];
   onSave: (i: StoredIntention) => void;
   onRemove: (id: string) => void;
@@ -912,6 +937,15 @@ export function IntentionsEditor({
           <span>Add something</span><span className="tv-btn__hint">+</span>
         </button>
       )}
+      {onBringBack && hidden.map(s => (
+        <div key={s.id} className="tv-setting">
+          <div className="tv-setting__label">
+            <span className="tv-setting__name">{s.title}</span>
+            <span className="tv-setting__hint">not for you · never suggested</span>
+          </div>
+          <button className="tv-close" onClick={() => onBringBack(s)} aria-label={`bring back: ${s.title}`}>bring back</button>
+        </div>
+      ))}
     </details>
   );
 }

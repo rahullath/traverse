@@ -37,6 +37,9 @@ import {
   saveChainAnswer,
   saveReset,
   saveRest,
+  loadNotForMe,
+  saveNotForMe,
+  type NotForMe,
   REST_MINUTES,
   markBasic,
   tonight,
@@ -218,6 +221,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [reset, setReset] = useState<ResetAnswer | undefined>(undefined);
   const [basicsDone, setBasicsDone] = useState<Record<string, Date>>({});
   const [upAt, setUpAt] = useState<Date | undefined>(undefined);
+  // Basics never to suggest (device only).
+  const [notForMe, setNotForMe] = useState<NotForMe[]>([]);
   // "Leave it for now": no suggestions until then.
   const [restUntil, setRestUntil] = useState<Date | undefined>(undefined);
   const [stuck, setStuck] = useState<{ at: Date; step: number } | null>(null);
@@ -291,6 +296,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setBasicsDone(today.basicsDone);
     setUpAt(today.upAt);
     setRestUntil(today.restUntil);
+    setNotForMe(loadNotForMe());
     setStuck(today.stuck ?? null);
     setPlace(loadPlace());
     setEnded(today.ended);
@@ -589,9 +595,9 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       now: clock, anchors, steps, intentions,
       wakeAt, dayEnd, upAt, stuck: !!stuck, daylightEnd, badOut,
       chainAnswered: chainAnswer === 'some', reset, basicsDone,
-      dayKind: dayKind ?? undefined,
+      dayKind: dayKind ?? undefined, notForMe: notForMe.map(s => s.id),
     });
-  }, [mode, data, todayBlocks, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind]);
+  }, [mode, data, todayBlocks, clock, intentions, chosen, chosenIntention, routine, marks, small, chainAnswer, reset, basicsDone, wakeDefault, sleepDefault, upAt, stuck, place, badOut, dayKind, notForMe]);
 
   const onSaveIntention = (i: StoredIntention) => { saveIntention(i); setIntentions(loadIntentions()); };
   const onRemoveIntention = (id: string) => { removeIntention(id); setIntentions(loadIntentions()); };
@@ -614,6 +620,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setRestUntil(until ?? undefined);
     if (rest) setStuckStep(null);
   };
+  const onNotForMe = (s: NotForMe, hide: boolean) => { saveNotForMe(s, hide); setNotForMe(loadNotForMe()); };
   const onReset = (a: ResetAnswer) => { saveReset(a); setReset(a); };
   const onDoneBasic = (id: string) => {
     const at = new Date();
@@ -822,6 +829,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
             onDoneBasic={onDoneBasic}
             resting={!!restUntil && clock < restUntil}
             onRest={onRest}
+            onNotForMe={s => onNotForMe(s, true)}
             chosen={chosenIntention}
             stuck={!!stuck}
             canAddDaylight={!place && typeof navigator !== 'undefined' && 'geolocation' in navigator}
@@ -847,6 +855,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
               intentions={intentions}
               onSave={onSaveIntention}
               onRemove={onRemoveIntention}
+              hidden={notForMe}
+              onBringBack={s => onNotForMe(s, false)}
               startOpen={mode === 'no-plan' && intentions.length === 0}
             />
           )}

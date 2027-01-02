@@ -1,6 +1,7 @@
 ---
 // Landing. Static, paper-and-ink, same voice as the app. No waitlist:
-// traverse is free, so the door is just "start".
+// traverse is free, so the door is just "start". It asks for the guest form;
+// where guest accounts are off, the sign-in page simply shows sign-in.
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
 import { siteUrl, sourceUrl } from '../lib/site';
@@ -106,7 +107,7 @@ const ld = JSON.stringify({
       </section>
 
       <div class="tv-actions">
-        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login?guest=1'}>
           <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">free · open source · nothing locked</span>
         </a>
         <a class="tv-btn tv-btn--ghost" href="/clinical">

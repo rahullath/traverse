@@ -110,10 +110,11 @@ describe('free time is for living too', () => {
   const ids = (now: Date, extra: Partial<Parameters<typeof whatNow>[0]> = {}) =>
     whatNow({ now, anchors: [], steps: [], reset: { space: 'fine', body: 'fresh' }, dayEnd: day(23, 30), ...extra }).suggestions.map(s => s.id);
 
-  it('an afternoon with light left: a park and a friend are offered', () => {
+  it('an afternoon with light left: a park is offered, a friend waits for the evening', () => {
     const r = ids(day(14), { daylightEnd: day(16, 30) });
     expect(r).toContain('basic:park');
-    expect(r).toContain('basic:friend');
+    expect(r).not.toContain('basic:friend');
+    expect(ids(day(19, 30))).toContain('basic:friend');
   });
 
   it('no park once the light is going', () => {
