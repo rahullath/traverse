@@ -7,7 +7,7 @@ import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
 import StartButton from '../components/site/StartButton.astro';
 import AppScreens from '../components/site/AppScreens.astro';
-import { canonicalUrl } from '../lib/site';
+import { siteUrl } from '../lib/site';
 import { createServerClient } from '../lib/supabase/server';
 
 const supabase = createServerClient(Astro.cookies);
@@ -18,7 +18,7 @@ const PUBLISHED = '2027-01-01';
 
 const apps = [
   {
-    id: 'traverse', name: 'traverse', url: canonicalUrl('/', Astro.url), best: 'Getting started and out of the door on a hard day',
+    id: 'traverse', name: 'traverse', url: siteUrl('/', Astro.url), best: 'Getting started and out of the door on a hard day',
     streaks: 'None', cost: 'Free, nothing locked', on: 'Any browser, phone or computer',
     heading: 'traverse: best for getting started on a hard day',
     what: 'This one is ours. You name what’s fixed today, like a class or a shift. It works backwards and shows the next few steps, when to start and when to leave. Each step can be done, made smaller or skipped.',
@@ -106,7 +106,7 @@ const faqs = [
 
 const title = 'Best planner apps without streaks for ADHD and depression';
 const description = '8 planner apps compared for ADHD, depression, autism and burnout: which use streaks, what they cost, and which to pick when starting is the hard part.';
-const here = canonicalUrl(Astro.url.pathname, Astro.url);
+const here = siteUrl(Astro.url.pathname, Astro.url);
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
