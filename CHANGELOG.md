@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/rahullath/traverse/compare/v1.4.2...v1.5.0) (2027-01-02)
+
+
+### New
+
+* getting ready comes before free time, and suggestions fit you better ([#44](https://github.com/rahullath/traverse/issues/44)) ([6fe6633](https://github.com/rahullath/traverse/commit/6fe663368fd3f8ea8f97330104e23155538c7b8f))
+* suggestions stop going in circles, and tomorrow shows even with nothing fixed ([#43](https://github.com/rahullath/traverse/issues/43)) ([4c8b37b](https://github.com/rahullath/traverse/commit/4c8b37bb5f8064acb46e7d30cc2b210c16bad7ce))
+
+
+### Fixed
+
+* sharing always gives traverse's real address ([#41](https://github.com/rahullath/traverse/issues/41)) ([2475775](https://github.com/rahullath/traverse/commit/24757755549b9e493c9fb84340e6ac9851ab37ec))
+
 ## [1.4.2](https://github.com/rahullath/traverse/compare/v1.4.1...v1.4.2) (2027-01-01)
 
 
