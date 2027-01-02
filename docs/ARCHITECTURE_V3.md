@@ -92,7 +92,11 @@ the laundry. A few light properties, asked once a week:
 
 **Rules:**
 
-- **Free time is never filled.** `slackMinutes` is reported, and the UI says "Free for 2 h 29 min".
+- **Free time is never filled.** `slackMinutes` is reported, and once the chain is
+  out of the way the UI says "Free for 2 h 29 min".
+- **Getting ready comes first.** While the chain is open (`startWith`), the UI leads with its first
+  step instead of the free time, and nothing else is suggested. Steps marked "if there's time",
+  rest days and the hours before waking don't hold anything up.
 - **Shortfall is a choice.** `suggestedDrops` lists only optional steps, largest first, until the
   gap is covered. Essentials are listed as `locked`. The keystone is never suggested. Nothing is
   removed without a tick.
@@ -135,7 +139,7 @@ Nothing here is sent to the server. Cross-device sync, if people ask for it, sho
 primitives and paper-and-ink tokens. Top to bottom:
 
 1. **Energy tap** (optional, forgotten tomorrow)
-2. **Now card**: label (`next · Lecture · 16:34`), one display line ("Free for 2 h 29 min." /
+2. **Now card**: label (`next · Lecture · 16:34`), one display line ("Start with Shower." / "Free for 2 h 29 min." /
    "Leave by 12:49." / "Nothing fixed today."), one sentence, and the next 1–3 steps with done/skip
 3. **Later**: other anchors, one line each
 4. **Offers** ("room for something?"), or today's pick with *did it* / *not today*

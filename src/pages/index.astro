@@ -4,10 +4,13 @@
 import Layout from '../layouts/Layout.astro';
 import PublicFooter from '../components/site/PublicFooter.astro';
 import { siteUrl, sourceUrl } from '../lib/site';
+import { guestsOnCached } from '../lib/auth/guest';
 import { createServerClient } from '../lib/supabase/server';
 
 const supabase = createServerClient(Astro.cookies);
 const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+// With guest accounts on, Start needs no email.
+const guests = !user && (await guestsOnCached());
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -106,8 +109,8 @@ const ld = JSON.stringify({
       </section>
 
       <div class="tv-actions">
-        <a class="tv-btn tv-btn--primary" href={user ? '/today' : '/login'}>
-          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">free · open source · nothing locked</span>
+        <a class="tv-btn tv-btn--primary" href={user ? '/today' : guests ? '/login?guest=1' : '/login'}>
+          <span>{user ? 'Open today' : 'Start'}</span><span class="tv-btn__hint">{guests ? 'free · no email needed' : 'free · open source · nothing locked'}</span>
         </a>
         <a class="tv-btn tv-btn--ghost" href="/clinical">
           <span>Read the clinical reasoning</span><span class="tv-btn__hint">→</span>

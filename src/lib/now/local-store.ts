@@ -42,6 +42,7 @@ interface TodayDoc {
 
 const INTENTIONS_KEY = 'traverse.intentions';
 const TODAY_KEY = 'traverse.today';
+const NOT_FOR_ME_KEY = 'traverse.not-for-me';
 const PLACE_KEY = 'traverse.place';
 
 /** Monday-based week key, local time: e.g. "2026-03-09". */
@@ -103,6 +104,22 @@ export function removeIntention(id: string, now = new Date()) {
 export function markIntentionDone(id: string, now = new Date()) {
   const doc = intentionsDoc(now);
   write(INTENTIONS_KEY, { ...doc, done: { ...doc.done, [id]: (doc.done[id] ?? 0) + 1 } });
+}
+
+export interface NotForMe {
+  id: string;
+  title: string;
+}
+
+/** Suggestions the user never wants. Kept on the device until brought back. */
+export function loadNotForMe(): NotForMe[] {
+  const list = read<NotForMe[]>(NOT_FOR_ME_KEY);
+  return Array.isArray(list) ? list.filter(s => typeof s?.id === 'string' && typeof s?.title === 'string') : [];
+}
+
+export function saveNotForMe(item: NotForMe, hide: boolean) {
+  const rest = loadNotForMe().filter(s => s.id !== item.id);
+  write(NOT_FOR_ME_KEY, hide ? [...rest, { id: item.id, title: item.title }] : rest);
 }
 
 function todayDoc(now: Date): TodayDoc {

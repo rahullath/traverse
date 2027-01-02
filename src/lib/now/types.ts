@@ -138,6 +138,8 @@ export interface NowInput {
    * when. Eating comes back at the next meal; a one-off reset doesn't.
    */
   basicsDone?: Record<string, Date>;
+  /** Basics the user said are not for them. Never suggested. */
+  notForMe?: string[];
   /**
    * What kind of day the user said it is. Off days lean towards getting out;
    * a rest day offers only the basics. Undefined: an ordinary day.
@@ -251,6 +253,11 @@ export interface NowResult {
    * steps are still open: what going late looks like.
    */
   late: LateView | null;
+  /**
+   * Getting ready comes before free time: the step to begin (or carry on)
+   * with, while the chain is open. Null once it's out of the way.
+   */
+  startWith: { step: StepView; started: boolean } | null;
   /** Up to two intentions that fit the time, state and time of day. */
   offers: Offer[];
   /** Minutes of room the offers were picked against. */

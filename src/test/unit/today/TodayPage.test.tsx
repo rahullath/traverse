@@ -104,11 +104,14 @@ describe("TodayPage actions", () => {
     expect(card.getByText(/Until then the time is yours/)).toBeTruthy();
   });
 
-  it("shows free time as free time when the anchor is far off", async () => {
+  it("leads with the first step, not the free time, when the anchor is far off", async () => {
     mirror = mirrorFor(240);
     render(<TodayPage voice="plain" />);
-    expect(await screen.findByText(/Free/)).toBeTruthy();
-    expect(screen.getByText(/Start the chain by/)).toBeTruthy();
+    const card = await screen.findByRole("region", { name: "what now" });
+    await waitFor(() => expect(card.querySelector("h1")!.textContent).toMatch(/^(Start with|Next:) /));
+    expect(card.textContent).toMatch(/Once you’re ready, you’re free until/);
+    expect(card.textContent).toMatch(/Starting by \d\d:\d\d still works/);
+    expect(card.querySelector("h1")!.textContent).not.toMatch(/Free/);
   });
 
   it("when short, asks what to skip and only skips what the user ticks", async () => {
@@ -260,6 +263,22 @@ describe("TodayPage — open day", () => {
     for (let i = 0; i < 3; i++) fireEvent.click((await one()).getByText("Something else"));
     fireEvent.click((await one()).getByText("Leave it for now"));
     expect(screen.queryByRole("region", { name: "one thing" })).toBeNull();
+  });
+
+  it("\"not for me\" hides a suggestion for good, and it can be brought back", async () => {
+    localStorage.setItem("traverse.today", JSON.stringify({ v: 1, date: "2026-03-10", reset: {} }));
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("{}", { status: 404 }))));
+    const { unmount } = render(<TodayPage voice="plain" />);
+    const one = async () => within(await screen.findByRole("region", { name: "one thing" }));
+    expect((await one()).getByText("Eat something")).toBeTruthy();
+    fireEvent.click((await one()).getByText("not for me"));
+    expect((await one()).queryByText("Eat something")).toBeNull();
+
+    unmount();
+    render(<TodayPage voice="plain" />);
+    expect((await one()).queryByText("Eat something")).toBeNull();
+    fireEvent.click(screen.getByLabelText("bring back: Eat something"));
+    expect((await one()).getByText("Eat something")).toBeTruthy();
   });
 
   it("leaving it while stuck goes back to Today, not round again", async () => {

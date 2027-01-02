@@ -22,7 +22,7 @@ import type {
   Suggestion,
   TimeOfDay,
 } from './types';
-import { suggest } from './suggest';
+import { coveredByChain, suggest } from './suggest';
 
 const MIN = 60_000;
 /** Don't offer an intention unless there's at least this much room. */
@@ -254,11 +254,23 @@ export function whatNow(input: NowInput): NowResult {
   const askChain =
     !beforeWake && ownOpen && !ownTouched && !input.chainAnswered &&
     !!dayStart && minutesBetween(dayStart, now) >= CHAIN_FRESH_MINUTES;
+  // The chain belongs to waking up, so it comes before free time, however far
+  // off the anchor is. Steps that are only "if there's time" don't hold it up.
+  const startStep = (() => {
+    if (beforeWake || askChain || input.dayKind === 'rest') return null;
+    if (!own.some(s => isOpen(s) && s.tier !== 'optional')) return null;
+    const ready = availableSteps(own);
+    return ready.find(s => s.tier !== 'optional') ?? ready[0] ?? null;
+  })();
+  const startWith = startStep ? { step: view(startStep), started: ownTouched } : null;
+  // Until it's done, other ideas are noise. Once the user has said it's partly
+  // done, or that they're stuck, they're let back in.
+  const chainFirst = !!startWith && !input.stuck && !input.chainAnswered;
   // Only once the chain is out of the way (it covers the body already).
   const canAskReset = (room: number) =>
     !beforeWake && !input.stuck && !input.reset && !ownOpen && room >= RESET_ROOM;
   const suggestionsFor = (room: number): Suggestion[] =>
-    room < MIN_OFFER_ROOM
+    room < MIN_OFFER_ROOM || chainFirst
       ? []
       : suggest(intentions, {
           now,
@@ -271,8 +283,10 @@ export function whatNow(input: NowInput): NowResult {
           reset: input.reset,
           basicsDone: input.basicsDone,
           dayKind: input.dayKind,
+          notForMe: input.notForMe,
+          inChain: coveredByChain(own, !!dayStart && minutesBetween(dayStart, now) < CHAIN_FRESH_MINUTES),
         });
-  const day = { chainDone, beforeWake, askChain };
+  const day = { chainDone, beforeWake, askChain, startWith };
 
   const current = anchors.find(a => a.start <= now && now < a.end) ?? null;
   const upcoming = anchors.filter(a => a.start > now);
@@ -296,6 +310,7 @@ export function whatNow(input: NowInput): NowResult {
       roomMinutes: 0,
       ...day,
       askChain: false,
+      startWith: null,
       askReset: false,
       suggestions: [],
     };

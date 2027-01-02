@@ -6,7 +6,7 @@
 // are there because they help almost anyone get unstuck, and so someone with
 // no intentions written down still gets something real.
 
-import type { EnergyState, Intention, ResetAnswer, Suggestion, TimeOfDay } from './types';
+import type { EnergyState, Intention, ResetAnswer, Step, Suggestion, TimeOfDay } from './types';
 
 const MIN = 60_000;
 const MAX_SUGGESTIONS = 5;
@@ -36,6 +36,10 @@ interface Context {
   basicsDone?: Record<string, Date>;
   /** Off days lean towards getting out; rest days offer only the basics. */
   dayKind?: 'work' | 'off' | 'rest';
+  /** Basics the user doesn't want suggested, ever. */
+  notForMe?: string[];
+  /** Basics the user's own chain already holds. */
+  inChain?: Set<string>;
 }
 
 /** What a rest day still offers: food, air, something restful, a wash if asked. */
@@ -54,6 +58,26 @@ function recentlyDone(id: string, ctx: Context): boolean {
   if (!at) return false;
   const again = COMES_BACK_AFTER[id];
   return again === undefined || (ctx.now.getTime() - at.getTime()) / MIN < again;
+}
+
+/** Words in a chain step's name that mean it already covers a basic. */
+const CHAIN_WORDS: [string, RegExp][] = [
+  ['basic:eat', /\b(eat|food|breakfast|brunch|lunch|meal|cereal|porridge|toast)\b/i],
+  ['basic:outside', /\b(outside|fresh air|walk)\b/i],
+  ['basic:shower', /\b(shower|bath)\b/i],
+  ['basic:face', /\b(shower|bath|face)\b/i],
+];
+
+/**
+ * Basics the chain already holds, so they aren't asked for twice: while the
+ * step is open, and for the first hours of the day even once it's ticked
+ * (breakfast at nine doesn't need "eat something" at ten).
+ */
+export function coveredByChain(steps: Step[], fresh: boolean): Set<string> {
+  const held = steps.filter(s => fresh || (!s.done && !s.skipped));
+  return new Set(
+    CHAIN_WORDS.filter(([, re]) => held.some(s => re.test(s.name) || (s.small && re.test(s.small.name)))).map(([id]) => id),
+  );
 }
 
 interface Scored extends Suggestion {
@@ -204,7 +228,9 @@ function basics(ctx: Context): Scored[] {
     // Not a two-hour film started close to bed.
     score: stuck ? 0.3 : h >= 18 && h < 21.5 ? 2.4 : low && h < 21.5 ? 1.4 : 0.2,
   });
-  if (h >= 9) {
+  // Company is an evening thing here: earlier, it mostly sends someone who
+  // can't get going back to their phone.
+  if (h >= 17) {
     const late = h >= 21.5;
     out.push({
       id: 'basic:friend',
@@ -261,6 +287,7 @@ export function suggest(intentions: Intention[], ctx: Context): Suggestion[] {
       });
   const base = basics(ctx)
     .filter(b => !recentlyDone(b.id, ctx))
+    .filter(b => !ctx.notForMe?.includes(b.id) && !ctx.inChain?.has(b.id))
     .filter(b => !rest || REST_DAY.has(b.id))
     .map(b => (off && OFF_DAY_BOOST[b.id] ? { ...b, score: b.score + OFF_DAY_BOOST[b.id] } : b));
   return [...intents, ...base]
