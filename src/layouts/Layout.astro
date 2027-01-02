@@ -1,5 +1,5 @@
 ﻿---
-import { siteUrl, studio, PUBLIC_PAGES } from '../lib/site';
+import { siteUrl, studio, STUDIO_LINKEDIN, PUBLIC_PAGES } from '../lib/site';
 
 export interface Props {
   title: string;
@@ -30,7 +30,7 @@ const articleLd = article && JSON.stringify({
   '@graph': [
     {
       '@type': 'Article', headline: title, description, ...(published && { datePublished: published, dateModified: published }), url: canonical, mainEntityOfPage: canonical, image: ogImageUrl,
-      inLanguage: 'en-GB', author: { '@type': 'Organization', ...studio() }, publisher: { '@type': 'Organization', ...studio() },
+      inLanguage: 'en-GB', author: { '@type': 'Organization', ...studio() }, publisher: { '@type': 'Organization', ...studio(), sameAs: [STUDIO_LINKEDIN] },
     },
     {
       '@type': 'BreadcrumbList',

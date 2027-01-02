@@ -46,6 +46,9 @@ export function studio(): { name: string; url: string } {
   return { name: "Weltschmerz", url: url && /^https:\/\//.test(url) ? url : "https://weltschmerz.app/" };
 }
 
+/** The studio's own page, for the public footer and the publisher data. */
+export const STUDIO_LINKEDIN = "https://www.linkedin.com/company/weltschmerz/";
+
 /** Other projects from the same studio, for the public footer. */
 export const SIBLING_PROJECTS: readonly { name: string; url: string }[] = [
   { name: "unemployed", url: "https://unemployed.weltschmerz.app/" },
