@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import SettingsPageContent from '../components/settings/SettingsPageContent';
 import { createServerAuth } from '../lib/auth/simple-multi-user';
-import { rhythmDefaults, parseRhythm, DEFAULT_SLEEP_HOURS } from '../lib/rhythm';
+import { rhythmDefaults, parseRhythm, DEFAULT_SLEEP_HOURS, DEFAULT_WAKE } from '../lib/rhythm';
 import { parseDoses } from '../lib/meds';
 import { enabledProviders } from '../lib/auth/providers';
 
@@ -29,7 +29,7 @@ const guest = user.is_anonymous
 // Your rhythm: saved, or a starting point from onboarding.
 const saved = parseRhythm(prefs.rhythm);
 const defaults = rhythmDefaults(prefs);
-const rhythm = saved ?? { wake: defaults.wake && /^\d{2}:\d{2}$/.test(defaults.wake) ? defaults.wake : '08:00', hours: DEFAULT_SLEEP_HOURS };
+const rhythm = saved ?? { wake: defaults.wake && /^\d{2}:\d{2}$/.test(defaults.wake) ? defaults.wake : DEFAULT_WAKE, hours: DEFAULT_SLEEP_HOURS };
 ---
 
 <Layout title="traverse: settings">

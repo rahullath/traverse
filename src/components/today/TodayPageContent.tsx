@@ -37,6 +37,7 @@ import {
   saveChainAnswer,
   saveReset,
   saveRest,
+  saveFinish,
   loadNotForMe,
   saveNotForMe,
   type NotForMe,
@@ -51,6 +52,7 @@ import {
   type StoredIntention,
   type Suggestion,
 } from '@/lib/now';
+import { currentPlanWake } from '@/lib/rhythm';
 import type { RoutineStep } from '@/lib/chains/routine';
 import { NowCard, SkipChooser, NextThing, Unstick, IntentionsEditor, TomorrowCard, OpenTomorrowCard, TonightCard, MedsNote, WeatherNote, needFor } from './NowView';
 import { nightKey } from '@/lib/now/evening';
@@ -223,6 +225,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
   const [upAt, setUpAt] = useState<Date | undefined>(undefined);
   // Basics never to suggest (device only).
   const [notForMe, setNotForMe] = useState<NotForMe[]>([]);
+  // "Finishing something first": until when, and what comes after.
+  const [finish, setFinish] = useState<{ by: Date; step: string } | undefined>(undefined);
   // "Leave it for now": no suggestions until then.
   const [restUntil, setRestUntil] = useState<Date | undefined>(undefined);
   const [stuck, setStuck] = useState<{ at: Date; step: number } | null>(null);
@@ -296,6 +300,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     setBasicsDone(today.basicsDone);
     setUpAt(today.upAt);
     setRestUntil(today.restUntil);
+    setFinish(today.finish);
     setNotForMe(loadNotForMe());
     setStuck(today.stuck ?? null);
     setPlace(loadPlace());
@@ -462,7 +467,8 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
       })
       .then(r => (r.ok ? r.json() : null))
       .then((d: MirrorData | null) => {
-        const wake = d?.plan_wake_time ? new Date(d.plan_wake_time) : null;
+        const planWake = currentPlanWake(d?.plan_wake_time);
+        const wake = planWake ? new Date(planWake) : null;
         setTomorrowWake(wake && !Number.isNaN(wake.getTime()) ? wake : null);
         const ok = d && Array.isArray(d.time_blocks);
         setTomorrow(ok ? d.time_blocks : null);
@@ -482,20 +488,28 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     if (afterMidnight) {
       // "Tomorrow" is already today.
       const need = needFor((data?.time_blocks ?? []).filter(b => b && new Date(b.startTime) > clock));
-      const planned = data?.plan_wake_time ? dayEdge(data.plan_wake_time, undefined, clock) ?? null : null;
-      target = wakeTarget({ needBy: need?.by, title: need?.title, planned, usual: todayAt(wakeDefault, clock) ?? null });
+      const planned = dayEdge(currentPlanWake(data?.plan_wake_time), undefined, clock) ?? null;
+      target = wakeTarget({ needBy: need?.by, latest: need?.latest, title: need?.title, planned, usual: todayAt(wakeDefault, clock) ?? null });
     } else {
       if (tomorrow === undefined) return null; // still asking
       const need = tomorrow ? needFor(tomorrow) : null;
       const usualToday = todayAt(wakeDefault, clock);
       const usual = usualToday ? new Date(usualToday.getTime() + 24 * 60 * 60_000) : null;
-      target = wakeTarget({ needBy: need?.by, title: need?.title, planned: tomorrow ? tomorrowWake : null, usual });
+      target = wakeTarget({ needBy: need?.by, latest: need?.latest, title: need?.title, planned: tomorrow ? tomorrowWake : null, usual });
     }
     if (!target) return null;
     const n = tonight(clock, target.at, sleepNeed ?? sleepHours(sleepDefault, wakeDefault));
     if (!n || clock.getTime() < n.bedtime.getTime() - 6 * 60 * 60_000) return null;
     return { n, target };
   }, [clock, evening, ended, tomorrow, tomorrowWake, data, wakeDefault, sleepDefault, sleepNeed]);
+
+  // When tomorrow starts: as planned, else the usual time.
+  const tomorrowUp = useMemo(() => {
+    if (tomorrowWake) return tomorrowWake;
+    const d = todayAt(wakeDefault, clock);
+    if (d) d.setDate(d.getDate() + 1);
+    return d ?? null;
+  }, [tomorrowWake, wakeDefault, clock]);
 
   const setBlockStatus = (id: string, status: TimeBlock['status']) =>
     setData(prev => prev
@@ -586,7 +600,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     if (chosenIntention && chosen && !hasRealAnchorAhead) {
       anchors.push(anchorFromIntention(chosenIntention, chosen.start, 15));
     }
-    const wakeAt = dayEdge(data?.plan_wake_time, wakeDefault, clock);
+    const wakeAt = dayEdge(currentPlanWake(data?.plan_wake_time), wakeDefault, clock);
     let dayEnd = dayEdge(data?.plan_sleep_time, sleepDefault, clock);
     // A sleep time after midnight belongs to tonight, not this morning.
     if (dayEnd && wakeAt && dayEnd <= wakeAt) dayEnd = new Date(dayEnd.getTime() + 24 * 60 * 60_000);
@@ -619,6 +633,13 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
     saveRest(until);
     setRestUntil(until ?? undefined);
     if (rest) setStuckStep(null);
+  };
+  const onFinish = (minutes: number | null) => {
+    const step = now?.startWith?.step.id;
+    const next = minutes && step ? { by: new Date(Date.now() + minutes * 60_000), step } : null;
+    saveFinish(next);
+    setFinish(next ?? undefined);
+    setClock(new Date());
   };
   const onNotForMe = (s: NotForMe, hide: boolean) => { saveNotForMe(s, hide); setNotForMe(loadNotForMe()); };
   const onReset = (a: ResetAnswer) => { saveReset(a); setReset(a); };
@@ -763,7 +784,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
           <MedsNote doses={medsDue} onTaken={onTaken} />
           {night && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
           {night && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
-          {tomorrow && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
+          {tomorrow && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} wakeAt={tomorrowUp} />}
           {tomorrow === null && openTomorrow && <OpenTomorrowCard kind={openTomorrow} firstStep={firstOfChain} planLink={false} />}
           {tomorrow === null && (
             <div className="tv-actions">
@@ -815,9 +836,11 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
                 onChainAnswer={onChainAnswer}
                 onThere={onThere}
                 onNotGoing={onNotGoingFor}
-                wakeAt={dayEdge(data?.plan_wake_time, wakeDefault, clock)}
+                wakeAt={dayEdge(currentPlanWake(data?.plan_wake_time), wakeDefault, clock)}
                 upAt={upAt}
                 onUp={showUp ? onUp : undefined}
+                finish={finish}
+                onFinish={onFinish}
               />
               <WeatherNote text={weatherText} />
               <MedsNote doses={medsDue} onTaken={onTaken} />
@@ -865,7 +888,7 @@ function TodayPageContent({ voice, theme, density, motion = true, timeFormat = '
 
       {!ended && night && showNow && !stuck && <TonightCard night={night.n} target={night.target} timeFormat={timeFormat} rhythmSet={rhythmSet} meds={medsLater} />}
       {!ended && night && showNow && !stuck && <EveningCard key={nightKey(clock)} now={clock} late={eveningLate} />}
-      {!ended && evening && tomorrow && showNow && !stuck && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} />}
+      {!ended && evening && tomorrow && showNow && !stuck && <TomorrowCard blocks={tomorrow} timeFormat={timeFormat} wakeAt={tomorrowUp} />}
       {!ended && evening && tomorrow === null && openTomorrow && showNow && !stuck && (
         <OpenTomorrowCard kind={openTomorrow} firstStep={firstOfChain} planLink={mode !== 'no-plan'} />
       )}

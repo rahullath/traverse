@@ -38,6 +38,8 @@ interface TodayDoc {
   basics?: Record<string, string>;
   /** "Leave it for now": no suggestions until then. */
   restUntil?: string;
+  /** "Finishing something first": the time the user picked, and the step after it. */
+  finish?: { by: string; step: string };
 }
 
 const INTENTIONS_KEY = 'traverse.intentions';
@@ -139,6 +141,7 @@ export function loadToday(now = new Date()): {
   reset?: ResetAnswer;
   basicsDone: Record<string, Date>;
   restUntil?: Date;
+  finish?: { by: Date; step: string };
   upAt?: Date;
   stuck?: { at: Date; step: number };
   ended: boolean;
@@ -152,6 +155,7 @@ export function loadToday(now = new Date()): {
     reset: doc.reset,
     basicsDone: Object.fromEntries(Object.entries(doc.basics ?? {}).map(([k, v]) => [k, new Date(v)])),
     restUntil: doc.restUntil ? new Date(doc.restUntil) : undefined,
+    finish: doc.finish ? { by: new Date(doc.finish.by), step: doc.finish.step } : undefined,
     upAt: doc.upAt ? new Date(doc.upAt) : undefined,
     ended: doc.ended === true,
     stuck: doc.stuck ? { at: new Date(doc.stuck.at), step: doc.stuck.step } : undefined,
@@ -198,6 +202,11 @@ export function markBasic(id: string, at = new Date(), now = at) {
 /** Keep suggestions away until then (null: bring them back). */
 export function saveRest(until: Date | null, now = new Date()) {
   write(TODAY_KEY, { ...todayDoc(now), restUntil: until ? until.toISOString() : undefined });
+}
+
+/** Finishing something first, until a time the user picked (null: ready now). */
+export function saveFinish(finish: { by: Date; step: string } | null, now = new Date()) {
+  write(TODAY_KEY, { ...todayDoc(now), finish: finish ? { by: finish.by.toISOString(), step: finish.step } : undefined });
 }
 
 export function saveReset(answer: ResetAnswer, now = new Date()) {

@@ -2,6 +2,7 @@
 // because only the device knows its time zone. A day the user planned by hand
 // (even with nothing fixed) is never touched.
 
+import { DEFAULT_WAKE } from "@/lib/rhythm";
 import { anchorsForDay, dayKindFor, localInstant, parseDayKinds, type DayKind, type UsualAnchor, type DayChange } from "./usual-week";
 
 export interface UsualDay {
@@ -45,7 +46,7 @@ export async function planFromUsualWeek({ date, wake, sleep, now = new Date(), f
   const anchors = anchorsForDay(date, d.anchors ?? [], changes).filter(a => +new Date(a.endISO) > now.getTime());
   if (!anchors.length) return { kind, planned: false };
 
-  const wakeAt = localInstant(date, wake && HHMM.test(wake) ? wake : "07:00");
+  const wakeAt = localInstant(date, wake && HHMM.test(wake) ? wake : DEFAULT_WAKE);
   let sleepAt = localInstant(date, sleep && HHMM.test(sleep) ? sleep : "23:00");
   if (sleepAt <= wakeAt) sleepAt = new Date(sleepAt.getTime() + 24 * 60 * 60_000);
 

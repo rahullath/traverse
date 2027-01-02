@@ -170,6 +170,26 @@ function LateNote({ late, timeFormat, onThere, onNotGoing }: {
   );
 }
 
+// ─── Finishing something first ────────────────────────────────────────────────
+//
+// Busy with something that never really ends (work on the phone, say): picking
+// the end yourself is easier to keep than being told to stop.
+
+function FinishFirst({ room, onPick }: { room: number; onPick: (minutes: number) => void }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return <button type="button" className="tv-link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(true)}>finishing something first</button>;
+  }
+  return (
+    <div className="tv-now-inline" role="group" aria-label="finish in">
+      <span className="tv-ui-s">done in</span>
+      {[10, 20, 30].filter(m => m <= room).map(m => (
+        <button key={m} type="button" className="tv-close" onClick={() => onPick(m)}>{m} min</button>
+      ))}
+    </div>
+  );
+}
+
 // ─── The card ─────────────────────────────────────────────────────────────────
 
 export function NowCard({
@@ -185,7 +205,12 @@ export function NowCard({
   wakeAt,
   upAt,
   onUp,
+  finish,
+  onFinish,
 }: {
+  /** Finishing something first: until when, and the step that comes after. */
+  finish?: { by: Date; step: string };
+  onFinish?: (minutes: number | null) => void;
   result: NowResult;
   timeFormat: TimeFormat;
   onDone: (id: string) => void;
@@ -319,6 +344,17 @@ export function NowCard({
     display = keystone ? <>Nothing fixed today. <em>{keystone.name} first?</em></> : <>Nothing fixed today.</>;
     prose = <>Nothing has to happen. If you’d like the day to have a shape, here’s one thing.</>;
   }
+  // The user picked their own stopping point: hold to that, then the step.
+  const first = result.startWith?.step;
+  const canFinish = !!first && !!onFinish && !asking && !shortfall && (result.phase === 'open' || (slack ?? 0) > 20);
+  const picked = canFinish && finish?.step === first!.id ? finish.by : null;
+  const finishing = !!picked && !!finish && new Date() < picked;
+  if (picked && finishing) {
+    display = <>Finish up by {t(picked)}.</>;
+    prose = <>Then <strong>{first!.name}</strong>, {fmtDuration(first!.minutes)}. traverse can’t reach you in another app, so set an alarm for {t(picked)} if that helps.</>;
+  } else if (picked) {
+    display = <>Time for {first!.name}.</>;
+  }
   if (upAt && !result.beforeWake) label = `${label} · up since ${t(upAt)}`;
 
   return (
@@ -333,6 +369,9 @@ export function NowCard({
           </button>
         </div>
       )}
+      {canFinish && onFinish && (finishing
+        ? <button className="tv-link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => onFinish(null)}>ready now</button>
+        : !picked && <FinishFirst room={result.phase === 'open' ? 30 : slack ?? 0} onPick={onFinish} />)}
       {result.late && !asking && (result.late.started || !result.late.withinGrace) && (
         <LateNote late={result.late} timeFormat={timeFormat} onThere={onThere} onNotGoing={onNotGoing} />
       )}
@@ -1025,7 +1064,7 @@ export function TonightCard({ night, target, timeFormat, rhythmSet = true, meds 
  * When a plan needs you up, and for what: its chain start, else an hour
  * before leaving for the first anchor. Null when it has no anchors.
  */
-export function needFor(blocks: TimeBlock[]): { by: Date; title: string } | null {
+export function needFor(blocks: TimeBlock[]): { by: Date; latest: Date; title: string } | null {
   const { anchors } = inputFromTimeBlocks(blocks);
   if (!anchors.length) return null;
   const first = anchors[0];
@@ -1035,7 +1074,7 @@ export function needFor(blocks: TimeBlock[]): { by: Date; title: string } | null
   const by = chain.length
     ? new Date(Math.min(...chain))
     : new Date(first.start.getTime() - (first.travelMinutes + 60) * 60_000);
-  return { by, title: first.title };
+  return { by, latest: new Date(by.getTime() + (chain.length ? first.spareMinutes ?? 0 : 0) * 60_000), title: first.title };
 }
 
 /**
@@ -1066,15 +1105,18 @@ export function OpenTomorrowCard({ kind, firstStep, planLink }: {
   );
 }
 
-export function TomorrowCard({ blocks, timeFormat }: { blocks: TimeBlock[]; timeFormat: TimeFormat }) {
+export function TomorrowCard({ blocks, timeFormat, wakeAt }: { blocks: TimeBlock[]; timeFormat: TimeFormat; wakeAt?: Date | null }) {
   const t = (d: Date) => formatTime(d, timeFormat);
   const { anchors } = inputFromTimeBlocks(blocks);
-  const chainStart = blocks
+  const planned = blocks
     .filter(b => b.metadata?.role?.type !== 'anchor' && b.activityType !== 'travel' && b.metadata?.role?.type !== 'recovery')
     .reduce<Date | null>((first, b) => {
       const d = new Date(b.startTime);
       return !first || d < first ? d : first;
     }, null);
+  // Waking inside the chain's spare time still works: start then, not before.
+  const latest = planned ? planned.getTime() + (anchors[0]?.spareMinutes ?? 0) * 60_000 : 0;
+  const chainStart = planned && wakeAt && planned < wakeAt && wakeAt.getTime() <= latest ? wakeAt : planned;
   if (!anchors.length && !chainStart) return null;
   return (
     <section className="tv-card" aria-label="tomorrow">

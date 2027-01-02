@@ -11,6 +11,7 @@ import { deriveBlockState, blockEnv, isKeystoneBlock } from '@/lib/daily-plan/bl
 import type { DailyPlan, EnergyState, TimeBlock } from '@/types/daily-plan';
 import { MARGIN_BY_ENERGY } from '@/lib/chains/margin';
 import { CHAIN_FRESH_MINUTES } from '@/lib/now';
+import { DEFAULT_WAKE, forgetOldWakes } from '@/lib/rhythm';
 import {
   anchorsForDay, cancelledOn, weekdayOf, localHHMM, repeatLabel,
   type UsualAnchor, type DayChange, type DayKind,
@@ -78,7 +79,7 @@ interface TravelChoice {
 
 function calculateDefaultWakeTime(preferred?: string): string {
   const now = new Date();
-  if (now.getHours() < 12) return preferred && HHMM.test(preferred) ? preferred : '07:00';
+  if (now.getHours() < 12) return preferred && HHMM.test(preferred) ? preferred : DEFAULT_WAKE;
   const roundedMinute = Math.floor(now.getMinutes() / 15) * 15;
   return `${String(now.getHours()).padStart(2, '0')}:${String(roundedMinute).padStart(2, '0')}`;
 }
@@ -263,7 +264,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
   const [customRepeat, setCustomRepeat] = useState<number[]>([]);
 
   const [wake, setWake] = useState(() => (defaultDay() === 'tomorrow'
-    ? (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : '07:00')
+    ? (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : DEFAULT_WAKE)
     : calculateDefaultWakeTime(wakeDefault)));
   const [sleep, setSleep] = useState(() => (sleepDefault && HHMM.test(sleepDefault) ? sleepDefault : '23:00'));
 
@@ -373,7 +374,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     setPlan(null);
     if (d === 'tomorrow') {
       setCustomTime('10:00');
-      setWake(w => (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : w < '05:00' || w > '11:00' ? '07:00' : w));
+      setWake(w => (wakeDefault && HHMM.test(wakeDefault) ? wakeDefault : w < '05:00' || w > '11:00' ? DEFAULT_WAKE : w));
     } else {
       setCustomTime(minutesFromNow(120));
       setWake(calculateDefaultWakeTime(wakeDefault));
@@ -538,7 +539,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
     setGenerating(true);
     setGenError(null);
     try {
-      const wakeTime = dayAt(day, HHMM.test(wake) ? wake : '07:00');
+      const wakeTime = dayAt(day, HHMM.test(wake) ? wake : DEFAULT_WAKE);
       let sleepTime = dayAt(day, HHMM.test(sleep) ? sleep : '23:00');
       if (sleepTime <= wakeTime) sleepTime = new Date(sleepTime.getTime() + 24 * 60 * 60000);
 
@@ -582,6 +583,7 @@ function PlanPageContent({ voice, theme, density, motion = true, timeFormat = 'c
         return;
       }
       const data = await res.json();
+      forgetOldWakes(dayParam(day));
       setPlan(data.plan ?? null);
     } catch {
       setGenError('Could not build the chain. Try again.');
