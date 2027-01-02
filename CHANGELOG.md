@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/rahullath/traverse/compare/v1.5.0...v1.5.1) (2027-01-02)
+
+
+### Fixed
+
+* the iPhone home screen hint shows the icons to look for ([#45](https://github.com/rahullath/traverse/issues/45)) ([9f1700a](https://github.com/rahullath/traverse/commit/9f1700acd32bd0cffbe92bc79c4416bca4485bf1))
+
 ## [1.5.0](https://github.com/rahullath/traverse/compare/v1.4.2...v1.5.0) (2027-01-02)
 
 
