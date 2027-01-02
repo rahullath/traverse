@@ -5,7 +5,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { Dose } from '@/lib/meds';
-import type { Intention, LateView, NotForMe, NowResult, ResetAnswer, StepView, StoredIntention, Suggestion } from '@/lib/now';
+import type { AnchorView, Intention, LateView, NotForMe, NowResult, ResetAnswer, StepView, StoredIntention, Suggestion } from '@/lib/now';
 import { CHOICES_BEFORE_SMALLER, fmtDuration, UNSTICK_STEPS, inputFromTimeBlocks, fmtHours, type Tonight, type WakeTarget } from '@/lib/now';
 import type { DayKind } from '@/lib/anchors/usual-week';
 import type { TimeBlock } from '@/types/daily-plan';
@@ -107,7 +107,7 @@ export function lateAdvice(late: LateView): string {
  * A message ready to send, so telling them isn't another thing to compose.
  * Running late if there's still something to go to; otherwise, can't make it.
  */
-export function lateMessage(late: LateView): string {
+export function lateMessage(late: Pick<LateView, 'minutesLate' | 'minutesLeft' | 'atHome' | 'kind'>): string {
   if (late.minutesLeft > 0 && !late.atHome) {
     const n = Math.max(5, Math.ceil(late.minutesLate / 5) * 5);
     return `Hi, sorry, I'm running about ${n} minutes late. I'm on my way.`;
@@ -138,35 +138,81 @@ function SendMessage({ text }: { text: string }) {
   );
 }
 
-function LateNote({ late, timeFormat, onThere, onNotGoing }: {
+function LateNote({ late, timeFormat, onThere, onAway, onNotGoing }: {
   late: LateView;
   timeFormat: TimeFormat;
   onThere?: (anchorId: string) => void;
+  onAway?: (anchorId: string) => void;
   onNotGoing?: (anchorId: string) => void;
 }) {
   const t = (d: Date) => formatTime(d, timeFormat);
   return (
-    <div className="tv-now-steps" role="group" aria-label="going late">
-      <p className="tv-ui" style={{ margin: 0 }}>
+    <div className="tv-now-late" role="group" aria-label="going late">
+      <p className="tv-prose" style={{ margin: 0 }}>
         {late.minutesLeft > 0
           ? <>Leaving now, you’d get there around <strong>{t(late.arriveAt)}</strong>{late.minutesLate > 0 ? `, ${late.minutesLate} min in` : ''}.</>
           : <>Leaving now, you’d get there after it ends.</>}
       </p>
-      <p className="tv-ui-s" style={{ margin: '4px 0 8px' }}>{lateAdvice(late)}</p>
-      {!late.withinGrace && <SendMessage text={lateMessage(late)} />}
-      <div className="tv-actions">
-        {late.started && onThere && (
-          <button className="tv-btn tv-btn--quiet" onClick={() => onThere(late.anchorId)}>
-            <span>I’m there</span><span className="tv-btn__hint">✓</span>
-          </button>
-        )}
-        {onNotGoing && (
-          <button className="tv-btn tv-btn--quiet" onClick={() => onNotGoing(late.anchorId)}>
-            <span>Not going today</span><span className="tv-btn__hint">that’s allowed</span>
-          </button>
-        )}
+      <p className="tv-ui-s" style={{ margin: 0 }}>{lateAdvice(late)}</p>
+      {((onAway && !late.atHome && late.minutesLeft > 0) || (late.started && onThere)) && (
+        <div className="tv-actions">
+          {onAway && !late.atHome && late.minutesLeft > 0 && (
+            <button className="tv-btn tv-btn--primary" onClick={() => onAway(late.anchorId)}>
+              <span>On my way</span><span className="tv-btn__hint">→</span>
+            </button>
+          )}
+          {late.started && onThere && (
+            <button className="tv-btn tv-btn--quiet" onClick={() => onThere(late.anchorId)}>
+              <span>I’m there</span><span className="tv-btn__hint">✓</span>
+            </button>
+          )}
+        </div>
+      )}
+      <div className="tv-now-links">
+        {!late.withinGrace && <SendMessage text={lateMessage(late)} />}
+        {onNotGoing && <button type="button" className="tv-link-btn" onClick={() => onNotGoing(late.anchorId)}>Not going today</button>}
       </div>
     </div>
+  );
+}
+
+// ─── On the way ───────────────────────────────────────────────────────────────
+
+/** When someone who left at `at` gets there, to the next whole minute like the late note. */
+export const arrival = (anchor: AnchorView, at: Date) =>
+  new Date(Math.ceil(at.getTime() / 60_000 + anchor.travelMinutes) * 60_000);
+
+/** They've left. Nothing here needs them: where they're going, and when they get there. */
+export function OnWayCard({ anchor, at, now, timeFormat, onBack }: {
+  anchor: AnchorView;
+  at: Date;
+  now: Date;
+  timeFormat: TimeFormat;
+  onBack: () => void;
+}) {
+  const t = (d: Date) => formatTime(d, timeFormat);
+  const arrive = arrival(anchor, at);
+  const travelling = now < arrive;
+  const lateBy = Math.floor(arrive.getTime() / 60_000) - Math.floor(anchor.start.getTime() / 60_000);
+  return (
+    <section className="tv-now" aria-label="what now" data-tour-target="now">
+      <div className="tv-label">{travelling ? 'on your way' : 'next'} · {anchor.title} · {t(anchor.start)}</div>
+      <h1 className="tv-display">{travelling ? <>On your way.</> : <>{anchor.title} at {t(anchor.start)}.</>}</h1>
+      <p className="tv-prose" style={{ margin: 0 }}>
+        {travelling ? <>You’ll get there around <strong>{t(arrive)}</strong>. Nothing else to do here.</> : <>Nothing else to hold until then.</>}
+      </p>
+      {travelling && (
+        <div className="tv-now-links">
+          {lateBy > 0 && (
+            <SendMessage text={lateMessage({
+              minutesLate: lateBy, atHome: false, kind: undefined,
+              minutesLeft: Math.floor((anchor.end.getTime() - arrive.getTime()) / 60_000),
+            })} />
+          )}
+          <button type="button" className="tv-link-btn" onClick={onBack}>not left yet</button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -207,7 +253,10 @@ export function NowCard({
   onUp,
   finish,
   onFinish,
+  onAway,
 }: {
+  /** Left for this anchor. */
+  onAway?: (anchorId: string) => void;
   /** Finishing something first: until when, and the step that comes after. */
   finish?: { by: Date; step: string };
   onFinish?: (minutes: number | null) => void;
@@ -278,12 +327,10 @@ export function NowCard({
     label = `${anchor.soft ? 'chosen' : 'next'} · ${anchor.title} · ${t(anchor.start)}`;
     if (shortfall && result.late && !result.late.withinGrace) {
       display = <>{anchor.title} at {t(anchor.start)}.</>;
-      prose = (
-        <>
-          On time isn’t possible now. That’s time, not you.{' '}
-          <button className="tv-inline-link" onClick={onOpenChooser}>Shrink or skip what’s left →</button>
-        </>
-      );
+      // Only when there's something left to cut.
+      prose = result.prep.some(s => !s.gate)
+        ? <>There isn’t time for all of it. <button className="tv-inline-link" onClick={onOpenChooser}>Shrink or skip what’s left →</button></>
+        : null;
     } else if (shortfall) {
       display = travel ? <>Leave by {t(anchor.leaveBy)}.</> : <>{anchor.title} at {t(anchor.start)}.</>;
       prose = (
@@ -355,13 +402,17 @@ export function NowCard({
   } else if (picked) {
     display = <>Time for {first!.name}.</>;
   }
+  // Ready, and it's about time to go (the late note has its own button).
+  const lateShown = !!result.late && !asking && (result.late.started || !result.late.withinGrace);
+  const canLeave = !!onAway && !asking && !lateShown && result.phase === 'toward-anchor' && !!anchor &&
+    anchor.travelMinutes > 0 && !result.prep.some(s => !s.gate) && (slack ?? 0) <= 20;
   if (upAt && !result.beforeWake) label = `${label} · up since ${t(upAt)}`;
 
   return (
     <section className="tv-now" aria-label="what now" data-tour-target="now">
       <div className="tv-label">{label}</div>
       <h1 className="tv-display">{display}</h1>
-      <p className="tv-prose" style={{ margin: 0 }}>{prose}</p>
+      {prose && <p className="tv-prose" style={{ margin: 0 }}>{prose}</p>}
       {onUp && (
         <div className="tv-now-inline">
           <button className="tv-btn tv-btn--quiet tv-inline-btn" onClick={onUp}>
@@ -372,8 +423,15 @@ export function NowCard({
       {canFinish && onFinish && (finishing
         ? <button className="tv-link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => onFinish(null)}>ready now</button>
         : !picked && <FinishFirst room={result.phase === 'open' ? 30 : slack ?? 0} onPick={onFinish} />)}
-      {result.late && !asking && (result.late.started || !result.late.withinGrace) && (
-        <LateNote late={result.late} timeFormat={timeFormat} onThere={onThere} onNotGoing={onNotGoing} />
+      {lateShown && result.late && (
+        <LateNote late={result.late} timeFormat={timeFormat} onThere={onThere} onAway={onAway} onNotGoing={onNotGoing} />
+      )}
+      {canLeave && (
+        <div className="tv-actions">
+          <button className="tv-btn tv-btn--quiet" onClick={() => onAway!(anchor!.id)}>
+            <span>On my way</span><span className="tv-btn__hint">→</span>
+          </button>
+        </div>
       )}
       {asking && (
         <div className="tv-now-steps" role="group" aria-label="is the getting-ready part done">
@@ -433,8 +491,11 @@ export function SkipChooser({
   timeFormat,
   onSkip,
   onNotGoing,
+  onAway,
   onClose,
 }: {
+  /** Leaving now, as they are. Absent when there's no trip. */
+  onAway?: () => void;
   result: NowResult;
   timeFormat: TimeFormat;
   /** Steps to skip, and steps to do the small version of. */
@@ -566,9 +627,15 @@ export function SkipChooser({
         </button>
         {shortfall && (
           <>
-            <button className="tv-btn tv-btn--quiet" onClick={onClose}>
-              <span>Go anyway, a bit late</span><span className="tv-btn__hint">fine</span>
-            </button>
+            {onAway ? (
+              <button className="tv-btn tv-btn--quiet" onClick={onAway}>
+                <span>Go as I am</span><span className="tv-btn__hint">on my way</span>
+              </button>
+            ) : (
+              <button className="tv-btn tv-btn--quiet" onClick={onClose}>
+                <span>Keep it all, a bit late</span><span className="tv-btn__hint">fine</span>
+              </button>
+            )}
             <button className="tv-btn tv-btn--quiet" onClick={onNotGoing}>
               <span>Not going today</span><span className="tv-btn__hint">skip anchor</span>
             </button>

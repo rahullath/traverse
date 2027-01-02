@@ -606,6 +606,9 @@
 .tv-now-steps { display: flex; flex-direction: column; margin-top: var(--space-2); border-top: 1px solid var(--ink); padding-top: var(--space-3); }
 .tv-now-steps .tv-block { grid-template-columns: 40px 4px 1fr auto; }
 .tv-now-rowactions { display: flex; gap: var(--space-3); padding-top: 4px; }
+/* Going late: the one line, the one button, the rest as links. */
+.tv-now-late { display: flex; flex-direction: column; gap: var(--space-3); }
+.tv-now-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 20px; }
 .tv-now-later { display: flex; flex-direction: column; gap: 4px; padding-top: var(--space-2); border-top: 1px solid var(--rule); }
 .tv-inline-link {
   background: none; border: 0; padding: 0; font: inherit; cursor: default;
