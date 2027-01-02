@@ -8,6 +8,18 @@ interface NetworkBannerProps {
   onIOS?: boolean;
 }
 
+// The same shapes the iPhone shows, so there's something to look for.
+const icon = {
+  className: 'tv-banner__icon', viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor',
+  strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+} as const;
+const ShareIcon = () => (
+  <svg {...icon}><path d="M12 15V3M8 6.5 12 2.5l4 4M8.5 10H6v11h12V10h-2.5" /></svg>
+);
+const AddIcon = () => (
+  <svg {...icon}><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M12 8v8M8 12h8" /></svg>
+);
+
 export function NetworkBanner({ variant, queuedCount, onInstall, onDismiss, onIOS }: NetworkBannerProps) {
   if (variant === 'offline') {
     return (
@@ -51,7 +63,11 @@ export function NetworkBanner({ variant, queuedCount, onInstall, onDismiss, onIO
         <span className="tv-banner__dot" />
         <div className="tv-banner__text">
           <span className="tv-banner__title">Keep traverse on your home screen</span>
-          <span className="tv-banner__sub">In Safari, tap Share (the square with an arrow), then “Add to Home Screen”. It opens like an app.</span>
+          <span className="tv-banner__sub">
+            Tap <span className="tv-banner__key"><ShareIcon /> Share</span>, then{' '}
+            <span className="tv-banner__key"><AddIcon /> Add to Home Screen</span>. It opens like an app.
+          </span>
+          <span className="tv-banner__sub">No Share button? Tap ••• first. “Add to Home Screen” may be further down the list.</span>
         </div>
         {onDismiss && <button className="tv-banner__action" onClick={onDismiss}>Got it</button>}
       </div>
